@@ -5,6 +5,7 @@
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>神魔社畜模擬器：靈魂結算終端</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
   <style>
@@ -132,7 +133,7 @@
     </div>
 
     <!-- 遊戲介紹 -->
-    <div id="modal-intro" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.92); z-index:35; align-items:flex-end; justify-content:center; padding:0;">
+    <div id="modal-intro" data-raw="1" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.92); z-index:35; align-items:flex-end; justify-content:center; padding:0;">
       <div style="background:#18181b; width:100%; border-radius:24px 24px 0 0; padding:20px; border-top:1px solid #3f3f46; max-height:92%; overflow-y:auto; box-sizing:border-box;" class="no-scrollbar">
         <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #27272a; padding-bottom:8px; margin-bottom:12px;">
           <h3 style="font-size:15px; font-weight:900; color:#7dd3fc; margin:0;">📖 神魔社畜模擬器・玩法介紹</h3>
@@ -141,15 +142,15 @@
         <div style="font-size:12px; color:#d4d4d8; line-height:1.65;">
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#fcd34d; margin-bottom:4px;">🎯 你要做什麼？</div>
-            你死後被丟進天庭／地獄當社畜主管，<b>任期 7 天，每天 7 回合，共 49 回合</b>。每回合接一張人間許願工單，做決策、拚數值。<br><b>🕊️ 神界</b>：【信仰】衝到 100 提前勝利；【混沌】到 80 失敗。<br><b>🩸 魔界</b>：【混沌】衝到 100 提前勝利；【信仰】到 85 被招安失敗。魔界的工單是凡人委託的<b>詛咒、斂財、陷害</b>，神界的工單則是人間許願。<br>兩邊共通：【信仰】低於 20 被開除。<br><span style="color:#a1a1aa; font-size:11px;">沒提前達標也沒關係：任期屆滿時主目標 ≥ 70 算優良、40~69 平庸、&lt; 40 被資遣。主目標每回合還會自然流失 4 點，要持續經營。</span>
+            你死後被丟進天庭／地獄當社畜主管，<b>任期 7 天，每天 7 回合，共 49 回合</b>。每回合接一張人間許願工單，做決策、拚數值。<br><b>🕊️ 神界</b>：【信仰】衝到 100 提前勝利；【混沌】到 80 失敗。<br><b>🩸 魔界</b>：【混沌】衝到 100 提前勝利；【信仰】到 85 被招安失敗。魔界的工單是凡人委託的<b>詛咒、斂財、陷害</b>，神界的工單則是人間許願。<br>兩邊共通：【信仰】低於 20 被開除。<br><span style="color:#a1a1aa; font-size:11px;">沒提前達標也沒關係：任期屆滿時主目標 ≥ 70 算優良、40~69 平庸、&lt; 40 被資遣。主目標每回合還會自然流失（輕鬆 1／標準 2／困難 4 點），要持續經營。</span>
           </div>
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#38bdf8; margin-bottom:4px;">🔁 每回合怎麼玩</div>
-            0. 每位神魔有<b>專屬題材</b>：月老多收感情與家庭、財神多收金錢與職場，身分畫面會顯示。<br>1. 三個選項各有取捨，<b>按鈕上只顯示要花多少神力</b>，會加什麼、扣什麼要選了才知道，靠你讀工單內容判斷。<br>2. 選項最少耗 3 神力；每回合只回 5 點，要精打細算。<br>3. 選擇、已讀不回、賜供品、自訂神蹟會用掉 1 回合；安撫人間、換神力、經營邪教<b>不耗回合</b>。<br>4. 畫面最下方跑馬燈顯示剛剛這一步的數值變化。
+            0. 每位神魔有<b>專屬題材</b>：月老多收感情與家庭、財神多收金錢與職場，身分畫面會顯示。<br>1. 三個選項各有取捨，按鈕上會<b>公開顯示</b>耗多少神力、用什麼手段、加減什麼數值，以及🎲成功率；收益越高越容易失手，失手時收益減半、代價加重。<br>2. 選項最少耗 3 神力；每回合只回 5 點，要精打細算。<br>3. 選擇、已讀不回、賜供品、自訂神蹟會用掉 1 回合；安撫人間、換神力、經營邪教<b>不耗回合</b>。<br>4. 畫面最下方跑馬燈顯示剛剛這一步的數值變化。
           </div>
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#34d399; margin-bottom:4px;">🏷️ 手段標籤與身分</div>
-            每個選項背後都藏著一種<b>手段</b>（慈悲、暴力、賄賂、欺騙、奉獻、放任、煽動、規矩），畫面上不會標出，要從選項內容自己判斷。<br>• 你抽到的身分有 2 個<b>擅長手段</b>：該手段神力 -2、收益 ×1.3。<br>• 還有 1 個<b>禁忌手段</b>：神力 +5、因果債 +10。<br>不同身分適合不同打法，開局先看清楚。
+            每個選項都用一種<b>手段</b>（慈悲、暴力、賄賂、欺騙、奉獻、放任、煽動、規矩），會標在按鈕的神力旁邊。<br>• 你抽到的身分有 2 個<b>擅長手段</b>：該手段神力 -2、收益 ×1.3。<br>• 還有 1 個<b>禁忌手段</b>：神力 +5、因果債 +10。<br>不同身分適合不同打法，開局先看清楚。
           </div>
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#a78bfa; margin-bottom:4px;">🌟 專屬技能與自動天賦</div>
@@ -1125,9 +1126,9 @@
     {
      "hook": "pick",
      "c": {
-      "kw": "MONEY",
       "tags": [
-       "賄賂"
+       "賄賂",
+       "奉獻"
       ]
      },
      "lim": "c4",
@@ -1137,7 +1138,7 @@
      "tier": 1,
      "n": "金流操縱",
      "orig": "金流暴擊",
-     "trig": "當進行商業金流決策時",
+     "trig": "當用賄賂或奉獻手段做決策時",
      "eff": "自動觸發財閥回饋，隨機掉落額外神力資源。"
     },
     {
@@ -7278,6 +7279,7 @@
       if (oppD > 0 && pm.oppMul) oppD = Math.max(1, Math.round(oppD * (1 + pm.oppMul)));
       if (oppD > 0 && (pm.noOpp || frozenNow())) oppD = 0;
       let karma = isTaboo(c.tag) ? karmaScale(BAL.tabooKarma) : 0;
+      if (c.karma) karma += karmaScale(c.karma);
       if (pm.noKarma) karma = 0;
       // 成功率：收益越高越容易失手（公開顯示）；失手時主目標收益減半、反向數值 ×1.5
       let luck = Math.max(40, Math.min(90, 100 - 3 * Math.max(0, winD))) / 100;
@@ -7355,7 +7357,8 @@
           gainItem: c.gainItem ? String(c.gainItem) : null,
           resultText: c.resultText ? String(c.resultText) : '',
           newCult: c.newCult ? String(c.newCult) : null,
-          fate: typeof c.fate === 'number' ? c.fate : 0
+          fate: typeof c.fate === 'number' ? c.fate : 0,
+          karma: typeof c.karma === 'number' ? c.karma : 0
         };
       });
       // 打散規律：選項順序隨機；約三分之二的工單把三個選項的神力花費重新洗牌，讓「貴的比較好／第一個最好」不再成立
@@ -8042,8 +8045,9 @@
         if (e.opp !== e0.opp) bp.push((state.camp === 'GOD' ? '混沌' : '信仰') + ' ' + (e.opp - e0.opp));
         if (bp.length) bonusTxt += '\n✨ 技能加成：' + bp.join('、');
       }
+      const resText = failed ? failText(choice, t) : choice.resultText;
       runPick(choice, e);
-      if (t.kind === 'cast') storyCastResult(t, choice);
+      if (t.kind === 'cast') storyCastResult(t, choice, resText);
       consumeBuffs();
       const tr = fireTalents('pick', { t: t, tag: choice.tag, choice: choice, e: e });
       try { Snd.play(e.win > 0 ? 'good' : e.win < 0 ? 'bad' : 'pick'); } catch (er) { }
@@ -8076,11 +8080,22 @@
       dl.push('⚡神力 -' + e.mana);
       extra += bonusTxt + '\n📊 ' + dl.join('　');
       if (state.storyLog) { extra += '\n\n' + state.storyLog; state.storyLog = ''; }
-      (state.bfLog = state.bfLog || []).push({ day: dayNo(), who: t.sender, choice: choice.title, text: String(choice.resultText || '') });
-      showResult(choice.resultText + extra, true);
-      checkWinOrLose('玩家選擇了決策：「' + choice.title + '」，結算結果：' + choice.resultText);
+      (state.bfLog = state.bfLog || []).push({ day: dayNo(), who: t.sender, choice: choice.title, text: String(resText || '') });
+      showResult(resText + extra, true);
+      checkWinOrLose('玩家選擇了決策：「' + choice.title + '」，結算結果：' + resText);
     }
 
+    // 失手時不沿用成功的劇情，改用失手文字
+    const FAIL_LINES = [
+      '你試著「{c}」，但力道沒抓好。{w}那邊只起了一點小波瀾，效果打了對折，還留下一堆要收拾的爛攤子。',
+      '「{c}」只成功了一半。{w}察覺到有什麼不對勁，事情沒有照你的劇本走。',
+      '你出手了，卻在最後一刻失準。「{c}」的效果散掉大半，旁邊的人反而被波及。',
+      '終端跳出紅字：執行不完全。「{c}」只發揮了一點點作用，{w}還在原地等著。'
+    ];
+    function failText(choice, t) {
+      const w = String((t && t.sender) || '凡人').replace(/（.*?）/g, '').trim() || '凡人';
+      return FAIL_LINES[Math.floor(Math.random() * FAIL_LINES.length)].replace('{c}', choice.title || '').replace('{w}', w);
+    }
     const IGNORE_LINES = [
       '你已讀不回。凡人盯著那個「已讀」看了整晚，開始懷疑人生。',
       '你假裝沒看到。凡人在社群上發了一則長文控訴，獲得三個讚，其中兩個是機器人。',
@@ -9622,27 +9637,27 @@
     function makeCastTicket(m) {
       const npc = npcOf(m.id), arc = npc.beats[Math.min(6, m.n)], d = dread(), day = dayNo(), nm = npc.name;
       let prayer = (arc.pb && m.fate < 0) ? arc.pb : arc.p;
-      if (m.n === 0) prayer = '（你的意念降臨在對方身旁。他看不見你，卻隱約感覺得到有人在聽。）\n' + prayer;
+      if (m.n === 0) prayer = '（你的意念降臨在' + nm + '身旁。' + nm + '看不見你，卻隱約感覺得到有人在聽。）\n' + prayer;
       if (m.n > 0 && m.last != null) prayer = '（' + (m.last > 0 ? '上次你出手幫了對方。' : m.last < 0 ? '上次你利用了對方。' : '上次你沒有插手。') + '）\n' + prayer;
       const tail = d >= 60 && m.n < 6 ? EERIE_TAIL[Math.floor(Math.random() * EERIE_TAIL.length)] : '';
       const G = state.camp === 'GOD', wA = 8 + Math.round(day / 2);
       const fx = G
         ? [['慈悲', 11, wA, 3, 1], ['規矩', 4, 4, 4, 0], ['欺騙', 6, 13, 9, -1]]
         : [['欺騙', 10, wA, 3, 1], ['放任', 3, 4, 4, 0], ['煽動', 7, 14, 10, -1]];
-      const NOTE3 = ['穩穩加分', '不沾因果', '見效快，但因果債暴增'];
+      const NOTE3 = ['穩穩加分', '不沾因果', '見效快，但因果債 +10'];
       const choices = arc.c.map(function (x, i) {
         const f = fx[i];
         const c = G ? ch(f[0], x[0], NOTE3[i], f[1], f[2], f[3], i === 0, x[1] + tail) : ch(f[0], x[0], NOTE3[i], f[1], f[3], f[2], i === 0, x[1] + tail);
-        c.fate = f[4]; return c;
+        c.fate = f[4]; if (f[4] < 0) c.karma = 10; return c;
       });
       return fillItems(tkd(npc.loc, nm + '（' + npc.job + '）', prayer, '', choices));
     }
-    function storyCastResult(t, choice) {
+    function storyCastResult(t, choice, resText) {
       const m = (state.cast || []).find(function (x) { return t.cast === x.id; });
       if (!m) return;
       const f = choice.fate || 0;
       m.fate += f; m.last = f; m.n++; m.done = dayNo();
-      (state.nightLog = state.nightLog || []).push({ day: dayNo(), id: m.id, pick: String(choice.title || ''), fate: f, res: (String(choice.resultText || '').match(/[^。！？\n]+[。！？]?/g) || []).slice(0, 2).join('').slice(0, 90), n: m.n });
+      (state.nightLog = state.nightLog || []).push({ day: dayNo(), id: m.id, pick: String(choice.title || ''), fate: f, res: (String(resText != null ? resText : (choice.resultText || '')).match(/[^。！？\n]+[。！？]*[」』）”]*/g) || []).slice(0, 2).join('').slice(0, 90), n: m.n });
       const total = state.cast.reduce(function (a, x) { return a + x.n; }, 0);
       if (total % 4 === 0 && total / 4 <= 7) {
         const tr = TRUTHS[state.truth || 0];
@@ -9969,7 +9984,7 @@
     // 每個天賦＝「何時檢查(hook)」＋「條件(c)」＋「次數限制(lim)」＋「效果(fx)」，條件符合會自動發動。
     const KW = {
       LOVE: ['愛', '戀', '情', '婚', '單身', '告白', '分手', '姻緣', '曖昧', '交往', '相親', '約會', '暈船', '脫單', '老公', '老婆', '男友', '女友', '前任', '閃'],
-      MONEY: ['錢', '薪', '股', '投資', '預算', '信仰', '獎金', '貸', '債', '發財', '加薪', '財', '帳', '房租', '創業', '買', '價', '老闆'],
+      MONEY: ['錢', '薪', '股', '投資', '預算', '獎金', '貸', '債', '發財', '加薪', '財', '帳', '房租', '創業', '買', '價', '老闆'],
       CROWD: ['抗議', '暴動', '遊行', '罷工', '客訴', '不滿', '群眾', '鄉民', '網友', '公憤', '示威', '怒', '吵', '鬧', '罵'],
       CONTRACT: ['合約', '契約', '違約', '背叛', '背信', '詐', '倒帳', '出賣', '毀約', '簽', '劈腿', '騙', '欠'],
       PR: ['輿論', '公關', '負評', '留言', '社群', '直播', '流量', '網紅', '爆料', '新聞', '熱搜', '洗白', '評價', '貼文'],
@@ -10796,7 +10811,7 @@
       const timer = setInterval(function () {
         if (openingDone) { clearInterval(timer); return; }
         const sec = (Date.now() - t0) / 1000;
-        const ready = !!(state.boot && state.boot.GOD.done && state.boot.DEMON.done);
+        const ready = !!(state.boot && state.boot.GOD && state.boot.GOD.done && state.boot.DEMON && state.boot.DEMON.done);
         let pct = Math.min(92, Math.round(sec / (OPENING_MS / 1000) * 92));
         if (ready) pct = 100;
         $('op-bar').style.width = pct + '%';
@@ -10853,7 +10868,7 @@
           if (!state || state.camp !== 'GOD') return;
           const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
           let n; const list = [];
-          while ((n = w.nextNode())) if (n.nodeValue.indexOf('邪教') !== -1) list.push(n);
+          while ((n = w.nextNode())) if (n.nodeValue.indexOf('邪教') !== -1 && !(n.parentElement && n.parentElement.closest('[data-raw]'))) list.push(n);
           list.forEach(function (t) { t.nodeValue = t.nodeValue.split('邪教').join('新興宗教'); });
         } catch (e) { }
       }
