@@ -733,7 +733,7 @@
         after: w => w + '簽下的血契被律師團盯上，追討金額以靈魂計價。' },
       { key: '肝', label: '肝硬化', gift: { faith: -3, chaos: 12 }, amulet: 'vigor',
         result: w => w + '收下過勞的肝，立刻覺得精神百倍，持續加班四十八小時沒闔眼。',
-        after: w => w + '因肝硬化住院，部門信仰崩盤，同事被迫扛下全部工作，連帶家人也被捲入。' },
+        after: w => w + '因肝硬化住院，部門業績崩盤，同事被迫扛下全部工作，連帶家人也被捲入。' },
       { key: '紅單', label: '罰單纏身', gift: { faith: 4, chaos: 10 }, amulet: 'shield',
         result: w => w + '收到一疊違規紅單，上面蓋滿了他從沒去過的地點。',
         after: w => w + '被一百張違規紅單淹沒，連去世的祖父都收到罰單。' },
@@ -5750,7 +5750,7 @@
           ch('欺騙', '讓他的咖啡永遠是冷的', '陰濕小報復', 6, 4, 8, false, '主管喝到第三杯冷咖啡時終於悟了，開始自己帶保溫杯，還推薦給全部門。'),
           ch('放任', '叫他先忍一忍', '省神力', 3, -6, 3, false, '小職員忍了，把怨氣藏進報表附註，三個月後才被人發現。')]),
       tkd('地下投顧公司', '業績墊底的話術員',
-        '求你給我一套能讓退休老人乖乖掏錢的話術，這個月再沒信仰我就要被炒了，我什麼都肯做。', '被騙的人也有家人。', [
+        '求你給我一套能讓退休老人乖乖掏錢的話術，這個月再沒業績我就要被炒了，我什麼都肯做。', '被騙的人也有家人。', [
           ch('賄賂', '賜予「穩賺不賠」催眠話術', '保證成交', 14, 10, 15, true, '話術太有效，老人們把退休金排隊送上門，公司開慶功宴，順便因為廣告太浮誇被主管機關盯上。', '【穩賺不賠教】'),
           ch('欺騙', '偽造漂亮的對帳單', '看起來很專業', 8, 5, 9, false, '對帳單漂亮到客戶拿去裱框，但沒有人去查上面的數字。'),
           ch('規矩', '要求他先考取證照', '合法抽成', 3, -6, 3, false, '他抱怨考證照太麻煩，最後決定轉行賣保健食品，反而賺得更多。')]),
@@ -5779,11 +5779,11 @@
           ch('煽動', '賜予「網路風向」魔力', '一則留言就能發酵', 12, 9, 15, true, '一則留言引發十萬轉發，YouTuber 被罵到刪頻道，三天後被發現其實是酸民的親戚，酸民從此隱姓埋名。', '【鍵盤風暴教】'),
           ch('欺騙', '讓他用小帳號帶風向', '低調進行', 7, 5, 8, false, '小帳號太用力，被當成官方帳號，變成全場最被信任的人。'),
           ch('慈悲', '勸他關掉手機去散步', '省神力', 3, -6, 3, false, '他散步時看到一隻流浪貓，暫時忘了仇恨，三小時後又回到鍵盤前。')]),
-      tkd('銀行大廳', '被信仰壓到喘不過氣的貸款專員',
+      tkd('銀行大廳', '被業績壓到喘不過氣的貸款專員',
         '主管要我這個月搞定十個學生貸款，不然就等著收拾桌子。求你給我一點「讓人無法拒絕」的力量。', '被簽下的人要背十年債。', [
           ch('賄賂', '賜予「無法拒絕」的簽名魔力', '一簽就成', 14, 10, 14, true, '十個學生排隊簽名，個個像被附身，貸款專員升官，學生們直到畢業才發現利率比學費還高。', '【簽名魔咒教】'),
           ch('欺騙', '把利率寫成很小的字', '合法但缺德', 8, 5, 8, false, '利率小到需要放大鏡，學生們拿著放大鏡簽名的畫面成為行內傳說。'),
-          ch('放任', '叫他自己想辦法', '省神力', 3, -6, 3, false, '貸款專員想了三天，決定去賣保險，結果信仰比貸款還高。')]),
+          ch('放任', '叫他自己想辦法', '省神力', 3, -6, 3, false, '貸款專員想了三天，決定去賣保險，結果業績比貸款還高。')]),
       tkd('老公寓房東辦公室', '想扣光押金的房東',
         '那個房客搬走了，我要讓他的押金「完全合理地」被扣光，最好還讓他覺得是自己的錯。', '房客也會報復。', [
           ch('欺騙', '偽造一份「損壞清單」', '條條有據', 12, 8, 13, true, '清單上出現「牆壁微笑」「地板憂鬱」等項目，房客看完居然自覺愧疚，主動多匯了一筆錢。', '【押金黑洞教】'),
@@ -5879,7 +5879,7 @@
             ch('欺騙', '讓{foe}自以為被詛咒了', '心理戰', 6, 5, 8, false, '{foe}堅信自己被詛咒，開始燒香拜佛，{who}看了心情舒暢。'),
             ch('慈悲', '勸{who}放下仇恨', '省神力', 3, -6, 3, false, '{who}放下了仇恨，一週後想起來又拿了回去。')]),
         tp('d-scam', { who: ['業績墊底的話術員', '急著還債的小老闆', '想賺快錢的網紅', '被逼到牆角的包商'], vic: ['退休老人', '剛出社會的學生', '熱心的鄰居', '信任他的粉絲'], wiz: ['穩賺不賠', '限時特價', '內部消息', '保證獲利'] },
-          '地下投顧公司', '{who}', '給我一套「{wiz}」的話術，讓{vic}乖乖掏錢，這個月沒信仰我就完蛋了。', '被騙的人也有家人。', [
+          '地下投顧公司', '{who}', '給我一套「{wiz}」的話術，讓{vic}乖乖掏錢，這個月沒業績我就完蛋了。', '被騙的人也有家人。', [
             ch('賄賂', '賜予「{wiz}」催眠話術', '保證成交', 14, 10, 15, true, '{vic}排隊送上門，{who}賺到手軟，兩週後被主管機關盯上，還得解釋什麼叫「{wiz}」。', '【{wiz}教】'),
             ch('欺騙', '偽造漂亮的對帳單', '看起來很專業', 8, 5, 8, false, '對帳單漂亮到{vic}拿去裱框，沒人去查上面的數字。'),
             ch('規矩', '託夢勸他走正規管道', '省神力', 3, -6, 3, false, '{who}試了三天正規管道，發現太慢，還是回頭找你。')]),
@@ -5893,7 +5893,7 @@
             ch('煽動', '賜予「風向」魔力', '一則留言就能發酵', 12, 9, 15, true, '一則留言引發十萬轉發，{foe}被罵到刪帳號，三天後被發現其實是{who}的親戚。', '【風向教】'),
             ch('欺騙', '讓他用小帳號帶風向', '低調進行', 7, 5, 8, false, '小帳號太用力，被當成官方，變成全場最被信任的人。'),
             ch('慈悲', '託夢勸他關掉手機去散步', '省神力', 3, -6, 3, false, '他散步時看到流浪貓，暫時忘了仇恨，三小時後又回到鍵盤前。')]),
-        tp('d-loan', { who: ['信仰壓力很大的貸款專員', '想週轉的小老闆', '催收公司新人', '代書'], vic: ['學生', '小攤販', '退休教師', '社會新鮮人'], rate: ['月息一分', '日息千分之三', '年利率九成', '滾利三輪'] },
+        tp('d-loan', { who: ['業績壓力很大的貸款專員', '想週轉的小老闆', '催收公司新人', '代書'], vic: ['學生', '小攤販', '退休教師', '社會新鮮人'], rate: ['月息一分', '日息千分之三', '年利率九成', '滾利三輪'] },
           '銀行後方的小隔間', '{who}', '這個月要放十筆貸款，求你給我「無法拒絕」的魔力，{rate}我會寫得很小很小。', '被簽下的人要背十年債。', [
             ch('賄賂', '賜「無法拒絕」的簽名魔力', '一簽就成', 14, 10, 14, true, '十個{vic}排隊簽名，像被附身，{who}升官，半年後才有人看懂{rate}。', '【簽名魔咒教】'),
             ch('欺騙', '把利率寫成很小的字', '合法但缺德', 8, 5, 8, false, '利率小到需要放大鏡，{vic}拿著放大鏡簽名的畫面成為行內傳說。'),
@@ -6048,12 +6048,20 @@
       'g-whistle': ['who', 'org'],
       'g-witness': ['who', 'what'],
     };
+    // 同一段文字第二次提到委託人時改用代名詞，避免整串稱號重複
+    function whoPronoun(w) {
+      w = String(w || '');
+      if (/(夫妻|情侶|一家人|婚禮的新人|兄弟|姊妹|姐妹|父母)$/.test(w)) return '他們';
+      if (/(女兒|女生|女友|女孩|媽媽|妻子|太太|妹妹|姐姐|姊姊|學妹|阿姨|阿嬤|奶奶|祖母|主婦|媳婦|新娘|櫃姐|網美|小模)$/.test(w) || /懷孕/.test(w)) return '她';
+      return '他';
+    }
     function expandTemplate(tpl) {
       const pick = {};
       const pr = (TPL_PAIRS[tpl.id] || tpl.pair || []).filter(k => tpl.slots && Array.isArray(tpl.slots[k]));
       const pIdx = pr.length ? Math.floor(Math.random() * Math.min.apply(null, pr.map(k => tpl.slots[k].length))) : 0;
       Object.keys(tpl.slots || {}).forEach(k => { const a = tpl.slots[k]; pick[k] = pr.indexOf(k) !== -1 ? a[pIdx] : a[Math.floor(Math.random() * a.length)]; });
-      const fill = s => typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (m, k) => pick[k] != null ? pick[k] : m) : s;
+      const whoP = whoPronoun(pick.who);
+      const fill = s => { if (typeof s !== 'string') return s; let nWho = 0; return s.replace(/\{(\w+)\}/g, (m, k) => { if (k === 'who' && nWho++ > 0) return whoP; return pick[k] != null ? pick[k] : m; }); };
       const t = {
         location: fill(tpl.location), sender: fill(tpl.sender), prayer: fill(tpl.prayer), conflict: fill(tpl.conflict),
         offering: '@ITEM', offeringDesc: '由人間怨念與執念凝結而成的陣營供品，可用於煉金。', native: true,
@@ -8121,7 +8129,7 @@
       if (t.kind === 'karma' && t.karma) {
         state.karmaDebt = clamp(state.karmaDebt - 8, 0, 100);
         state.karma = state.karma.filter(k => k !== t.karma);
-        extra += '（善後完成，因果債 -8）';
+        extra += '（這筆因果結清了，因果債 -8）';
         if (state.returns.length < 3) {
           const mood = tag ? moodOf(tag) : 'vengeful';
           state.returns.push({ who: t.karma.who, item: t.karma.item, label: t.karma.label, mood: mood, due: state.turn + 4 + Math.floor(Math.random() * 3), shown: false });
@@ -8193,8 +8201,6 @@
       state.stats.faith = clamp(state.stats.faith + e.faith, 0, 100);
       state.stats.chaos = clamp(state.stats.chaos + e.chaos, 0, 100);
       if (e.karma) state.karmaDebt = clamp(state.karmaDebt + e.karma, 0, 100);
-      // 📊 用實際變化（含天賦加成）顯示
-      const real = { faith: state.stats.faith - s0.faith, chaos: state.stats.chaos - s0.chaos, mana: state.stats.mana - s0.mana, karma: state.karmaDebt - s0.karma };
 
       let extra = '';
       if (isTaboo(choice.tag)) extra += '（⛔ 觸犯禁忌手段「' + choice.tag + '」，因果債 +' + e.karma + '）';
@@ -8215,6 +8221,8 @@
       extra += resolveKind(t, choice.tag);
       if (tr.msgs.length) extra += '\n' + tr.msgs.join('\n');
 
+      // 📊 用實際變化（含天賦、因果結清、新教團結算）顯示
+      const real = { faith: state.stats.faith - s0.faith, chaos: state.stats.chaos - s0.chaos, mana: state.stats.mana - s0.mana, karma: state.karmaDebt - s0.karma };
       const dl = [];
       if (real.faith) dl.push('🔥信仰 ' + sgn(real.faith));
       if (real.chaos) dl.push('⚖️混沌 ' + sgn(real.chaos));
@@ -8277,6 +8285,15 @@
     }
 
     // 把供品賜給許願的凡人：即時加成 + 留下後遺症，數回合後爆發成後果工單
+    // 常客（含小孩、老人）收到供品時用中性文字，不套上班族情境
+    function castGiftText(item, nm) {
+      const L = [
+        nm + '收下了「' + item + '」，捧在手心看了很久，什麼也沒說。',
+        nm + '接過「' + item + '」，東西在手裡微微發熱，像是認得主人。',
+        '「' + item + '」一碰到' + nm + '就安靜下來，周圍的空氣也跟著變了。'
+      ];
+      return L[Math.floor(Math.random() * L.length)];
+    }
     function giftOffering(idx) {
       if (state.busy || state.over || !state.currentTicket) return;
       const item = state.inventory[idx];
@@ -8284,11 +8301,11 @@
       const t = state.currentTicket, info = offeringInfo(item.name);
       const fx = giftFxEff(info, item.rotten), gk = giftKarma(item.rotten);
       uiConfirm('把「' + item.name + (item.rotten ? '（已變質）' : '') + '」賜給 ' + t.sender + '？（會用掉 1 回合）\n即時：' + fxLabel(fx) +
-        '\n因果債 +' + gk + '，之後會留下「' + info.label + '」後遺症，過幾回合爆發成後果工單，處理後他還可能回來找你。', function () {
+        '\n因果債 +' + gk + '，之後會留下「' + info.label + '」後遺症，過幾回合爆發成後果工單，處理後對方還可能回來找你。', function () {
       if (state.busy || state.over || state.inventory[idx] !== item) return;
       const prompt = '你是《神魔社畜模擬器》主機。繁體中文輸出。\n' +
         '【最高核心設定】' + ctxText() + '\n' +
-        '玩家把供品「' + item.name + '」' + (item.rotten ? '（已變質，後果更凶險）' : '') + '賜給了凡人「' + t.sender + '」（他的祈禱：' + t.prayer + '）。\n' +
+        '玩家把供品「' + item.name + '」' + (item.rotten ? '（已變質，後果更凶險）' : '') + '賜給了凡人「' + t.sender + '」（對方的祈禱：' + t.prayer + '）。\n' +
         '請用黑色幽默描繪即時後果，並替這位凡人設計一個「延遲後遺症」，之後會連鎖爆發。\n' +
         '回傳純 JSON（不要加 markdown）：\n' +
         '{"result": "即時後果（約50字）", "karmaLabel": "後遺症名稱（8字內，例：肝硬化）", "aftermath": "之後會爆發的連鎖效應預告（約40字）"}';
@@ -8316,6 +8333,7 @@
         checkWinOrLose('玩家把供品「' + item.name + '」賜給了「' + t.sender + '」：' + data.result);
         return true;
       }, function () { state.busy = false; }, function () {
+        if (t.kind === 'cast') { const cn = String(t.sender).replace(/（.*?）/g, ''); return { result: castGiftText(item.name, cn), karmaLabel: info.label, aftermath: cn + '身上的「' + info.label + '」慢慢擴散，連身邊的東西都開始不對勁。' }; }
         return { result: info.result(t.sender), karmaLabel: info.label, aftermath: info.after(t.sender) };
       });
       });
@@ -10154,7 +10172,7 @@
     // 每個天賦＝「何時檢查(hook)」＋「條件(c)」＋「次數限制(lim)」＋「效果(fx)」，條件符合會自動發動。
     const KW = {
       LOVE: ['愛', '戀', '情', '婚', '單身', '告白', '分手', '姻緣', '曖昧', '交往', '相親', '約會', '暈船', '脫單', '老公', '老婆', '男友', '女友', '前任', '閃'],
-      MONEY: ['錢', '薪', '股', '投資', '預算', '獎金', '貸', '債', '發財', '加薪', '財', '帳', '房租', '創業', '買', '價', '老闆'],
+      MONEY: ['錢', '薪', '股', '投資', '預算', '業績', '獎金', '貸', '債', '發財', '加薪', '財', '帳', '房租', '創業', '買', '價', '老闆'],
       CROWD: ['抗議', '暴動', '遊行', '罷工', '客訴', '不滿', '群眾', '鄉民', '網友', '公憤', '示威', '怒', '吵', '鬧', '罵'],
       CONTRACT: ['合約', '契約', '違約', '背叛', '背信', '詐', '倒帳', '出賣', '毀約', '簽', '劈腿', '騙', '欠'],
       PR: ['輿論', '公關', '負評', '留言', '社群', '直播', '流量', '網紅', '爆料', '新聞', '熱搜', '洗白', '評價', '貼文'],
