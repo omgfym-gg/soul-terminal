@@ -7320,6 +7320,7 @@
     }
     // 離線版「凡人回訪」工單：先前被你處理過的凡人回來了
     const RETURN_MOODS = { grateful: '感激', vengeful: '懷恨', cultist: '走火入魔' };
+    function withTitle(w, x) { w = String(w || '凡人'); return /）$/.test(w) ? w.replace(/）$/, '・' + x + '）') : w + '（' + x + '）'; }
     function makeReturnTicket(r) {
       const L = r.label, I = r.item, nm = String(r.who || '凡人').replace(/（.*?）/g, '').trim() || '凡人';
       if (r.mood === 'grateful') {
@@ -7330,13 +7331,13 @@
             ch('奉獻', '請' + nm + '幫你宣傳', '免費宣傳', 4, 12, 8, false, nm + '把你的事蹟到處講了一遍，聽完的人都在問：「這位神要去哪裡拜？」')]));
       }
       if (r.mood === 'vengeful') {
-        return fillItems(tkn('你的辦公室門口', r.who + '（氣沖沖地）', '都是你！那個「' + I + '」害我' + L + '，我要告到三界法庭，今天不給交代我就不走。',
+        return fillItems(tkn('你的辦公室門口', withTitle(r.who, '氣沖沖地'), '都是你！那個「' + I + '」害我' + L + '，我要告到三界法庭，今天不給交代我就不走。',
           nm + '的怒火正在發酵。', [
             ch('規矩', '公開說明來龍去脈', '走正規程序', 12, 8, 4, false, '你攤開一疊蓋章文件，' + nm + '當場說不出話，但還是在門口貼了一整牆大字報。'),
             ch('暴力', '讓' + nm + '的抗議信一律變成亂碼', '以暴制暴', 8, -2, 14, false, '抗議信印出來全是梵文，' + nm + '把這件事傳上網路，標題是《神也會怕被投訴？》'),
             ch('慈悲', '低頭道歉並賠償', '破財消災', 10, 10, -4, true, nm + '收下賠償，嘴上說不原諒，臨走前卻回頭看了你一眼。')]));
       }
-      return fillItems(tkn('某地下室集會', r.who + '（自封教主）', '自從拿了「' + I + '」，我悟了！我成立了教派，信徒已經十七人，需要你的神蹟背書。',
+      return fillItems(tkn('某地下室集會', withTitle(r.who, '自封教主'), '自從拿了「' + I + '」，我悟了！我成立了教派，信徒已經十七人，需要你的神蹟背書。',
         nm + '把「' + L + '」包裝成了一門信仰。', [
           ch('煽動', '為' + nm + '的新教派背書', '火上加油', 10, 12, 12, true, '你一句「很有想法」被印在傳單上，信徒人數一週暴增三倍。', '【' + L + '覺醒會】'),
           ch('規矩', '要求' + nm + '登記立案', '合法經營', 8, 8, 4, false, nm + '乖乖去申請宗教團體登記，被公所退件十七次，最後改名叫「讀書會」。'),
@@ -8128,9 +8129,10 @@
     function resolveKind(t, tag) {
       let extra = '';
       if (t.kind === 'karma' && t.karma) {
+        const kb = state.karmaDebt;
         state.karmaDebt = clamp(state.karmaDebt - 8, 0, 100);
         state.karma = state.karma.filter(k => k !== t.karma);
-        extra += '（這筆因果結清了，因果債 -8）';
+        extra += '（這筆因果結清了' + (kb > state.karmaDebt ? '，因果債 -' + (kb - state.karmaDebt) : '') + '）';
         if (state.returns.length < 3) {
           const mood = tag ? moodOf(tag) : 'vengeful';
           state.returns.push({ who: t.karma.who, item: t.karma.item, label: t.karma.label, mood: mood, due: state.turn + 4 + Math.floor(Math.random() * 3), shown: false });
@@ -8195,6 +8197,17 @@
       runPick(choice, e);
       if (t.kind === 'cast') storyCastResult(t, choice, resText);
       consumeBuffs();
+      // 先放入工單供品，再發動天賦，免得天賦先把背包塞滿
+      let itemExtra = '';
+      if (choice.gainItem && failed) itemExtra += '（失手了，供品沒有到手）';
+      else if (choice.gainItem) {
+        if (addItem(choice.gainItem, t.offeringDesc)) {
+          state.turnExtra = '🎁 +' + choice.gainItem;
+        } else {
+          if (talList().some(function (x) { return x.fx && x.fx.eatInv && limOK(x); })) { (state.overflow = state.overflow || []).push(choice.gainItem); itemExtra += '（背包已滿，「' + choice.gainItem + '」溢了出來）'; }
+          else itemExtra += '（背包已滿，「' + choice.gainItem + '」散逸在空氣中……）';
+        }
+      }
       const s0 = { faith: state.stats.faith, chaos: state.stats.chaos, mana: state.stats.mana, karma: state.karmaDebt };
       const tr = fireTalents('pick', { t: t, tag: choice.tag, choice: choice, e: e });
       try { Snd.play(e.win > 0 ? 'good' : e.win < 0 ? 'bad' : 'pick'); } catch (er) { }
@@ -8206,15 +8219,7 @@
       let extra = '';
       if (isTaboo(choice.tag)) extra += '（⛔ 觸犯禁忌手段「' + choice.tag + '」，因果債 +' + e.karma + '）';
       else if (isDomain(choice.tag)) extra += '（✨ 運用權柄手段「' + choice.tag + '」，效果加成）';
-      if (choice.gainItem && failed) extra += '（失手了，供品沒有到手）';
-      else if (choice.gainItem) {
-        if (addItem(choice.gainItem, t.offeringDesc)) {
-          state.turnExtra = '🎁 +' + choice.gainItem;
-        } else {
-          if (talList().some(function (x) { return x.fx && x.fx.eatInv && limOK(x); })) { (state.overflow = state.overflow || []).push(choice.gainItem); extra += '（背包已滿，「' + choice.gainItem + '」溢了出來）'; }
-          else extra += '（背包已滿，「' + choice.gainItem + '」散逸在空氣中……）';
-        }
-      }
+      extra += itemExtra;
       if (choice.newCult && failed) extra += '（失手了，沒有人因此立教）';
       else if (choice.newCult) {
         const c = addCult(choice.newCult);
