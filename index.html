@@ -8000,7 +8000,7 @@
         if (!ticket.alerted && !keepPrefetch) {
           ticket.alerted = true; playRivalAnimation(); RUN().rivals++;
           const rv = state.role.rival || '死對頭', what = String(ticket.conflict || ticket.prayer || '').slice(0, 60);
-          const note = '⚔️ 死對頭「' + rv + '」現身：「' + rivalLine(rv) + '」\n他這次的手段：' + (ticket.sender ? ticket.sender + ' —— ' : '') + what;
+          const note = '⚔️ 死對頭「' + rv + '」現身：「' + rivalLine(rv) + '」\n祂這次的手段：' + (ticket.sender ? ticket.sender + ' —— ' : '') + what;
           state.rivalNote = note;
           const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').innerText : '';
           showResult((prev ? prev + '\n\n' : '') + note);
@@ -8186,12 +8186,15 @@
       runPick(choice, e);
       if (t.kind === 'cast') storyCastResult(t, choice, resText);
       consumeBuffs();
+      const s0 = { faith: state.stats.faith, chaos: state.stats.chaos, mana: state.stats.mana, karma: state.karmaDebt };
       const tr = fireTalents('pick', { t: t, tag: choice.tag, choice: choice, e: e });
       try { Snd.play(e.win > 0 ? 'good' : e.win < 0 ? 'bad' : 'pick'); } catch (er) { }
       state.stats.mana = clamp(state.stats.mana - e.mana, 0, 100);
       state.stats.faith = clamp(state.stats.faith + e.faith, 0, 100);
       state.stats.chaos = clamp(state.stats.chaos + e.chaos, 0, 100);
       if (e.karma) state.karmaDebt = clamp(state.karmaDebt + e.karma, 0, 100);
+      // 📊 用實際變化（含天賦加成）顯示
+      const real = { faith: state.stats.faith - s0.faith, chaos: state.stats.chaos - s0.chaos, mana: state.stats.mana - s0.mana, karma: state.karmaDebt - s0.karma };
 
       let extra = '';
       if (isTaboo(choice.tag)) extra += '（⛔ 觸犯禁忌手段「' + choice.tag + '」，因果債 +' + e.karma + '）';
@@ -8213,10 +8216,10 @@
       if (tr.msgs.length) extra += '\n' + tr.msgs.join('\n');
 
       const dl = [];
-      if (e.faith) dl.push('🔥信仰 ' + sgn(e.faith));
-      if (e.chaos) dl.push('⚖️混沌 ' + sgn(e.chaos));
-      if (e.karma) dl.push('⛓️因果債 +' + e.karma);
-      dl.push('⚡神力 -' + e.mana);
+      if (real.faith) dl.push('🔥信仰 ' + sgn(real.faith));
+      if (real.chaos) dl.push('⚖️混沌 ' + sgn(real.chaos));
+      if (real.karma) dl.push('⛓️因果債 ' + sgn(real.karma));
+      dl.push('⚡神力 ' + sgn(real.mana));
       extra += bonusTxt + '\n📊 ' + dl.join('　');
       if (state.storyLog) { extra += '\n\n' + state.storyLog; state.storyLog = ''; }
       (state.bfLog = state.bfLog || []).push({ day: dayNo(), who: t.sender, choice: choice.title, text: String(resText || '') });
@@ -8307,7 +8310,7 @@
           id: ++state.karmaSeq, who: t.sender, item: item.name, label: label, aftermath: after,
           due: state.turn + 3 + (Math.random() < 0.5 ? 0 : 1), shown: false
         });
-        if (t.kind === 'cast') storyCastResult(t, { title: '賜「' + item.name + '」', fate: 0 }, data.result);
+        if (t.kind === 'cast') storyCastResult(t, { title: '賜「' + item.name + '」', fate: 0, gift: true }, data.result);
         const gex = resolveKind(t, null);
         showResult('你把「' + item.name + '」賜給了 ' + t.sender + '！' + data.result + '（後遺症醞釀中：「' + label + '」）' + gex);
         checkWinOrLose('玩家把供品「' + item.name + '」賜給了「' + t.sender + '」：' + data.result);
@@ -9440,8 +9443,8 @@
         g: '歡迎加入信仰防守部。今天只是熟悉環境，把每張工單當成日常就好。你的識別證編號只有三位數，後面的人都是四位數，沒有人覺得這有問題。',
         d: '歡迎加入混沌破壞部。今天只是熟悉業務，把每張委託當成日常就好。你的識別證編號只有三位數，後面的人都是四位數，沒有人覺得這有問題。' },
       { t: '死對頭登場',
-        g: '今天，你的死對頭「{rival}」會開始出手。別慌，他只是在確認你配不配當對手。',
-        d: '今天，你的死對頭「{rival}」會開始出手。別慌，他只是在確認你夠不夠狠。' },
+        g: '今天，你的死對頭「{rival}」會開始出手。別慌，祂只是在確認你配不配當對手。',
+        d: '今天，你的死對頭「{rival}」會開始出手。別慌，祂只是在確認你夠不夠狠。' },
       { t: '第一道裂縫', clue: 0,
         g: '今天的工單有點不對勁，但你說不上來哪裡。你注意到，有些人不只來一次。',
         d: '今天的委託有點不對勁，但你說不上來哪裡。你注意到，有些人不只來一次。' },
@@ -9782,7 +9785,7 @@
       const npc = npcOf(m.id), arc = npc.beats[Math.min(6, m.n)], d = dread(), day = dayNo(), nm = npc.name;
       let prayer = (arc.pb && m.fate < 0) ? arc.pb : arc.p;
       if (m.n === 0) prayer = '（你的意念降臨在' + nm + '身旁。' + nm + '看不見你，卻隱約感覺得到有人在聽。）\n' + prayer;
-      if (m.n > 0 && m.last != null) prayer = '（' + (m.last > 0 ? '上次你出手幫了對方。' : m.last < 0 ? '上次你利用了對方。' : '上次你沒有插手。') + '）\n' + prayer;
+      if (m.n > 0 && m.last != null) prayer = '（' + (m.last === 'gift' ? '上次你賜了' + nm + '東西。' : m.last > 0 ? '上次你出手幫了對方。' : m.last < 0 ? '上次你利用了對方。' : '上次你沒有插手。') + '）\n' + prayer;
       const tail = d >= 60 && m.n < 6 ? EERIE_TAIL[Math.floor(Math.random() * EERIE_TAIL.length)] : '';
       const G = state.camp === 'GOD', wA = 8 + Math.round(day / 2);
       const fx = G
@@ -9823,7 +9826,7 @@
       const m = (state.cast || []).find(function (x) { return t.cast === x.id; });
       if (!m) return;
       const f = choice.fate || 0;
-      m.fate += f; m.last = f; m.n++; m.done = dayNo();
+      m.fate += f; m.last = choice.gift ? 'gift' : f; m.n++; m.done = dayNo();
       (state.nightLog = state.nightLog || []).push({ day: dayNo(), id: m.id, pick: String(choice.title || ''), fate: f, res: clipStory(resText != null ? resText : choice.resultText, 110), n: m.n });
       const total = state.cast.reduce(function (a, x) { return a + x.n; }, 0);
       if (total % 3 === 0 && total / 3 <= 7) {
