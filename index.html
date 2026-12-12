@@ -7284,8 +7284,10 @@
     function pickFallback() { return pickPoolTicket(); }
 
     // 離線版「因果爆發」工單
+    // 特殊工單（後果、對手、回訪、教團）的數值是照實際信仰／混沌寫的，魔界不要對調
+    function tkn(location, sender, prayer, conflict, choices) { const t = tk(location, sender, prayer, conflict, choices); t.native = true; return t; }
     function makeKarmaTicket(k) {
-      return fillItems(tk('事發後第三天', k.who, k.aftermath,
+      return fillItems(tkn('事發後第三天', k.who, k.aftermath,
         '這是你先前賜下「' + k.item + '」的後果（' + k.label + '）。', [
           ch('奉獻', '花神力善後', '出面收拾殘局', 12, 6, -4, true, '「' + k.label + '」的災情被你壓了下來，凡人改信你，但從此不太相信自己的身體。', '【' + k.label + '倖存者互助會】'),
           ch('煽動', '順水推舟擴大災情', '讓後果更精彩', 8, -2, 14, false, '「' + k.label + '」引發全社區恐慌，新聞連播三天，你的名字被寫進災害報告。'),
@@ -7295,12 +7297,12 @@
     function makeRivalTicket() {
       const r = state.role.rival || '死對頭';
       const variants = [
-        tk('董事會議室', r + '派來的使者', r + '向董事會檢舉你「管理混亂、超額使用權柄」，要求你當場說明，否則停權。',
+        tkn('董事會議室', r + '派來的使者', r + '向董事會檢舉你「管理混亂、超額使用權柄」，要求你當場說明，否則停權。',
           '你的權柄與禁忌都被拿來當成證據。', [
             ch('規矩', '當場反擊舉證', '硬碰硬', 15, 8, 10, true, '你甩出一疊工單證明清白，' + r + '的檢舉被駁回，但董事會順便要你加班補報告。', '【反檢舉教】'),
             ch('賄賂', '私下賄賂董事', '走後門', 10, -4, 12, false, '董事收下紅包，事情壓下，但帳單上多了一筆「公關費」。'),
             ch('慈悲', '認錯並自請處分', '低調保命', 6, -10, 4, false, '你主動認錯，被罰寫一萬字檢討，信仰受損，但保住職位。')]),
-        tk('信徒聚會場外', r + '的狂熱信徒', r + '正在你的轄區搶信徒，發傳單說「跳槽就送年終」，已經有三成信徒簽名了。',
+        tkn('信徒聚會場外', r + '的狂熱信徒', r + '正在你的轄區搶信徒，發傳單說「跳槽就送年終」，已經有三成信徒簽名了。',
           '你的信徒正在被挖角。', [
             ch('奉獻', '發限量福利反制', '以利誘之', 14, 10, 8, true, '你推出「加班送加班」的福利，信徒大呼太感動，回流了一半。', '【福利搶購教】'),
             ch('欺騙', '散布對手醜聞', '以牙還牙', 10, 2, 14, false, r + '的醜聞傳遍三界，兩邊信徒都開始對你保持距離。'),
@@ -7313,20 +7315,20 @@
     function makeReturnTicket(r) {
       const L = r.label, I = r.item;
       if (r.mood === 'grateful') {
-        return fillItems(tk('某間小廟門口', r.who, '當年你賜下的「' + I + '」害我吃足苦頭（' + L + '），後來才發現是福氣！我特地回來還願，順便再拜託你一件小事。',
+        return fillItems(tkn('某間小廟門口', r.who, '當年你賜下的「' + I + '」害我吃足苦頭（' + L + '），後來才發現是福氣！我特地回來還願，順便再拜託你一件小事。',
           '他的感激是真的，但也不是白給的。', [
             ch('賄賂', '收下還願金並順手賜福', '互惠互利', 8, 16, 6, true, '他把整個月年終塞進功德箱，鄰居看了也紛紛跑來「預約還願」。', '【還願感恩會】'),
             ch('慈悲', '婉拒謝禮，反送一句祝福', '積陰德', 5, 10, -2, false, '他感動得熱淚盈眶，回去逢人就說你是「最有格調的神」。'),
             ch('奉獻', '請他去幫你宣傳', '免費業務員', 4, 12, 8, false, '他在公司群組發了三百字長文，主管看完問「這個神的電話是多少？」')]));
       }
       if (r.mood === 'vengeful') {
-        return fillItems(tk('你辦公室門口', r.who + '（帶著律師）', '都是你！那個「' + I + '」害我' + L + '，我要告到三界法庭，今天不給交代我就不走。',
+        return fillItems(tkn('你辦公室門口', r.who + '（帶著律師）', '都是你！那個「' + I + '」害我' + L + '，我要告到三界法庭，今天不給交代我就不走。',
           '他的怒火正在發酵。', [
             ch('規矩', '請出法務公開說明', '走正規程序', 12, 8, 4, false, '你甩出一疊蓋章文件，他當場語塞，但還是在門口貼了一整牆大字報。'),
             ch('暴力', '讓他的訴狀一律變成亂碼', '以暴制暴', 8, -2, 14, false, '他的訴狀印出來全是梵文，他把這件事發到網路，標題是《神也會怕被告？》'),
             ch('慈悲', '低頭道歉並賠償', '破財消災', 10, 10, -4, true, '他收下賠償，嘴上說不原諒，卻默默把你設成了常用聯絡人。')]));
       }
-      return fillItems(tk('某地下室集會', r.who + '（自封教主）', '自從拿了「' + I + '」，我悟了！我成立了教派，信徒已經十七人，需要你的神蹟背書。',
+      return fillItems(tkn('某地下室集會', r.who + '（自封教主）', '自從拿了「' + I + '」，我悟了！我成立了教派，信徒已經十七人，需要你的神蹟背書。',
         '他把「' + L + '」包裝成了一門信仰。', [
           ch('煽動', '為他的新教派背書', '火上加油', 10, 12, 12, true, '你一句「很有想法」被印在傳單上，信徒人數一週暴增三倍。', '【' + L + '覺醒會】'),
           ch('規矩', '要求他登記立案', '合法經營', 8, 8, 4, false, '他乖乖去申請宗教團體登記，被公所退件十七次，最後改名叫「讀書會」。'),
@@ -7334,7 +7336,7 @@
     }
     // 離線版「邪教暴動」工單
     function makeCultTicket(c) {
-      return fillItems(tk('「' + c.name + '」集會所', '教內長老', '教主！信徒對「' + c.name + '」的教義起了內訌，有人要改信隔壁邪教，還有人在後門辦起直播，請裁示！',
+      return fillItems(tkn('「' + c.name + '」集會所', '教內長老', '教主！信徒對「' + c.name + '」的教義起了內訌，有人要改信隔壁邪教，還有人在後門辦起直播，請裁示！',
         '放任會失控，鎮壓會寒了人心。', [
           ch('規矩', '頒布教規整頓', '恩威並施：動盪降到 15', 10, 8, 4, false, '你親自頒布《教內管理辦法》，信徒各領一本，沒人看。'),
           ch('暴力', '強制解散教團', '邪教消失', 8, 6, 10, false, '你一道天雷劈下，教團瞬間解散，信徒一臉茫然地回去上班。'),
@@ -8263,8 +8265,9 @@
       state.stats.faith = clamp(state.stats.faith - 8, 0, 100);
       state.stats.chaos = clamp(state.stats.chaos + 3, 0, 100);
       karmaUp(5);
-      const ex = resolveKind(t, null);
       const line = IGNORE_LINES[Math.floor(Math.random() * IGNORE_LINES.length)];
+      if (t.kind === 'cast') storyCastResult(t, { title: '已讀不回', fate: 0 }, line);
+      const ex = resolveKind(t, null);
       const ig = fireTalents('ignore', { t: t });
       showResult(line + ex + (ig.msgs.length ? '\n' + ig.msgs.join('\n') : ''), true);
       checkWinOrLose('玩家對工單「' + t.prayer + '」已讀不回，結果：' + line);
@@ -8304,7 +8307,9 @@
           id: ++state.karmaSeq, who: t.sender, item: item.name, label: label, aftermath: after,
           due: state.turn + 3 + (Math.random() < 0.5 ? 0 : 1), shown: false
         });
-        showResult('你把「' + item.name + '」賜給了 ' + t.sender + '！' + data.result + '（後遺症醞釀中：「' + label + '」）');
+        if (t.kind === 'cast') storyCastResult(t, { title: '賜「' + item.name + '」', fate: 0 }, data.result);
+        const gex = resolveKind(t, null);
+        showResult('你把「' + item.name + '」賜給了 ' + t.sender + '！' + data.result + '（後遺症醞釀中：「' + label + '」）' + gex);
         checkWinOrLose('玩家把供品「' + item.name + '」賜給了「' + t.sender + '」：' + data.result);
         return true;
       }, function () { state.busy = false; }, function () {
