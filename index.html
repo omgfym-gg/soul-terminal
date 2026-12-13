@@ -129,7 +129,7 @@
         <div style="background:#18181b; padding:10px; border-radius:10px; border:1px solid #27272a; text-align:center; font-size:11px; color:#34d399; font-weight:bold;">
           ✨ 終端機大數據就緒・點擊部門立即轉生
         </div>
-        <button type="button" onclick="window.openMeta()" style="width:100%; padding:10px; margin-top:8px; border-radius:12px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.5); color:#fcd34d; font-size:13px; font-weight:900; cursor:pointer;">🏅 轉生商店・圖鑑　<span id="start-points">🔁 轉生點數 0</span></button>
+        <div style="display:flex; gap:8px; margin-top:8px;"><button type="button" onclick="window.openMeta()" style="flex:1; min-width:0; padding:10px; margin-top:0; border-radius:12px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.5); color:#fcd34d; font-size:13px; font-weight:900; cursor:pointer;">🏅 轉生商店・圖鑑　<span id="start-points">🔁 轉生點數 0</span></button><button type="button" onclick="window.openArchive()" style="flex:0 0 32%; padding:10px 4px; border-radius:12px; background:rgba(34,211,238,0.1); border:1px solid rgba(34,211,238,0.5); color:#67e8f9; font-size:13px; font-weight:900; cursor:pointer;">📁 檔案室</button></div>
       </div>
     </div>
 
@@ -394,6 +394,17 @@
           <button type="button" onclick="window.toggleModal('modal-meta')" style="background:none; border:none; color:#a1a1aa; font-size:14px; cursor:pointer;">✕ 關閉</button>
         </div>
         <div id="meta-body"></div>
+      </div>
+    </div>
+
+    <!-- 真相檔案室 -->
+    <div id="modal-archive" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.92); z-index:36; align-items:flex-end; justify-content:center;">
+      <div style="background:#18181b; width:100%; border-radius:24px 24px 0 0; padding:20px; border-top:1px solid #3f3f46; max-height:90%; overflow-y:auto; box-sizing:border-box;" class="no-scrollbar">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #27272a; padding-bottom:8px; margin-bottom:12px;">
+          <h3 style="font-size:15px; font-weight:900; color:#67e8f9; margin:0;">📁 真相檔案室</h3>
+          <button type="button" onclick="window.toggleModal('modal-archive')" style="background:none; border:none; color:#a1a1aa; font-size:14px; cursor:pointer;">✕ 關閉</button>
+        </div>
+        <div id="archive-body"></div>
       </div>
     </div>
 
@@ -8879,7 +8890,7 @@
     // ===== 結局與轉生點數 =====
     function triggerEnding(icon, title, desc, endId) {
       state.over = true;
-      clearRun();
+      clearRun(); recordCastEnds();
       try { Snd.play(/^(win|excellent)$/.test(endId) ? 'win' : 'lose'); } catch (e) { }
       ['modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults'].forEach(id => { $(id).style.display = 'none'; });
       const aCount = state.grades.filter(g => g === 'A').length;
@@ -8900,6 +8911,65 @@
       $('end-text').innerText = desc + '\n\n📊 撐過 ' + Math.min(TOTAL_TURNS, state.turn + (state.turnBefore ? 1 : 0)) + ' 回合・A 級考績 ' + aCount + ' 次\n\n' + recapText() + '\n\n🔁 獲得轉生點數 +' + (pts + gotA.reduce(function (s, a) { return s + a.pts; }, 0)) + (gotA.length ? '（含成就 +' + gotA.reduce(function (s, a) { return s + a.pts; }, 0) + '）' : '') + '（累計 ' + m.points + '）' + (gotA.length ? '\n\n🏅 新成就：' + gotA.map(function (a) { return a.icon + a.name + '（+' + a.pts + '點）'; }).join('、') : '');
     }
 
+    // ===== 真相檔案室：真相碎片、常客檔案、轉部門紀錄（跨局累積，讀 meta）=====
+    let archTab = 'truth';
+    function openArchive() { renderArchive(); $('modal-archive').style.display = 'flex'; }
+    function archiveTab(t) { archTab = t; renderArchive(); }
+    function renderArchive() {
+      const m = loadMeta(), fr = m.frags || {}, ce = m.castEnds || {}, fin = m.finales || {}, moves = m.moves || 0;
+      const box = function (inner, on) { return '<div style="padding:8px 10px; border:1px solid ' + (on ? '#0e7490' : '#27272a') + '; border-radius:10px; margin-bottom:6px; background:' + (on ? 'rgba(8,51,68,0.35)' : 'rgba(0,0,0,0.3)') + '; font-size:12px; line-height:1.6; color:' + (on ? '#e4e4e7' : '#71717a') + ';">' + inner + '</div>'; };
+      const nFr = Object.keys(fr).length;
+      const castIds = Object.keys(ENDINGS);
+      const nCast = castIds.filter(function (id) { return ce[id] && Object.keys(ce[id]).length; }).length;
+      const nFin = FINALE_CHOICES.filter(function (c) { return fin[c.id]; }).length;
+      const tabs = [['truth', '📜 真相碎片 ' + nFr + '/24'], ['cast', '👥 常客 ' + nCast + '/' + castIds.length], ['move', '🔀 轉部門']];
+      let h = '<div style="display:flex; gap:6px; margin-bottom:10px;">' + tabs.map(function (t) {
+        const on = t[0] === archTab;
+        return '<button type="button" onclick="window.archiveTab(\'' + t[0] + '\')" style="flex:1; padding:8px 2px; border-radius:10px; font-size:12px; font-weight:900; cursor:pointer; border:1.5px solid ' + (on ? '#22d3ee' : '#3f3f46') + '; background:' + (on ? 'rgba(34,211,238,0.18)' : 'transparent') + '; color:' + (on ? '#a5f3fc' : '#a1a1aa') + ';">' + t[1] + '</button>';
+      }).join('') + '</div>';
+      if (archTab === 'truth') {
+        h += '<div style="font-size:11px; color:#a1a1aa; margin-bottom:8px;">每局會抽一種真相。第 3、5、6 天各給一條線索，第 7 天揭曉真相，收集到的碎片會留在這裡。</div>';
+        TRUTHS.forEach(function (tr) {
+          const got = [1, 2, 3, 4].filter(function (i) { return fr[tr.id + i]; }).length;
+          let inner = '<div style="font-weight:900; color:' + (got ? '#fde68a' : '#71717a') + '; margin-bottom:4px;">' + (fr[tr.id + '4'] ? '🔓 真相：' + esc(tr.name) : '🔒 真相 ' + tr.id + '：？？？') + '<span style="float:right; font-size:11px; color:#a1a1aa;">' + got + '/4</span></div>';
+          tr.clues.forEach(function (c, i) { inner += '<div>' + (fr[tr.id + (i + 1)] ? '📜 ' + esc(c) : '📜 ？？？') + '</div>'; });
+          inner += '<div style="margin-top:4px; color:' + (fr[tr.id + '4'] ? '#fecaca' : '#71717a') + ';">' + (fr[tr.id + '4'] ? '🗝️ ' + esc(tr.reveal) : '🗝️ ？？？（第 7 天揭曉）') + '</div>';
+          h += box(inner, got > 0);
+        });
+      } else if (archTab === 'cast') {
+        h += '<div style="font-size:11px; color:#a1a1aa; margin-bottom:8px;">每局會遇到 3 位常客。你怎麼對待他們，會決定他們最後的下場。看過的結局可以在這裡重讀。</div>';
+        const EK = [['h', '🤝 被你幫到最後'], ['m', '⏳ 平平淡淡'], ['u', '⚠️ 被你利用到最後'], ['x', '⌛ 故事沒走完']];
+        castIds.forEach(function (id) {
+          const n = ARCS[id] || {}, seen = ce[id] || {}, any = Object.keys(seen).length, e = ENDINGS[id];
+          let inner = '<div style="font-weight:900; color:' + (any ? '#fde68a' : '#71717a') + '; margin-bottom:4px;">' + (any ? '👤 ' + esc(n.name) : '👤 ▓▓▓') + '<span style="font-weight:normal; color:#a1a1aa;">（' + esc(n.job || '') + '）</span><span style="float:right; font-size:11px; color:#a1a1aa;">' + any + '/4</span></div>';
+          if (any) EK.forEach(function (k) { inner += '<div style="margin-top:3px;">' + k[1] + '：' + (seen[k[0]] ? '<span style="color:#d4d4d8;">' + esc(e[k[0]]) + '</span>' : '？？？') + '</div>'; });
+          else inner += '<div>還沒有見過這位常客的結局。</div>';
+          h += box(inner, any > 0);
+        });
+      } else {
+        h += '<div style="font-size:11px; color:#a1a1aa; margin-bottom:8px;">撐滿 7 天任期後，終端會讓你選擇去留。選「轉部門」越多次，挖到的內幕越深。</div>';
+        let inner = '<div style="font-weight:900; color:#fde68a; margin-bottom:4px;">🗂️ 第 7 天的選擇</div>';
+        FINALE_CHOICES.forEach(function (c) { inner += '<div>' + (fin[c.id] ? c.icon + ' ' + esc(c.name) + '　×' + fin[c.id] : '🔒 ？？？') + '</div>'; });
+        h += box(inner, nFin > 0);
+        let lore = '<div style="font-weight:900; color:#fde68a; margin-bottom:4px;">🔀 轉部門線索（' + Math.min(moves, FINALE_LORE.length) + '/' + FINALE_LORE.length + '）</div>';
+        FINALE_LORE.forEach(function (l, i) { lore += '<div style="margin-top:3px;">' + (i < moves ? '📄 第 ' + (i + 1) + ' 次轉調：' + esc(l) : '📄 第 ' + (i + 1) + ' 次轉調：？？？') + '</div>'; });
+        h += box(lore, moves > 0);
+      }
+      $('archive-body').innerHTML = h;
+    }
+    // 結局時記下這局常客看到的下場，給檔案室用
+    function recordCastEnds() {
+      try {
+        if (!state.cast) return;
+        const m = loadMeta(); m.castEnds = m.castEnds || {};
+        state.cast.forEach(function (c) {
+          if (!c.n || !ENDINGS[c.id]) return;
+          const k = c.n < 7 ? 'x' : c.fate >= 2 ? 'h' : c.fate <= -2 ? 'u' : 'm';
+          (m.castEnds[c.id] = m.castEnds[c.id] || {})[k] = 1;
+        });
+        saveMeta(m);
+      } catch (e) { }
+    }
     function openMeta() { renderMeta(); $('modal-meta').style.display = 'flex'; }
     function renderMeta() {
       const m = loadMeta();
@@ -11215,6 +11285,8 @@
     window.cultSupport = cultSupport;
     window.cultDissolve = cultDissolve;
     window.openMeta = openMeta;
+    window.openArchive = openArchive;
+    window.archiveTab = archiveTab;
     window.continueRun = continueRun;
     window.abandonRun = abandonRun;
     window.buyShop = buyShop;
