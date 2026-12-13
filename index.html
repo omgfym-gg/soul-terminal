@@ -106,6 +106,7 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:12px;">
+        <button id="btn-continue" type="button" onclick="window.continueRun()" style="display:none; width:100%; border-radius:16px; padding:14px; border:2px solid rgba(52,211,153,0.6); background:linear-gradient(to bottom right, rgba(6,78,59,0.6), #18181b); color:#6ee7b7; font-size:15px; font-weight:900; cursor:pointer; text-align:center;"></button>
         <button type="button" onclick="window.triggerStart('GOD')" style="border-radius:16px; padding:16px; text-align:left; border:2px solid rgba(245,158,11,0.4); background:linear-gradient(to bottom right, rgba(69,26,3,0.6), #18181b); cursor:pointer; color:#fff;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
             <span style="font-size:16px; font-weight:900; color:#fcd34d;">🕊️ 飛升神界・信仰防守部</span>
@@ -332,7 +333,7 @@
           <p style="margin:0 0 8px 0;">🕊️ 神界：混沌到 80 失敗。🩸 魔界：信仰到 85 被招安。兩邊信仰低於 20 都被開除。</p>
           <p style="margin:0 0 8px 0;">🔁 <b style="color:#7dd3fc;">轉生點數</b>：每局結束（輸贏都算）獲得，撐越久、A 級考績越多越高；到開局畫面的「🏅 轉生商店」買永久升級（初始神力、背包、護體、重抽身分、起始供品）。</p>
         </div>
-        <button type="button" onclick="location.reload()" style="width:100%; padding:12px; border-radius:12px; background:#7f1d1d; color:#fca5a5; font-weight:bold; font-size:12px; border:1px solid #991b1b; margin-top:12px; cursor:pointer;">🔄 重新投胎</button>
+        <button type="button" onclick="window.abandonRun()" style="width:100%; padding:12px; border-radius:12px; background:#7f1d1d; color:#fca5a5; font-weight:bold; font-size:12px; border:1px solid #991b1b; margin-top:12px; cursor:pointer;">🔄 重新投胎</button>
       </div>
     </div>
 
@@ -547,6 +548,66 @@
     function saveMeta(m) {
       metaMem = m;
       try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+
+    // ===== 本局存檔（繼續上一局）：每回合結算後存一次，結局時清掉 =====
+    const SAVE_KEY = 'soul_terminal_save', SAVE_VER = 1;
+    // 這些欄位不存：預取的工單、當下工單、開場預載、暫態旗標
+    const SAVE_SKIP = ['prefetch', 'currentTicket', 'busy', 'boot', 'bootRole', 'bootPending', 'bootTicket', 'apiKey', '_talDay', 'alchSelection', 'turnBefore', 'tpOpen', 'skillBase', 'sceneQ'];
+    function saveRun() {
+      try {
+        if (!state || state.over || !state.role || !state.role.name) return;
+        const o = {};
+        Object.keys(state).forEach(function (k) { if (SAVE_SKIP.indexOf(k) === -1) o[k] = state[k]; });
+        o.sceneQIds = (state.sceneQ || []).map(function (m) { return m.id; });
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ v: SAVE_VER, at: Date.now(), s: o }));
+      } catch (e) { }
+    }
+    function clearRun() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+    function peekRun() {
+      try {
+        const r = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        if (!r || r.v !== SAVE_VER || !r.s || !r.s.role || !r.s.role.name || r.s.over || !r.s.stats) return null;
+        return r;
+      } catch (e) { return null; }
+    }
+    function continueRun() {
+      const r = peekRun();
+      if (!r) { clearRun(); refreshContinueBtn(); return; }
+      if (state.busy) return;
+      const s = r.s;
+      Object.keys(s).forEach(function (k) { if (k !== 'sceneQIds') state[k] = s[k]; });
+      state.prefetch = null; state.currentTicket = null; state.busy = false; state.over = false;
+      state.turnBefore = null; state.skillBase = null; state._talDay = null; state.tpOpen = false;
+      state.alchSelection = [null, null]; state.bootTicket = null; state.bootPending = null;
+      // 班底排程要指回同一批常客物件，不然進度會對不起來
+      state.sceneQ = (s.sceneQIds || []).map(function (id) { return (state.cast || []).find(function (m) { return m.id === id; }); }).filter(Boolean);
+      try { Snd.setCamp(state.camp); } catch (e) { }
+      try { applyDiff(); } catch (e) { }
+      ['modal-identity', 'modal-meta', 'modal-intro', 'modal-archive'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
+      if (state.review && !state.review.picked) {
+        $('screen-death').style.display = 'none';
+        $('screen-game').style.display = 'flex';
+        updateMarquee(); updateHeaderUI();
+        renderReview();
+      } else {
+        state.review = null;
+        const meta = pickKind(state.turn + 1);
+        enterGame(normalizeTicket(offlineTicketFor(meta), meta));
+      }
+      toast('📂 已讀取存檔：第 ' + dayNo() + ' 天・第 ' + turnInDay() + '/' + TURNS_PER_DAY + ' 回合');
+    }
+    function refreshContinueBtn() {
+      const b = $('btn-continue'); if (!b) return;
+      const r = peekRun();
+      if (!r) { b.style.display = 'none'; return; }
+      const t = r.s.turn || 0, d = Math.min(TOTAL_DAYS, Math.floor(t / TURNS_PER_DAY) + 1);
+      b.innerHTML = '▶️ 繼續上一局（第 ' + d + ' 天・' + esc((r.s.role.icon || '') + r.s.role.name) + '）';
+      b.style.display = 'block';
+    }
+    function abandonRun() {
+      if (state.over || !state.role || !state.role.name || !peekRun()) { clearRun(); location.reload(); return; }
+      uiConfirm('放棄這一局，重新投胎？\n這局的存檔會被清掉。', function () { clearRun(); location.reload(); });
     }
 
     // ===== 工具函式 =====
@@ -7909,6 +7970,7 @@
     }
     function startWorkNow() {
       try { applyDiff(); } catch (e) { }
+      clearRun();
       const meta = { kind: 'normal' };
       if (state.bootTicket) {
         const raw = state.bootTicket;
@@ -8649,7 +8711,14 @@
         else { triggerEnding('📉', '連續考績不合格（被開除）', '你連兩天考績不合格，終端判定你沒有利用價值，已將你開除，下放成人間 NPC。', 'strikes'); return; }
       }
       state.busy = true;
-      state.review = { day: d, context: context, picked: false, boons: pickBoonChoices() };
+      state.review = { day: d, context: context, picked: false, boons: pickBoonChoices(), g: g, q: q, w: w, reward: reward };
+      renderReview();
+      try { storyNight(Math.round(d)); } catch (e) { }
+      updateHeaderUI();
+      saveRun();
+    }
+    function renderReview() {
+      const r = state.review, d = r.day, g = r.g, q = r.q, w = r.w, reward = r.reward;
       const next = state.events[d];
       const col = { A: '#34d399', B: '#7dd3fc', C: '#fbbf24', D: '#f87171' }[g];
       let html = '<div style="text-align:center;"><div style="font-size:11px; color:#a1a1aa;">第 ' + d + ' 天考績</div>' +
@@ -8670,8 +8739,6 @@
       });
       $('review-body').innerHTML = html;
       $('modal-review').style.display = 'flex';
-      try { storyNight(Math.round(d)); } catch (e) { }
-      updateHeaderUI();
     }
 
     function pickBoon(i) {
@@ -8774,6 +8841,7 @@
     }
 
     function loadNextTicket(context) {
+      saveRun();
       const pf = state.prefetch;
       state.prefetch = null;
       if (!pf) { loadNextTicketSlow(context, null); return; }
@@ -8811,6 +8879,7 @@
     // ===== 結局與轉生點數 =====
     function triggerEnding(icon, title, desc, endId) {
       state.over = true;
+      clearRun();
       try { Snd.play(/^(win|excellent)$/.test(endId) ? 'win' : 'lose'); } catch (e) { }
       ['modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults'].forEach(id => { $(id).style.display = 'none'; });
       const aCount = state.grades.filter(g => g === 'A').length;
@@ -11038,6 +11107,7 @@
     // 每次開啟遊戲都先顯示玩法介紹（右上角可關閉，開局畫面也有按鈕可重看）
     $('modal-intro').style.display = 'flex';
     renderMeta();
+    refreshContinueBtn();
 
     // ===== 開場動畫：心電圖歸零 → 打字機旁白；同時在背景向 AI 預載身分與第一張工單 =====
     let openingDone = false;
@@ -11145,6 +11215,8 @@
     window.cultSupport = cultSupport;
     window.cultDissolve = cultDissolve;
     window.openMeta = openMeta;
+    window.continueRun = continueRun;
+    window.abandonRun = abandonRun;
     window.buyShop = buyShop;
     window.useSkill = useSkill;
     window.skillInfo = skillInfo;
