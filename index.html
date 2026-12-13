@@ -1306,7 +1306,7 @@
      "tier": 2,
      "n": "災難預防",
      "orig": "庇護降臨",
-     "trig": "當信徒滿意度掉落至 30% 以下時",
+     "trig": "每回合開始，若你手下至少有一個教派時",
      "eff": "自動發動神光護體，強制鎖血並回補滿意度。"
     },
     {
@@ -2901,7 +2901,7 @@
      "up": 2
     },
     "n": "潘朵拉之盒",
-    "flavor": "每次打開煉金爐時，有 30% 機率直接合成頂級法寶。"
+    "flavor": "每次打開煉金爐時，有 25% 機率直接合成頂級法寶。"
    },
    "talents": [
     {
@@ -5951,7 +5951,7 @@
       'd-credit2': ['who', 'thing'],
       'd-curse': ['who', 'foe'],
       'd-exam3': ['who', 'exam'],
-      'd-frame': ['who', 'foe'],
+      'd-frame': ['who', 'foe', 'crime'],
       'd-fund': ['who', 'event'],
       'd-ghostwrite': ['who', 'thing'],
       'd-hate': ['who', 'target'],
@@ -6494,7 +6494,7 @@
           ch('放任', '託夢叫他先傳個貼圖', '零成本', 0, -6, 2, false, '{who}傳了貼圖，對方已讀，三天後才回一個「哈」。')]),
 
       // ---- 家庭 ----
-      tp('g-parent', { who: ['想回家看父母的遊子', '長年在外打拚的工程師', '很久沒回家的外商主管', '總是忘記打電話的大學生'], issue: ['父親生日', '母親住院', '祖母忌日', '過年團圓'] },
+      tp('g-parent', { who: ['想回家看父母的遊子', '長年在外打拚的工程師', '很久沒回家的外商主管', '總是忘記打電話的大學生'], issue: ['父親生日', '母親出院', '祖母忌日', '過年團圓'] },
         '收拾行李的房間', '{who}', '{issue}快到了，我卻一直抽不出時間，求你讓我順利回家。', '順利回家，也意味著要面對很多沒說完的話。', [
           ch('奉獻', '讓所有行程剛好都空出來', '時間魔法', 11, 12, 11, true, '{who}一路暢通回到家，父母站在門口，笑得比平常僵硬。', '【行程空白教】'),
           ch('慈悲', '讓主管主動說「你去吧」', '人情味', 6, 10, 3, false, '主管拍了拍{who}的肩，說「家人比專案重要」，然後轉頭去罵別人。'),
@@ -7302,7 +7302,7 @@
       const kd = k.at != null ? dayNo() - (Math.floor(k.at / TURNS_PER_DAY) + 1) : 1;
       return fillItems(tkn(kd <= 0 ? '當天稍晚' : kd === 1 ? '事發隔天' : '事發後第' + '一二三四五六七'[Math.min(6, kd - 1)] + '天', k.who, k.aftermath,
         '這是你先前賜下「' + k.item + '」的後果（' + k.label + '）。', [
-          ch('奉獻', '花神力善後', '出面收拾殘局', 12, 6, -4, true, '「' + k.label + '」的災情被你壓了下來，凡人改信你，但從此不太相信自己的身體。', '【' + k.label + '倖存者互助會】'),
+          ch('奉獻', '花' + (state.camp === 'DEMON' ? '魔力' : '神力') + '善後', '出面收拾殘局', 12, 6, -4, true, '「' + k.label + '」的災情被你壓了下來，' + (state.camp === 'DEMON' ? '對方從此對地獄心懷感激' : '凡人改信你') + '，但從此不太相信自己的身體。', '【' + k.label + '倖存者互助會】'),
           ch('煽動', '順水推舟擴大災情', '讓後果更精彩', 8, -2, 14, false, '「' + k.label + '」引發全社區恐慌，新聞連播三天，你的名字被寫進災害報告。'),
           ch('放任', '裝死讓時間處理', '省神力，風險自負', 3, -8, 8, false, '你裝作沒看到，後果自己發酵，凡人向全世界控訴你。')]));
     }
@@ -7328,24 +7328,45 @@
     function withTitle(w, x) { w = String(w || '凡人'); return /）$/.test(w) ? w.replace(/）$/, '・' + x + '）') : w + '（' + x + '）'; }
     function makeReturnTicket(r) {
       const L = r.label, I = r.item, nm = String(r.who || '凡人').replace(/（.*?）/g, '').trim() || '凡人';
+      if (state.camp === 'DEMON') {
+        if (r.mood === 'grateful') {
+          return fillItems(tkn('深夜的十字路口', r.who, '之前你給的「' + I + '」讓我吃了不少苦頭（' + L + '），可是我也因此嘗到了甜頭！今天特地帶祭品回來，再跟你簽一筆。',
+            nm + '是嘗到甜頭才回來的，胃口只會越來越大。', [
+              ch('賄賂', '收下祭品，再簽一份血契', '互相利用', 8, 4, 16, true, nm + '把祭品堆滿了路口，還介紹三個朋友來簽約，整條街開始流行「找魔王幫忙」。', '【血契回購會】'),
+              ch('欺騙', '在新契約裡多埋一條小字', '放長線', 6, 2, 12, false, nm + '開心簽了名，完全沒注意到第十七頁的小字，那一條要等三年後才會生效。'),
+              ch('慈悲', '退回祭品，叫對方好自為之', '少見的仁慈', 4, 8, -2, false, nm + '愣在原地，回去逢人就說魔王其實人不錯，地獄同事聽到都在偷笑。')]));
+        }
+        if (r.mood === 'vengeful') {
+          return fillItems(tkn('地獄辦公室門口', withTitle(r.who, '氣沖沖地'), '都是你！那個「' + I + '」害我' + L + '，我要告到三界法庭，今天不給交代我就不走。',
+            nm + '的怨氣正在發酵，這股怨氣你也許用得上。', [
+              ch('暴力', '把對方的怨氣直接收進地獄', '以怨養怨', 8, 2, 14, true, nm + '越罵越兇，怨氣一縷一縷被你吸走，最後罵到忘記自己在氣什麼。', '【怨氣回收會】'),
+              ch('欺騙', '偽造一份免責條款給對方看', '白紙黑字', 10, 4, 10, false, '條款上蓋滿了看不懂的印章，' + nm + '當場說不出話，回家後把這件事寫成長文發上網。'),
+              ch('慈悲', '低頭道歉並賠償', '破財消災', 10, 8, -4, false, nm + '收下賠償，嘴上說不原諒，臨走前卻回頭看了你一眼。')]));
+        }
+        return fillItems(tkn('廢棄工廠的地下室', withTitle(r.who, '自封教主'), '自從拿了「' + I + '」，我悟了！我成立了教派，信徒已經十七人，需要魔王大人親自背書。',
+          nm + '把「' + L + '」包裝成了一門信仰。', [
+            ch('煽動', '為對方的新教派背書', '火上加油', 10, 4, 14, true, '你一句「很有前途」被印在傳單上，信徒人數一週暴增三倍。', '【' + L + '覺醒會】'),
+            ch('規矩', '要對方每月上繳業績', '收保護費', 8, 4, 8, false, nm + '乖乖每月上繳，帳本做得比上市公司還漂亮。'),
+            ch('放任', '睜一隻眼閉一隻眼', '省魔力', 3, 2, 8, false, '教派在你的默許下持續擴張，開始販售周邊商品。')]));
+      }
       if (r.mood === 'grateful') {
         return fillItems(tkn('某間小廟門口', r.who, '之前你賜下的「' + I + '」害我吃足苦頭（' + L + '），後來才發現是福氣！我特地回來還願，順便再拜託你一件小事。',
           nm + '的感激是真的，但也不是白給的。', [
             ch('賄賂', '收下還願金並順手賜福', '互惠互利', 8, 16, 6, true, nm + '把存了好久的錢全塞進功德箱，鄰居看了也紛紛跑來「預約還願」。', '【還願感恩會】'),
             ch('慈悲', '婉拒謝禮，反送一句祝福', '積陰德', 5, 10, -2, false, nm + '眼眶一下就紅了，回去逢人就說你是「最有格調的神」。'),
-            ch('奉獻', '請' + nm + '幫你宣傳', '免費宣傳', 4, 12, 8, false, nm + '把你的事蹟到處講了一遍，聽完的人都在問：「這位神要去哪裡拜？」')]));
+            ch('奉獻', '請對方幫你宣傳', '免費宣傳', 4, 12, 8, false, nm + '把你的事蹟到處講了一遍，聽完的人都在問：「這位神要去哪裡拜？」')]));
       }
       if (r.mood === 'vengeful') {
         return fillItems(tkn('你的辦公室門口', withTitle(r.who, '氣沖沖地'), '都是你！那個「' + I + '」害我' + L + '，我要告到三界法庭，今天不給交代我就不走。',
           nm + '的怒火正在發酵。', [
             ch('規矩', '公開說明來龍去脈', '走正規程序', 12, 8, 4, false, '你攤開一疊蓋章文件，' + nm + '當場說不出話，但還是在門口貼了一整牆大字報。'),
-            ch('暴力', '讓' + nm + '的抗議信一律變成亂碼', '以暴制暴', 8, -2, 14, false, '抗議信印出來全是梵文，' + nm + '把這件事傳上網路，標題是《神也會怕被投訴？》'),
+            ch('暴力', '讓對方的抗議信一律變成亂碼', '以暴制暴', 8, -2, 14, false, '抗議信印出來全是梵文，' + nm + '把這件事傳上網路，標題是《神也會怕被投訴？》'),
             ch('慈悲', '低頭道歉並賠償', '破財消災', 10, 10, -4, true, nm + '收下賠償，嘴上說不原諒，臨走前卻回頭看了你一眼。')]));
       }
       return fillItems(tkn('某地下室集會', withTitle(r.who, '自封教主'), '自從拿了「' + I + '」，我悟了！我成立了教派，信徒已經十七人，需要你的神蹟背書。',
         nm + '把「' + L + '」包裝成了一門信仰。', [
-          ch('煽動', '為' + nm + '的新教派背書', '火上加油', 10, 12, 12, true, '你一句「很有想法」被印在傳單上，信徒人數一週暴增三倍。', '【' + L + '覺醒會】'),
-          ch('規矩', '要求' + nm + '登記立案', '合法經營', 8, 8, 4, false, nm + '乖乖去申請宗教團體登記，被公所退件十七次，最後改名叫「讀書會」。'),
+          ch('煽動', '為對方的新教派背書', '火上加油', 10, 12, 12, true, '你一句「很有想法」被印在傳單上，信徒人數一週暴增三倍。', '【' + L + '覺醒會】'),
+          ch('規矩', '要求對方登記立案', '合法經營', 8, 8, 4, false, nm + '乖乖去申請宗教團體登記，被公所退件十七次，最後改名叫「讀書會」。'),
           ch('放任', '睜一隻眼閉一隻眼', '省神力', 3, -4, 10, false, '教派在你的默許下持續擴張，開始販售周邊商品。')]));
     }
     // 離線版「邪教暴動」工單
@@ -7914,7 +7935,9 @@
       const dOpp = lim.max - cur, dFire = state.stats.faith - 20, near = Math.min(dOpp, dFire) <= 15;
       const lb = $('limit-banner');
       const tOpp = '【' + lim.name + '】達 ' + lim.max + ' 就失敗（目前 ' + cur + '）', tFire = '【信仰】低於 20 被開除（目前 ' + state.stats.faith + '）';
-      lb.innerText = '⚠️ ' + (dFire < dOpp ? tFire + '　｜　' + tOpp : tOpp + '　｜　' + tFire) + (near ? '　快到了！' : '');
+      const hot = function (txt, d) { return d <= 15 ? '⚠️ ' + txt + '　快到了！' : txt; };
+      const pOpp = hot(tOpp, dOpp), pFire = hot(tFire, dFire);
+      lb.innerText = (near ? '' : '⚠️ ') + (dFire < dOpp ? pFire + '\n' + pOpp : pOpp + '\n' + pFire);
       lb.style.color = near ? '#fecaca' : '#a1a1aa';
       lb.style.background = near ? 'rgba(127,29,29,0.8)' : 'rgba(39,39,42,0.7)';
       lb.style.borderColor = near ? '#ef4444' : '#3f3f46';
@@ -8039,7 +8062,6 @@
       }
 
       let badge = KIND_BADGE[ticket.kind] != null ? KIND_BADGE[ticket.kind] : '🚨 緊急工單 ';
-      if (ticket.kind === 'return' && ticket.ret) badge = ({ grateful: '💐 ', vengeful: '💢 ' }[ticket.ret.mood] || '🌀 ') + '凡人回訪 ';
       if (ticket.kind === 'return' && ticket.ret) badge = ({ grateful: '💐 凡人回訪・感激 ', vengeful: '💢 凡人回訪・懷恨 ', cultist: '🌀 凡人回訪・入魔 ' })[ticket.ret.mood] || '👤 凡人回訪 ';
       $('ticket-id').innerText = badge + ticket.id;
       $('ticket-location').innerText = '📍 ' + ticket.location + storyLocTail(ticket);
@@ -8331,6 +8353,14 @@
       ];
       return L[Math.floor(Math.random() * L.length)];
     }
+    // 常客收下供品後，這一幕照中立路線往下演，故事才接得上
+    function castGiftBeat(t) {
+      const m = (state.cast || []).find(function (x) { return t.cast === x.id; });
+      if (!m) return '';
+      const arc = npcOf(m.id).beats[Math.min(6, m.n)];
+      if (!arc || !arc.c || !arc.c[1]) return '';
+      return '供品的力量自己找到了出口，化成一個提示：' + arc.c[1][0] + '。\n' + arc.c[1][1];
+    }
     function giftOffering(idx) {
       if (state.busy || state.over || !state.currentTicket) return;
       const item = state.inventory[idx];
@@ -8372,7 +8402,7 @@
         checkWinOrLose('玩家把供品「' + item.name + '」賜給了「' + t.sender + '」：' + data.result);
         return true;
       }, function () { state.busy = false; }, function () {
-        if (t.kind === 'cast') { const cn = String(t.sender).replace(/（.*?）/g, ''); return { result: castGiftText(item.name, cn), karmaLabel: info.label, aftermath: cn + '身上的「' + info.label + '」慢慢擴散，連身邊的東西都開始不對勁。' }; }
+        if (t.kind === 'cast') { const cn = String(t.sender).replace(/（.*?）/g, ''); return { result: castGiftText(item.name, cn) + castGiftBeat(t), karmaLabel: info.label, aftermath: cn + '身上的「' + info.label + '」慢慢擴散，連身邊的東西都開始不對勁。' }; }
         return { result: info.result(t.sender), karmaLabel: info.label, aftermath: info.after(t.sender) };
       });
       });
@@ -8888,15 +8918,23 @@
     }
 
     // 凡人性格線索：有 75% 會指向目前最划算選項的手段，25% 是干擾
+    // 線索寫成不帶身分預設的描述，避免和委託人的身分互相矛盾（例如受害者被說成「愛占便宜」）
     const TRAITS = {
-      '慈悲': ['心軟，容易被關心打動', '吃軟不吃硬，需要被理解'],
-      '暴力': ['吃硬不吃軟，只信強勢作風', '耐心用完了，只想要立刻見效'],
-      '賄賂': ['愛占便宜，禮多人不怪', '覺得凡事都有價碼'],
-      '欺騙': ['耳根子軟，容易被話術帶著走', '愛聽好聽話，不太查證'],
+      '慈悲': ['心其實很軟，容易被關心打動', '吃軟不吃硬，需要先被理解'],
+      '暴力': ['耐心快用完了，只想要立刻見效', '覺得事情拖太久，需要強硬一點'],
+      '賄賂': ['相信誠意要用實際的東西表示', '覺得有付出才有回報，不怕花錢'],
+      '欺騙': ['容易相信別人的說法', '比起真相，更想要一個能安心的說法'],
       '奉獻': ['重感情，講究誠意與付出', '特別在意有沒有人真心幫忙'],
-      '放任': ['愛面子也怕被催，給他空間比較好', '需要自己想通，別逼太緊'],
-      '煽動': ['愛跟風湊熱鬧，容易被群眾帶動', '喜歡站在人多的那一邊'],
-      '規矩': ['一板一眼，只認制度與流程', '講求公平，不喜歡走旁門左道']
+      '放任': ['需要自己想通，別逼太緊', '壓力已經很大，給點空間比較好'],
+      '煽動': ['容易被身邊的人影響', '喜歡站在人多的那一邊'],
+      '規矩': ['做事一板一眼，相信制度與流程', '比較放心有憑有據的做法']
+    };
+    // 魔界委託人本來就想走旁門左道，線索換成不會打臉的說法
+    const TRAITS_DEMON = {
+      '慈悲': ['狠話說得多，心裡其實很受傷', '嘴硬心軟，其實只想被安慰'],
+      '放任': ['正在氣頭上，冷靜一下可能就改變主意', '衝動來得快、去得也快'],
+      '規矩': ['嘴上很狠，其實很怕出事被抓', '想要一個看起來合法的做法'],
+      '奉獻': ['其實很在意有沒有人站在自己這邊', '要的不只是結果，還想要有人挺']
     };
     function traitLine(t) {
       if (!t || t.kind !== 'normal' || !t.choices || t.choices.length < 2) return '';
@@ -8904,7 +8942,7 @@
       t.choices.forEach(function (c, i) { const s = choiceScore(c, t); if (s > bs) { bs = s; best = i; } });
       let tag = t.choices[best].tag;
       if (Math.random() < 0.25) { const others = TAGS.filter(function (x) { return x !== tag; }); tag = others[Math.floor(Math.random() * others.length)]; }
-      const arr = TRAITS[tag] || TRAITS['規矩'];
+      const arr = (state.camp === 'DEMON' && TRAITS_DEMON[tag]) || TRAITS[tag] || TRAITS['規矩'];
       return '🔍 觀察：此人' + arr[Math.floor(Math.random() * arr.length)] + '。';
     }
     function showTrait(ticket) {
@@ -10115,7 +10153,7 @@
         if (m) { const n = npcOf(m.id); return '👤 班底劇情：' + n.name + '（' + n.job + '）\n這是他的第 ' + Math.min(7, m.n + 1) + '/7 幕。' + (m.fate > 0 ? '你之前幫過他。' : m.fate < 0 ? '你之前利用過他。' : m.n > 0 ? '你之前沒有插手。' : '這是他第一次找上你。'); }
       }
       if (t.kind === 'karma' && t.karma) return '⛓️ 因果爆發：你曾把「' + t.karma.item + '」賜給 ' + t.karma.who + '，留下的後遺症「' + t.karma.label + '」現在爆發了。';
-      if (t.kind === 'return' && t.ret) return '💐 凡人回訪：' + t.ret.who + ' 因為當初的「' + t.ret.item + '」回來找你了。';
+      if (t.kind === 'return' && t.ret) return ({ grateful: '💐', vengeful: '💢', cultist: '🌀' }[t.ret.mood] || '👤') + ' 凡人回訪：' + t.ret.who + ' 因為當初的「' + t.ret.item + '」回來找你了（' + (RETURN_MOODS[t.ret.mood] || '回訪') + '）。';
       if (t.kind === 'rival') return '⚔️ 死對頭「' + ((state.role && state.role.rival) || '死對頭') + '」的搗亂。它跟第 3、5、6 天的線索有關。';
       if (t.kind === 'cult') return '📢 教團事件：' + cw() + '出狀況了。';
       return '一般工單：不屬於任何班底劇情，但你的選擇仍可能留下後遺症。';
@@ -10341,15 +10379,35 @@
       if (t.mod) { const wm = Math.round((t.mod.winMul || 0) * kw * 100); real = (real ? real + '；' : '') + [wm ? '收益 +' + wm + '%' : '', t.mod.oppMul ? campNames().opp + '增幅 ' + Math.round(t.mod.oppMul * 100) + '%' : '', t.mod.manaMul ? '神力消耗 ' + Math.round(t.mod.manaMul * 100) + '%' : ''].filter(Boolean).join('、'); }
       return real;
     }
+    // 實際發動率：天賦自帶機率 × 全域發動率（常駐型不受發動率影響）
+    function procRate(t) {
+      let r = t.p != null ? +t.p : 1;
+      if (t.tier && !t.mod) r *= BAL.tal.proc;
+      return r;
+    }
+    // 把介紹文字裡的百分比換成實際數值，避免和遊戲內效果對不上
+    function fixFlavor(t, txt) {
+      txt = String(txt || '');
+      if (!/\d+\s*%/.test(txt)) return txt;
+      let v = null;
+      if (t.mod) {
+        const kw = state.camp === 'GOD' ? BAL.tal.god : BAL.tal.demon;
+        if (t.mod.winMul) v = Math.round(t.mod.winMul * kw * 100);
+        else if (t.mod.oppMul) v = Math.round(Math.abs(t.mod.oppMul) * 100);
+        else if (t.mod.manaMul) v = Math.round(Math.abs(t.mod.manaMul) * 100);
+      } else if (t.p != null || (t.tier && BAL.tal.proc < 1)) v = Math.round(procRate(t) * 100);
+      return v == null ? txt : txt.replace(/\d+\s*%/, v + '%');
+    }
     function talentDetail(t) {
       const lbl = t.tier ? 'T' + t.tier + ' ' : '⭐專屬技能・';
-      const flavorTrig = t.trig ? '\n🔔 觸發：' + t.trig + '\n📜 效果：' + (realEff(t) || t.eff) : (t.flavor ? '\n📜 ' + t.flavor : '');
+      const flavorTrig = t.trig ? '\n🔔 觸發：' + t.trig + '\n📜 效果：' + (realEff(t) || t.eff) : (t.flavor ? '\n📜 ' + fixFlavor(t, t.flavor) : '');
       const kw = state.camp === 'GOD' ? BAL.tal.god : BAL.tal.demon;
       let real = t.fx ? fxText(scaleFx(t.fx, { hook: 'talent' }), state.camp) : '';
       if (t.mod) { const wm = Math.round((t.mod.winMul || 0) * kw * 100); real = (real ? real + '；' : '') + [wm ? '收益 +' + wm + '%' : '', t.mod.oppMul ? campNames().opp + '增幅 ' + Math.round(t.mod.oppMul * 100) + '%' : '', t.mod.manaMul ? '神力消耗 ' + Math.round(t.mod.manaMul * 100) + '%' : ''].filter(Boolean).join('、'); }
       const ct = condText(t.c, t.hook);
       const cond = t.mod ? (ct ? '遇到' + ct : '任何時候') : ('在' + HOOK_TEXT[t.hook] + (ct && t.hook !== 'save' ? '，若' + ct : (ct ? '，若' + ct : '')));
-      const lm = [limText(t.lim), t.p != null ? '機率 ' + Math.round(t.p * 100) + '%' : '', t.tier && BAL.tal.proc < 1 ? '發動率約 ' + Math.round(BAL.tal.proc * 100) + '%' : ''].filter(Boolean).join('・');
+      const pr = procRate(t);
+      const lm = [limText(t.lim), t.mod ? '常駐生效' : pr < 1 ? '條件符合時發動率約 ' + Math.round(pr * 100) + '%' : '條件符合必定發動'].filter(Boolean).join('・');
       const ts = t.tier && t.tier > tierNow() ? '\n🔒 第 ' + TIER_DAY[t.tier] + ' 天晉升後解鎖' : '';
       return lbl + t.n + flavorTrig + '\n\n⚙️ 遊戲內：' + (cond ? cond + '，' : '') + real + (lm ? '\n⏱️ ' + lm : '') + ts;
     }
@@ -10605,12 +10663,12 @@
       if (sk && sk.flavor != null) {
         h += row('window.showSkill()', '#38bdf8', 'rgba(14,116,144,0.22)', '技能', '#38bdf8', esc(sk.icon + sk.name), '#7dd3fc', '【主動】隨時可用・不耗回合・耗 ' + sk.cost + '⚡・冷卻 ' + sk.cd + ' 回合', esc(sk.flavor));
       } else if (role.perk) {
-        h += row("window.showTalent('p')", '#a78bfa', 'rgba(76,29,149,0.25)', '技能', '#c4b5fd', '⭐' + esc(role.perk.n), '#c4b5fd', '【常駐】全程自動生效', esc(role.perk.flavor || ''));
+        h += row("window.showTalent('p')", '#a78bfa', 'rgba(76,29,149,0.25)', '技能', '#c4b5fd', '⭐' + esc(role.perk.n), '#c4b5fd', role.perk.mod ? '【常駐】全程自動生效' : '【自動】' + (procRate(role.perk) < 1 ? '發動率約 ' + Math.round(procRate(role.perk) * 100) + '%' : '條件符合必定發動'), esc(fixFlavor(role.perk, role.perk.flavor)));
       } else if ((role.skills || []).length) {
         h += '<div style="margin-top:6px;">' + role.skills.map(function (s) { return esc(s.icon + s.name + '（' + s.desc + '）'); }).join('；') + '</div>';
       }
       (role.talents || []).forEach(function (t, i) {
-        h += row('window.showTalent(' + i + ')', '#065f46', 'rgba(6,78,59,0.2)', 'T' + t.tier, '#34d399', esc(t.n), '#6ee7b7', '【自動】第 ' + TIER_DAY[t.tier] + ' 天起解鎖', esc(t.trig) + '，' + esc(realEff(t) || t.eff));
+        h += row('window.showTalent(' + i + ')', '#065f46', 'rgba(6,78,59,0.2)', 'T' + t.tier, '#34d399', esc(t.n), '#6ee7b7', '【自動】第 ' + TIER_DAY[t.tier] + ' 天起解鎖・發動率約 ' + Math.round(procRate(t) * 100) + '%', esc(t.trig) + '，' + esc(realEff(t) || t.eff));
       });
       return h;
     }
