@@ -847,7 +847,8 @@
       return p.join(' ') || '無';
     }
     function giftFx(info, rotten) {
-      // 變質的供品更凶險：信仰更差、混沌更高
+      // 變質的供品效果變差：神界信仰少、混沌多；魔界反過來是混沌少、信仰多
+      if (state.camp === 'DEMON') return { faith: info.gift.faith + (rotten ? 4 : 0), chaos: info.gift.chaos - (rotten ? 5 : 0) };
       return { faith: info.gift.faith - (rotten ? 4 : 0), chaos: info.gift.chaos + (rotten ? 5 : 0) };
     }
 
@@ -6342,7 +6343,7 @@
           ch('奉獻', '託夢勸{he}承擔責任', '零成本', 3, -6, 1, false, '{who}道歉了，老闆說：「沒關係，下次小心。」{who}愣了很久。')]),
       tp('d-secret', { who: ['握有把柄的小職員', '偶然撞見祕密的清潔員', '偷看到訊息的新人', '被託付祕密的朋友'], secret: ['主管的祕密戀情', '公司帳目的黑洞', '同事的假學歷', '高層的內線交易'] },
         '空無一人的停車場', '{who}', '我知道了{secret}，幫我利用這個機會換一個更好的位子！', '握有把柄，也等於握著炸彈。', [
-          ch('賄賂', '暗示對方「我知道」', '心照不宣', 12, 5, 15, true, '對方立刻安排{who}升職，並在三週後安排他外派到最遠的分公司。', '【{secret}教】'),
+          ch('賄賂', '暗示對方「我知道」', '心照不宣', 12, 5, 15, true, '對方立刻安排{who}升職，並在三週後安排他外派到最遠的分公司。', '【我知道教】'),
           ch('欺騙', '假裝什麼都沒看到', '以退為進', 6, 3, 8, false, '{who}的沉默換來了一張年終獎金，還有一份奇怪的保密協議。'),
           ch('規矩', '託夢勸{he}當作沒看過', '零成本', 3, -4, 2, false, '{who}點頭答應，隔天在茶水間忍不住對同事透露一半。')])
     );
@@ -6672,7 +6673,7 @@
           ch('規矩', '託夢叫{he}蒐集加班紀錄', '零成本', 2, -5, 2, false, '{who}整理了完整的加班紀錄，放進信封，沒有寄出。')]),
       tp('d-roadrage', { who: ['被插隊的駕駛', '被亂切車道的機車騎士', '被別車擦撞的上班族', '被按喇叭羞辱的新手'], car: ['白色休旅車', '黑色轎車', '紅色機車', '外送電動車'] },
         '塞車的交流道', '{who}', '剛剛那台{car}太囂張了，給我一個讓他下一個路口就後悔的詛咒！', '路上的詛咒，也許會回到自己身上。', [
-          ch('暴力', '讓他的車在下一個路口爆胎', '當場報應', 10, 5, 14, true, '{car}停在路邊，駕駛下車後踢了輪胎，{who}開過時按了喇叭，感覺很爽，直到被拍到。', '【{car}教】'),
+          ch('暴力', '讓他的車在下一個路口爆胎', '當場報應', 10, 5, 14, true, '{car}停在路邊，駕駛下車後踢了輪胎，{who}開過時按了喇叭，感覺很爽，直到被拍到。', '【路口報應教】'),
           ch('煽動', '讓他的導航突然亂指路', '慢性折磨', 7, 3, 10, false, '{car}被導航帶進一條窄巷，{who}看著他倒車，心情好了一點。'),
           ch('規矩', '託夢叫{he}先深呼吸', '零成本', 2, -5, 2, false, '{who}深呼吸三次，繼續塞車，音響播的是同一首歌。')]),
       tp('d-hate', { who: ['對學長懷恨的學弟', '被霸凌過的社會新鮮人', '被前公司傷害的人', '被親戚說難聽話的人'], target: ['學長', '當年的同學', '前主管', '那位親戚'] },
@@ -6735,7 +6736,7 @@
           ch('放任', '託夢叫{he}放下手機', '零成本', 0, -6, 2, false, '{who}把手機放在客廳，結果躺在床上盯著天花板兩小時。')]),
       tp('g-diet2', { who: ['想減肥卻管不住嘴的人', '被醫生警告血糖的中年人', '要健檢前的上班族', '想增肌卻吃不下的學生'], food: ['宵夜', '手搖飲', '炸雞', '蛋糕'] },
         '亮著冰箱燈的廚房', '{who}', '我又忍不住吃了{food}，求你幫我管住自己，不然真的不行了。', '被管住的人，可能會把怒氣轉給別人。', [
-          ch('規矩', '讓他每次想吃就打一個嗝', '微妙警示', 6, 11, 3, true, '{who}一整天打了二十個嗝，心想「這大概是神的提示吧」，反而更想吃了。', '【{food}教】'),
+          ch('規矩', '讓他每次想吃就打一個嗝', '微妙警示', 6, 11, 3, true, '{who}一整天打了二十個嗝，心想「這大概是神的提示吧」，反而更想吃了。', '【打嗝警示教】'),
           ch('欺騙', '讓{food}暫時嚐起來像紙', '味覺干擾', 7, 7, 10, false, '{who}三天沒碰{food}，第四天吃了雙倍。'),
           ch('放任', '託夢叫{he}吃之前先喝水', '零成本', 0, -6, 2, false, '{who}喝了一大杯水，然後把{food}也吃了。')]),
       tp('g-checkup', { who: ['等健檢報告的上班族', '拿到紅字的中年人', '擔心結果的老人', '被叫去複檢的人'], result: ['健檢報告', '血液報告', '超音波結果', '複檢通知'] },
@@ -6906,7 +6907,7 @@
     TEMPLATES.DEMON.push(
       tp('d-ex2', { who: ['被前任傳八卦的人', '被分手後被抹黑的人', '被前任帶風向的人', '被前任公開貼文的人'], thing: ['私密照片', '聊天截圖', '謠言', '舊帳'] },
         '被轉傳的對話框', '{who}', '前任在網路上說我壞話，還貼出{thing}，給我一個讓他閉嘴的辦法。', '堵住嘴的人，下一句會更大聲。', [
-          ch('暴力', '讓他的帳號被大量檢舉', '以牙還牙', 11, 5, 14, true, '前任的帳號被鎖，{who}傳了一則訊息：「謝謝你的資料」，然後被封鎖。', '【{thing}教】'),
+          ch('暴力', '讓他的帳號被大量檢舉', '以牙還牙', 11, 5, 14, true, '前任的帳號被鎖，{who}傳了一則訊息：「謝謝你的資料」，然後被封鎖。', '【以牙還牙教】'),
           ch('煽動', '讓他自己的黑歷史被翻出來', '同歸於盡', 8, 3, 10, false, '兩人的過去全被翻出，{who}在留言區看見自己的名字，手有點抖。'),
           ch('規矩', '託夢叫{he}先截圖留證', '零成本', 2, -5, 2, false, '{who}整理了證據，放進資料夾，標題是「以後再說」。')]),
       tp('d-landlord', { who: ['被房東欺負的房客', '被扣押金的學生', '被亂漲租的上班族', '被趕出門的新婚夫妻'], issue: ['亂進出', '押金', '漲租', '半夜施工'] },
@@ -7398,7 +7399,7 @@
       const r = state.role.rival || '死對頭', D = state.camp === 'DEMON';
       const variants = D ? [
         tkn('董事會議室', r + '派來的使者', r + '向董事會檢舉你「管理混亂、超額使用權柄」，要求你當場說明，否則停權。',
-          '你的權柄與禁忌都被拿來當成證據。', [
+          '董事會要你當場交代清楚。', [
             ch('規矩', '當場反擊舉證', '硬碰硬', 15, 4, 10, true, '你甩出一疊委託單證明清白，' + r + '的檢舉被駁回，但董事會順便要你加班補報告。', '【據理力爭教】'),
             ch('賄賂', '私下賄賂董事', '走後門', 10, 2, 12, false, '董事收下紅包，事情壓下，但帳單上多了一筆「公關費」。'),
             ch('慈悲', '認錯並自請處分', '低調保命', 6, 4, -6, false, '你主動認錯，被罰寫一萬字檢討，地獄業績受損，但保住職位。')]),
@@ -7409,7 +7410,7 @@
             ch('放任', '佛系放任', '省魔力', 4, 2, -3, false, '你選擇不爭，手下果然流失，地盤上的混亂也跟著少了一塊。')])
       ] : [
         tkn('董事會議室', r + '派來的使者', r + '向董事會檢舉你「管理混亂、超額使用權柄」，要求你當場說明，否則停權。',
-          '你的權柄與禁忌都被拿來當成證據。', [
+          '董事會要你當場交代清楚。', [
             ch('規矩', '當場反擊舉證', '硬碰硬', 15, 8, 10, true, '你甩出一疊工單證明清白，' + r + '的檢舉被駁回，但董事會順便要你加班補報告。', '【據理力爭教】'),
             ch('賄賂', '私下賄賂董事', '走後門', 10, -4, 12, false, '董事收下紅包，事情壓下，但帳單上多了一筆「公關費」。'),
             ch('慈悲', '認錯並自請處分', '低調保命', 6, -10, 4, false, '你主動認錯，被罰寫一萬字檢討，信仰受損，但保住職位。')]),
@@ -7633,6 +7634,8 @@
           karma: typeof c.karma === 'number' ? c.karma : 0
         };
       });
+      // 魔界：會加混沌的選項，附帶的信仰減半，免得信仰一路爬到被招安
+      if (state.camp === 'DEMON') choices.forEach(function (c) { if (c.chaosDelta > 0 && c.faithDelta > 0) c.faithDelta = Math.round(c.faithDelta / 2); });
       // 打散規律：選項順序隨機；約三分之二的工單把三個選項的神力花費重新洗牌，讓「貴的比較好／第一個最好」不再成立
       const shuf = function (a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
       if (choices.length > 1 && Math.random() < 0.65) {
@@ -8168,7 +8171,7 @@
         if (!ticket.alerted && !keepPrefetch) {
           ticket.alerted = true; playRivalAnimation(); RUN().rivals++;
           const rv = state.role.rival || '死對頭', what = String(ticket.conflict || ticket.prayer || '').slice(0, 60);
-          const note = '⚔️ 死對頭「' + rv + '」現身：「' + rivalLine(rv) + '」\n' + (ticket.sender && ticket.sender.indexOf('你的') !== 0 ? '祂派了' + (ticket.sender.indexOf(rv) === 0 ? ticket.sender.slice(rv.length).replace(/^的/, '') : ticket.sender) + '來：' : '祂這次的手段：') + what;
+          const note = '⚔️ 死對頭「' + rv + '」現身：「' + rivalLine(rv) + '」\n' + (ticket.sender && ticket.sender.indexOf('你的') !== 0 ? '祂派了' + (ticket.sender.indexOf(rv) === 0 ? ticket.sender.slice(rv.length).replace(/^(派來)?的/, '') : ticket.sender) + '來：' : '祂這次的手段：') + what;
           state.rivalNote = note;
           const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').innerText : '';
           showResult((prev ? prev + '\n\n' : '') + note);
@@ -8209,7 +8212,7 @@
           '<div style="font-weight:900; font-size:16px; line-height:1.4; margin-bottom:6px;">' + esc(c.title) + (afford ? '' : '（神力不足）') + '</div>' +
           (c.note ? '<div style="font-size:12px; line-height:1.5; color:#a1a1aa; margin:-2px 0 4px;">' + esc(c.note) + '</div>' : '') +
           '<div style="font-size:13px; line-height:1.6; color:#38bdf8;">⚡ 耗 ' + e.mana + ' 神力　' + (TAG_ICON[c.tag] || '') + esc(c.tag || '') + (isTaboo(c.tag) ? '　<span style="color:#f87171; font-weight:900;">⛔禁忌</span>' : isDomain(c.tag) ? '　<span style="color:#34d399;">✨擅長</span>' : '') + '</div>' +
-          '<div style="font-size:13px; line-height:1.6;"><span style="color:#fbbf24;">' + (state.camp === 'GOD' ? '🔥信仰' : '⚖️混沌') + ' ' + sgn(e.win) + '</span>　<span style="color:#f87171;">' + (state.camp === 'GOD' ? '⚖️混沌' : '🔥信仰') + ' ' + sgn(e.opp) + '</span>' + (e.karma ? '　<span style="color:#c084fc;">⛓️因果債 +' + e.karma + '</span>' : '') + '</div>' +
+          '<div style="font-size:13px; line-height:1.6;"><span style="color:#fbbf24;">' + (state.camp === 'GOD' ? '🔥信仰' : '⚖️混沌') + ' ' + sgn(e.win) + '</span>' + (e.opp ? '　<span style="color:#f87171;">' + (state.camp === 'GOD' ? '⚖️混沌' : '🔥信仰') + ' ' + sgn(e.opp) + '</span>' : '') + (e.karma ? '　<span style="color:#c084fc;">⛓️因果債 +' + e.karma + '</span>' : '') + '</div>' +
           (c.gainItem ? '<div style="font-size:12px; color:#34d399; margin-top:2px;">🎁 成功可獲得供品「' + esc(c.gainItem) + '」' + (state.inventory.length >= invCap() ? '<span style="color:#fca5a5;">（背包已滿，拿不到）</span>' : '') + '</div>' : '') + (c.newCult ? '<div style="font-size:12px; color:#e879f9; margin-top:2px;">' + (cultsFullFor(c.newCult) ? '📢 ' + cw() + '已滿 4 個，這次不會成立新教派' : '📢 成功可創立' + cw() + esc(c.newCult) + '（每回合被動收益）') + '</div>' : '') +
           '<div style="font-size:12px; color:' + (e.p >= 0.7 ? '#4ade80' : e.p >= 0.55 ? '#fbbf24' : '#fb923c') + ';">🎲 成功率 ' + Math.round(e.p * 100) + '%</div>' +
           '</button>';
@@ -8323,7 +8326,7 @@
       if (!note) return note;
       if (/因果債 \+\d+/.test(note)) note = e.karma ? note.replace(/因果債 \+\d+/, '因果債 +' + e.karma) : note.replace(/，?但?因果債 \+\d+/, '');
       if (e.karma && /不沾因果|零因果|沒有因果/.test(note)) return '觸犯禁忌，因果債 +' + e.karma;
-      if (!COST_WORDS.test(note)) return note;
+      if (!COST_WORDS.test(note)) return (e.karma && !/因果/.test(note)) ? note + '，但觸犯禁忌（因果債 +' + e.karma + '）' : note;
       const ms = effs.map(function (x) { return x.mana; }), lo = Math.min.apply(null, ms), hi = Math.max.apply(null, ms);
       let s = e.mana === lo ? '最省神力' : e.mana === hi ? '最耗神力' : '花費中等';
       if (e.karma) s += '，但會加因果債';
@@ -8488,7 +8491,7 @@
       const t = state.currentTicket, info = offeringInfo(item.name);
       const fx = giftFxEff(info, item.rotten), gk = giftKarma(item.rotten);
       uiConfirm('把「' + item.name + (item.rotten ? '（已變質）' : '') + '」賜給 ' + t.sender + '？（會用掉 1 回合）\n即時：' + fxLabel(fx) +
-        (item.rotten ? '\n☠ 變質供品：信仰比較少、混沌比較多，因果債也比較重。' : '') + '\n因果債 +' + gk + (t.kind === 'cast' ? '。對方會記得這份供品，故事會往下一幕走。' : '，之後會留下「' + info.label + '」後遺症，過幾回合爆發成後果工單，處理後對方還可能回來找你。'), function () {
+        (item.rotten ? '\n☠ 變質供品：' + (state.camp === 'DEMON' ? '混沌比較少、信仰比較多' : '信仰比較少、混沌比較多') + '，因果債也比較重。' : '') + '\n因果債 +' + gk + (t.kind === 'cast' ? '。對方會記得這份供品，故事會往下一幕走。' : '，之後會留下「' + info.label + '」後遺症，過幾回合爆發成後果工單，處理後對方還可能回來找你。'), function () {
       if (state.busy || state.over || state.inventory[idx] !== item) return;
       const prompt = '你是《神魔社畜模擬器》主機。繁體中文輸出。\n' +
         '【最高核心設定】' + ctxText() + '\n' +
