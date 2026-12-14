@@ -7152,7 +7152,7 @@
           ch('煽動', '讓大家同時瞪著他', '集體壓力', 7, 3, 9, false, '插隊者感受到壓力，默默退到隊伍後面。'),
           ch('規矩', '託夢叫{he}先深呼吸', '零成本', 2, -5, 2, false, '{who}深呼吸，繼續排。')]),
       tp('d-wedding2', { who: ['沒被邀請的親戚', '被前任冒犯的賓客', '被擠到邊桌的朋友', '跟新人有恩怨的人'], target: ['新郎', '新娘', '岳母', '司儀'] },
-        '喜氣洋洋的宴會廳', '{who}', '我對{target}有舊怨，想在婚禮上讓他出糗，給我一個辦法。', '出糗的人，也是別人的喜事主角。', [
+        '喜氣洋洋的宴會廳', '{who}', '我對{target}有舊怨，想在婚禮上讓對方出糗，給我一個辦法。', '出糗的人，也是別人的喜事主角。', [
           ch('煽動', '讓麥克風在致詞時發出尖嘯', '全場尷尬', 9, 4, 13, true, '全場安靜三秒，然後全員鼓掌，{who}坐在角落假裝在吃菜。', '【麥克風尖嘯教】'),
           ch('欺騙', '讓一段舊影片被剪進投影片', '地雷', 8, 3, 10, false, '投影片出現一段不該出現的畫面，{target}笑到僵硬。'),
           ch('規矩', '託夢叫{he}包個紅包就好', '零成本', 2, -5, 2, false, '{who}包了紅包，紅包袋上寫的是「大吉大利」，內容物是三百。')]),
@@ -7197,7 +7197,7 @@
           ch('煽動', '讓受害者們彼此串聯', '集體行動', 8, 3, 10, false, '一個群組建立了，三百人加入，{who}成為管理員。'),
           ch('規矩', '託夢叫{he}先報警', '零成本', 2, -5, 2, false, '{who}到警局，筆錄做了兩小時，領了一張收據。')]),
       tp('d-nepotism', { who: ['被關係戶擠掉的人', '被空降的主管取代的人', '被走後門的同事超車的人', '被內定的人取代的人'], thing: ['升遷名額', '專案', '實習機會', '好位子'] },
-        '被分配走的{thing}前', '{who}', '我努力了很久，卻被走後門的人搶走{thing}，給我一個讓他們難堪的辦法。', '難堪的人，會想辦法拉你一起。', [
+        '公布結果的布告欄前', '{who}', '我努力了很久，卻被走後門的人搶走{thing}，給我一個讓他們難堪的辦法。', '難堪的人，會想辦法拉你一起。', [
           ch('煽動', '讓他們的關係被公開', '曝光', 10, 4, 13, true, '新聞出現「疑似關說」，兩人沉默了一週，{who}被叫去問話。', '【{thing}教】'),
           ch('欺騙', '讓他們的表現被放大檢視', '放大鏡', 8, 3, 10, false, '主管開始檢查所有報告，{who}的名字出現在第一頁。'),
           ch('規矩', '託夢叫{he}累積自己的作品', '零成本', 2, -5, 2, false, '{who}完成了一份很棒的作品，被放進資料夾，沒人看。')]),
@@ -7562,7 +7562,9 @@
     function giftMult() { const ev = curEvent() || {}; return 1 + (hasBoon('blessed') ? 0.5 : 0) + (ev.giftMult || 0); }
     function giftFxEff(info, rotten) {
       const base = giftFx(info, rotten), m = giftMult();
-      return { faith: base.faith > 0 ? Math.round(base.faith * m) : base.faith, chaos: base.chaos > 0 ? Math.round(base.chaos * m) : base.chaos };
+      // 加成只放大陣營要的那一項（神界信仰、魔界混沌），不放大反向數值
+      const G = state.camp !== 'DEMON';
+      return { faith: G && base.faith > 0 ? Math.round(base.faith * m) : base.faith, chaos: !G && base.chaos > 0 ? Math.round(base.chaos * m) : base.chaos };
     }
     function giftKarma(rotten) { return Math.max(1, karmaScale((rotten ? 13 : 8) - (hasBoon('blessed') ? 3 : 0))); }
 
@@ -7741,6 +7743,15 @@
     // ===== 下一張工單種類：邪教暴動 > 因果爆發 > 凡人回訪 > 死對頭（每天一次）> 一般 =====
     // n＝這張工單是第幾張（1~49）
     function pickKind(n) {
+      // 死對頭只在指定的那一回合出手，所以最優先；暴動、後果、回訪都會留到下一回合
+      if (state.rivalTurns.indexOf(n) !== -1) {
+        if (consumeAmulet('ward')) {
+          toast('🧿 威嚇法寶擋下了死對頭的搗亂！');
+          state.rivalNote = '🧿 威嚇法寶擋下了死對頭「' + (state.role.rival || '') + '」的搗亂！'; updateMarquee(true);
+          return { kind: 'normal' };
+        }
+        return { kind: 'rival' };
+      }
       // 教團暴動之間至少隔 2 回合，免得連續兩張一樣的
       const up = (state.lastCultTurn == null || n - (state.lastCultTurn + 1) >= 3) && state.cults.find(c => c.unrest >= 100 && !c.pending);
       if (up) return { kind: 'cult', cult: up };
@@ -7751,14 +7762,6 @@
       if (due) return { kind: 'karma', karma: due };
       const ret = state.returns.find(r => !r.shown && r.due <= n);
       if (ret) return { kind: 'return', ret: ret };
-      if (state.rivalTurns.indexOf(n) !== -1) {
-        if (consumeAmulet('ward')) {
-          toast('🧿 威嚇法寶擋下了死對頭的搗亂！');
-          state.rivalNote = '🧿 威嚇法寶擋下了死對頭「' + (state.role.rival || '') + '」的搗亂！'; updateMarquee(true);
-          return { kind: 'normal' };
-        }
-        return { kind: 'rival' };
-      }
       const cm = storyCastDue(n);
       if (cm) return { kind: 'cast', cast: cm };
       return { kind: 'normal' };
@@ -8162,6 +8165,7 @@
       if (ticket.kind === 'return' && ticket.ret) ticket.ret.shown = true;
       if (ticket.kind === 'cult' && ticket.cult) ticket.cult.pending = true;
       try { tpUpdate(ticket); } catch (e) { }
+      if (ticket.trait == null) { try { ticket.trait = traitLine(ticket); } catch (e) { ticket.trait = ''; } }
       saveRun(ticket);
 
       const card = $('ticket-card');
@@ -8212,7 +8216,7 @@
           '<div style="font-weight:900; font-size:16px; line-height:1.4; margin-bottom:6px;">' + esc(c.title) + (afford ? '' : '（神力不足）') + '</div>' +
           (c.note ? '<div style="font-size:12px; line-height:1.5; color:#a1a1aa; margin:-2px 0 4px;">' + esc(c.note) + '</div>' : '') +
           '<div style="font-size:13px; line-height:1.6; color:#38bdf8;">⚡ 耗 ' + e.mana + ' 神力　' + (TAG_ICON[c.tag] || '') + esc(c.tag || '') + (isTaboo(c.tag) ? '　<span style="color:#f87171; font-weight:900;">⛔禁忌</span>' : isDomain(c.tag) ? '　<span style="color:#34d399;">✨擅長</span>' : '') + '</div>' +
-          '<div style="font-size:13px; line-height:1.6;"><span style="color:#fbbf24;">' + (state.camp === 'GOD' ? '🔥信仰' : '⚖️混沌') + ' ' + sgn(e.win) + '</span>' + (e.opp ? '　<span style="color:#f87171;">' + (state.camp === 'GOD' ? '⚖️混沌' : '🔥信仰') + ' ' + sgn(e.opp) + '</span>' : '') + (e.karma ? '　<span style="color:#c084fc;">⛓️因果債 +' + e.karma + '</span>' : '') + '</div>' +
+          '<div style="font-size:13px; line-height:1.6;"><span style="color:#fbbf24;">' + (e.win ? (state.camp === 'GOD' ? '🔥信仰' : '⚖️混沌') + ' ' + sgn(e.win) : (state.camp === 'GOD' ? '不加信仰' : '不加混沌')) + '</span>' + (e.opp ? '　<span style="color:#f87171;">' + (state.camp === 'GOD' ? '⚖️混沌' : '🔥信仰') + ' ' + sgn(e.opp) + '</span>' : '') + (e.karma ? '　<span style="color:#c084fc;">⛓️因果債 +' + e.karma + '</span>' : '') + '</div>' +
           (c.gainItem ? '<div style="font-size:12px; color:#34d399; margin-top:2px;">🎁 成功可獲得供品「' + esc(c.gainItem) + '」' + (state.inventory.length >= invCap() ? '<span style="color:#fca5a5;">（背包已滿，拿不到）</span>' : '') + '</div>' : '') + (c.newCult ? '<div style="font-size:12px; color:#e879f9; margin-top:2px;">' + (cultsFullFor(c.newCult) ? '📢 ' + cw() + '已滿 4 個，這次不會成立新教派' : '📢 成功可創立' + cw() + esc(c.newCult) + '（每回合被動收益）') + '</div>' : '') +
           '<div style="font-size:12px; color:' + (e.p >= 0.7 ? '#4ade80' : e.p >= 0.55 ? '#fbbf24' : '#fb923c') + ';">🎲 成功率 ' + Math.round(e.p * 100) + '%</div>' +
           '</button>';
@@ -8312,9 +8316,10 @@
         else if (fx === 'dissolve') { removeCult(c); extra += '（' + c.name + '被解散了）'; }
         else {
           removeCult(c);
-          state.stats[LIMITS[state.camp].stat] = clamp(state.stats[LIMITS[state.camp].stat] + 8, 0, 100);
+          if (state.camp === 'DEMON') { state.stats.chaos = clamp(state.stats.chaos - 8, 0, 100); }
+          else state.stats[LIMITS[state.camp].stat] = clamp(state.stats[LIMITS[state.camp].stat] + 8, 0, 100);
           karmaUp(6);
-          extra += '（' + c.name + '自行崩解，餘波讓' + LIMITS[state.camp].name + ' +8、因果債上升）';
+          extra += '（' + c.name + '自行崩解，餘波讓' + (state.camp === 'DEMON' ? '混沌 -8' : LIMITS[state.camp].name + ' +8') + '、因果債上升）';
         }
       }
       return extra;
@@ -9142,7 +9147,7 @@
           el.style.cssText = 'font-size:13px; color:#fcd34d; margin-bottom:8px; line-height:1.5;';
           const q = $('ticket-prayer'); q.parentNode.insertBefore(el, q.nextSibling);
         }
-        const tx = traitLine(ticket);
+        const tx = ticket.trait != null ? ticket.trait : (ticket.trait = traitLine(ticket));
         el.innerText = tx; el.style.display = tx ? 'block' : 'none';
       } catch (e) { }
     }
@@ -9447,7 +9452,10 @@
         c: [['無形地陪她一起找', '你的意念陪她翻遍了遊樂場，最後在溜滑梯底下找到了小熊。牠的毛有點濕，身上有一股你很熟悉的味道。\nMia 抱著牠笑了，笑得有一點太成熟，像是一個大人，假裝是小孩的樣子。'],
             ['託夢叫她明天再找', '她點點頭，沒有哭，也沒有鬧。她蹲下來，用手指在沙地上，一筆一畫寫下你的名字。\n她寫得很慢，很端正，像是在練習，要把這個名字，一輩子記住。'],
             ['暗示她用別的東西代替', '你的意念給了她一個玩具。她接過來，看了很久，沒有說謝謝，只是把它輕輕放在沙坑中間，轉頭走了。\n第二天，玩具還在原地，被沙子埋了一半，臉朝上，眼睛睜得很大。']] },
-      { p: '第二天深夜，Mia 抱著小熊站在鞦韆旁邊，鞦韆自己輕輕搖晃著。\n「小熊回來了。」她低頭看著牠，小聲說，「可是牠說，是你派牠回來的。牠知道你的名字。」\n小熊的玻璃眼珠，在路燈下閃了一下，像是在望向空處。',
+      { alt: {
+          1: '第二天深夜，Mia 又來了。她在溜滑梯底下找到了小熊，毛還是濕的，抱著牠站在鞦韆旁邊，鞦韆自己輕輕搖晃著。\n「小熊回來了。」她小聲說，「牠說，是你叫我今天再來找的。牠知道你的名字。」\n小熊的玻璃眼珠，在路燈下閃了一下，像是在望向空處。',
+          2: '第二天深夜，沙坑中間那個玩具不見了。Mia 抱著她原本的小熊站在鞦韆旁邊，鞦韆自己輕輕搖晃著。\n「小熊自己回來了。」她低頭看著牠，小聲說，「牠說，你想拿別的東西換掉牠，牠不喜歡。牠知道你的名字。」\n小熊的玻璃眼珠，在路燈下閃了一下，像是在望向空處。' },
+        p: '第二天深夜，Mia 抱著小熊站在鞦韆旁邊，鞦韆自己輕輕搖晃著。\n「小熊回來了。」她低頭看著牠，小聲說，「可是牠說，是你派牠回來的。牠知道你的名字。」\n小熊的玻璃眼珠，在路燈下閃了一下，像是在望向空處。',
         c: [['問小熊還知道什麼', '你的意念輕輕拂過小熊的肚子。縫線裂開了一道小縫，裡面塞著一張折得很整齊的紙條。\n紙條上寫著：他其實早就知道。字跡是用蠟筆寫的，歪歪扭扭，卻讓你的後頸一陣發涼。'],
             ['託夢叫她別問太多', '她點點頭，把小熊抱得更緊，輕聲說：「牠說，你不喜歡被問。」\n她轉身離開，走了幾步，又停下來，沒有回頭，只說：「可是我很想知道。」'],
             ['暗示小熊閉嘴', '小熊的眼睛晃了一下，原本垂下的手，慢慢抬了起來。Mia 抬頭望向空處，眼神很安靜。\n「你不應該這樣，」她說，語氣不像是孩子，「牠會記得的。」']] },
@@ -9664,7 +9672,7 @@
       mia: { h: '遊樂場的沙坑邊，多了一隻小熊的塗鴉。有人說，深夜經過時，會聽見很輕的一聲：「謝謝你，找到我。」',
              m: '遊樂場的路燈依舊亮著一盞。凌晨三點，鞦韆偶爾會輕輕晃一下，好像剛有人起身。',
              u: '那隻小熊被人撿走了。從那以後，社區裡的小孩都說，半夜聽見有人在窗外問：「你有看到我的小熊嗎？」',
-             x: 'Mia 的故事停在沙坑邊。她還在找她的小熊。' },
+             x: 'Mia 的故事停在沙坑邊。鞦韆還在輕輕晃，像是有人剛剛離開。' },
       zhang: { h: '急診室的鐘，從那天起重新走動。護理師說，凌晨三點之後，值班桌旁多了一件整齊的白袍，沒有人敢動它。',
                m: '張醫師依舊上夜班，只是每週多了一天休假。他說，他在練習怎麼好好睡一覺。',
                u: '急診室的鐘停在凌晨三點。每個走進來的病人，都長著同一張疲憊的臉，而張醫師，從來沒有下班。',
@@ -10073,7 +10081,7 @@
     }
     function makeCastTicket(m) {
       const npc = npcOf(m.id), arc = npc.beats[Math.min(6, m.n)], d = dread(), day = dayNo(), nm = npc.name;
-      let prayer = ((arc.pb && m.fate < 0) ? arc.pb : arc.p).replace(/^第[一二三四五六七]天/, '第' + '一二三四五六七'[Math.min(7, day) - 1] + '天');
+      let prayer = ((arc.alt && m.lastIdx != null && arc.alt[m.lastIdx]) || ((arc.pb && m.fate < 0) ? arc.pb : arc.p)).replace(/^第[一二三四五六七]天/, '第' + '一二三四五六七'[Math.min(7, day) - 1] + '天');
       if (m.n === 0) prayer = '（你的意念降臨在' + nm + '身旁。' + nm + '看不見你，卻隱約感覺得到有人在聽。）\n' + prayer;
       if (m.n > 0 && m.last != null) prayer = '（' + (m.last === 'gift' ? '上次你賜了' + nm + (m.lastGift ? '「' + m.lastGift + '」' : '東西') + '。' : m.last === 'ignore' ? '上次你沒有插手' + nm + '的事。' : m.last > 0 ? '上次你出手幫了' + nm + '。' : m.last < 0 ? '上次你利用了' + nm + '。' : '上次你只給了' + nm + '一點提示。') + '）\n' + prayer;
       const tail = d >= 60 && m.n < 6 ? EERIE_TAIL[Math.floor(Math.random() * EERIE_TAIL.length)] : '';
@@ -10116,6 +10124,8 @@
       const m = (state.cast || []).find(function (x) { return t.cast === x.id; });
       if (!m) return;
       const f = choice.fate || 0;
+      // 記下這一幕選了第幾個選項，下一幕可以依此換開場
+      try { const bt = npcOf(m.id).beats[Math.min(6, m.n)]; const ix = choice.gift ? giftRoute(choice.gift) : bt.c.findIndex(function (x) { return x[0] === choice.title; }); m.lastIdx = ix >= 0 ? ix : null; } catch (e) { m.lastIdx = null; }
       m.fate += f; m.last = choice.gift ? 'gift' : choice.ignore ? 'ignore' : f; if (choice.gift) { m.gift = 1; m.lastGift = typeof choice.gift === 'string' ? choice.gift : ''; } if (choice.ignore) m.ign = 1; m.n++; m.done = dayNo();
       (state.nightLog = state.nightLog || []).push({ day: dayNo(), id: m.id, pick: String(choice.title || ''), fate: f, res: clipStory(resText != null ? resText : choice.resultText, 110), n: m.n });
       const total = state.cast.reduce(function (a, x) { return a + x.n; }, 0);
