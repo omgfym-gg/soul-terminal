@@ -10286,7 +10286,8 @@
       let moves = 0;
       try { const m = loadMeta(); m.finales = m.finales || {}; m.finales[c.id] = (m.finales[c.id] || 0) + 1; if (c.id === 'move') m.moves = (m.moves || 0) + 1; moves = m.moves || 0; saveMeta(m); } catch (e) { }
       const grade = cx.ex ? '（優良考績，【' + cx.n + '】' + cx.w + '）' : '（平庸考績，【' + cx.n + '】' + cx.w + '）';
-      const text = c.text.replace(/\{rival\}/g, rival).replace('{lore}', c.id === 'move' ? FINALE_LORE[Math.min(FINALE_LORE.length, Math.max(1, moves)) - 1] + '\n' : '').replace('{wit}', '\n' + finaleWit(c.id));
+      const isYue = /月老/.test((state.role && state.role.name) || '');
+      const text = c.text.replace(/\{rival\}/g, rival).replace('月老把蓋章', isYue ? '人資部另一位月老（不是你）把蓋章' : '月老把蓋章').replace('{lore}', c.id === 'move' ? FINALE_LORE[Math.min(FINALE_LORE.length, Math.max(1, moves)) - 1] + '\n' : '').replace('{wit}', '\n' + finaleWit(c.id));
       triggerEnding(c.icon, '任期屆滿・' + c.title, grade + '\n' + text + '\n\n' + c.hook, cx.ex ? 'excellent' : 'mediocre');
     }
 
