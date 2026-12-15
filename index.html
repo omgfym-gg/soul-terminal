@@ -842,8 +842,8 @@
     }
     function fxLabel(fx) {
       const p = [];
-      if (fx.faith) p.push('🔥信仰' + (fx.faith > 0 ? '+' : '') + fx.faith);
-      if (fx.chaos) p.push('⚖️混沌' + (fx.chaos > 0 ? '+' : '') + fx.chaos);
+      if (fx.faith) p.push('🔥信仰 ' + (fx.faith > 0 ? '+' : '') + fx.faith);
+      if (fx.chaos) p.push('⚖️混沌 ' + (fx.chaos > 0 ? '+' : '') + fx.chaos);
       return p.join(' ') || '無';
     }
     function giftFx(info, rotten) {
@@ -6143,7 +6143,7 @@
     function whoPronoun(w) {
       w = String(w || '');
       if (/(夫妻|情侶|一家人|婚禮的新人|兄弟|姊妹|姐妹|父母|子女|家人|家屬|學弟妹|夥伴們)$/.test(w)) return '他們';
-      if (/(女兒|女生|女友|女孩|媽媽|妻子|太太|妹妹|姐姐|姊姊|學妹|阿姨|阿嬤|奶奶|祖母|主婦|媳婦|新娘|櫃姐|網美|小模)$/.test(w) || /懷孕/.test(w)) return '她';
+      if (/(女兒|女生|女友|女孩|媽媽|妻子|太太|妹妹|姐姐|姊姊|學妹|阿姨|阿嬤|奶奶|祖母|主婦|媳婦|新娘|櫃姐|網美|小模|閨蜜|前妻|前女友|女神)$/.test(w) || /懷孕/.test(w)) return '她';
       return '他';
     }
     function expandTemplate(tpl) {
@@ -6152,7 +6152,7 @@
       const pIdx = pr.length ? Math.floor(Math.random() * Math.min.apply(null, pr.map(k => tpl.slots[k].length))) : 0;
       Object.keys(tpl.slots || {}).forEach(k => { const a = tpl.slots[k]; pick[k] = pr.indexOf(k) !== -1 ? a[pIdx] : a[Math.floor(Math.random() * a.length)]; });
       const whoP = whoPronoun(pick.who);
-      const fill = s => { if (typeof s !== 'string') return s; let nWho = 0; return s.replace(/\{(\w+)\}/g, (m, k) => { if (k === 'he') return whoP; if (k === 'who' && nWho++ > 0) return whoP; return pick[k] != null ? pick[k] : m; }); };
+      const fill = s => { if (typeof s !== 'string') return s; let nWho = 0; return s.replace(/\{(\w+)(?::(\w+))?\}/g, (m, k, k2) => { if (k === 'he') return k2 ? whoPronoun(pick[k2]) : whoP; if (k === 'who' && nWho++ > 0) return whoP; return pick[k] != null ? pick[k] : m; }); };
       const t = {
         location: fill(tpl.location), sender: fill(tpl.sender), prayer: fill(tpl.prayer), conflict: fill(tpl.conflict),
         offering: '@ITEM', offeringDesc: '由人間怨念與執念凝結而成的陣營供品，可用於煉金。', native: true,
@@ -6378,12 +6378,12 @@
       tp('g-move', { who: ['剛租到爛房子的新鮮人', '被房東趕走的家庭', '被迫搬家的老人', '準備搬到外縣市的上班族'], where: ['頂樓加蓋', '老公寓', '地下室', '工業區套房'] },
         '堆滿紙箱的房間', '{who}', '我剛搬進這間{where}，每個角落都有怪味，求你讓我住得安心一點。', '房子的問題，不是神蹟能解決的。', [
           ch('奉獻', '讓房間散發淡淡的檀香', '氣氛營造', 8, 9, 7, true, '{where}變得很舒服，鄰居全部跑來參觀，房東順勢漲了租金。', '【{where}教】'),
-          ch('慈悲', '請前任住戶託夢說出問題', '直擊要害', 6, 11, 4, false, '前任住戶告訴他：水管有問題。{who}換了管，味道真的沒了。'),
+          ch('慈悲', '請前任住戶託夢說出問題', '直擊要害', 6, 11, 4, false, '前任住戶告訴{he}：水管有問題。{who}換了管，味道真的沒了。'),
           ch('放任', '託夢叫{he}開窗透氣', '零成本', 0, -5, 2, false, '開窗之後，味道沒有散，反而多了鄰居煮飯的味道。')]),
       tp('g-breakup', { who: ['剛被分手的上班族', '被劈腿的大學生', '失戀三個月的店員', '被單方面斷聯的人'], ex: ['前任', '初戀', '交往三年的另一半', '曖昧對象'] },
-        '凌晨三點的便利商店', '{who}', '求你讓{ex}回頭找我，我已經想他想到沒辦法工作了。', '勉強復合，常常比分手更傷。', [
-          ch('欺騙', '讓{ex}夢到他', '輕推一把', 10, 7, 13, true, '{ex}真的回頭了，但三個星期後再次離開，這次連訊息都沒回。', '【回頭教】'),
-          ch('慈悲', '讓他看見自己的好', '長期有效', 6, 11, 3, false, '{who}開始運動、整理房間，三個月後，他的世界很不一樣了。'),
+        '凌晨三點的便利商店', '{who}', '求你讓{ex}回頭找我，我已經想{he:ex}想到沒辦法工作了。', '勉強復合，常常比分手更傷。', [
+          ch('欺騙', '讓{ex}夢到{he}', '輕推一把', 10, 7, 13, true, '{ex}真的回頭了，但三個星期後再次離開，這次連訊息都沒回。', '【回頭教】'),
+          ch('慈悲', '讓{he}看見自己的好', '長期有效', 6, 11, 3, false, '{who}開始運動、整理房間，三個月後，{he}的世界很不一樣了。'),
           ch('放任', '暗示{he}先吃一頓好的', '零成本', 0, -6, 2, false, '{who}吃了一碗牛肉麵，哭著說「真好吃」。')]),
       tp('g-marry', { who: ['被親戚逼婚的三十歲上班族', '被爸媽安排相親的人', '被問「什麼時候結婚」的人', '被拿去跟表弟比較的人'], who2: ['媽媽', '阿姨', '爺爺', '堂哥'] },
         '擠滿親戚的年夜飯桌', '{who}', '求你讓{who2}別再問我什麼時候結婚了，我快要被逼瘋了！', '堵住別人的嘴，不等於解決問題。', [
@@ -6438,9 +6438,9 @@
           ch('煽動', '讓全班一起抱怨題目太難', '集體加分', 7, 3, 9, false, '全班抗議，老師統一加分。{who}從頭到尾只是低頭微笑。'),
           ch('規矩', '託夢勸{he}好好讀書', '零成本', 2, -5, 2, false, '{who}聽完點點頭，轉頭問別人：「有沒有考古題？」')]),
       tp('d-ex', { who: ['被甩的上班族', '被劈腿的店長', '被拉黑的大學生', '被冷處理的情人'], ex: ['前任', '前女友', '前男友', '舊情人'] },
-        '昏暗的酒吧角落', '{who}', '我想讓{ex}後悔，幫我讓他也嚐嚐被拋棄的滋味！', '報復別人，傷的卻常常是自己。', [
-          ch('煽動', '讓{ex}看見他過得有多好', '精心設計', 11, 5, 14, true, '{ex}看見了照片，傳來一句：「你過得不錯。」{who}盯著螢幕，沒有回。', '【報復教】'),
-          ch('欺騙', '讓{ex}夢到他', '輕輕一擊', 6, 3, 8, false, '{ex}隔天主動傳訊息，{who}已讀不回，這次他覺得痛快。'),
+        '昏暗的酒吧角落', '{who}', '我想讓{ex}後悔，幫我讓{he:ex}也嚐嚐被拋棄的滋味！', '報復別人，傷的卻常常是自己。', [
+          ch('煽動', '讓{ex}看見{he}過得有多好', '精心設計', 11, 5, 14, true, '{ex}看見了照片，傳來一句：「你過得不錯。」{who}盯著螢幕，沒有回。', '【報復教】'),
+          ch('欺騙', '讓{ex}夢到{he}', '輕輕一擊', 6, 3, 8, false, '{ex}隔天主動傳訊息，{who}已讀不回，這次{he}覺得痛快。'),
           ch('慈悲', '託夢勸{he}往前走', '零成本', 2, -5, 2, false, '{who}沒聽進去，在深夜發了一封很長的訊息，又刪掉了。')]),
       tp('d-review', { who: ['想打擊對手的餐廳老闆', '被惡意差評的店家', '想刷好評的民宿老闆', '想抹黑同行的業者'], shop: ['餐廳', '咖啡店', '民宿', '髮廊'] },
         '點著一盞小燈的櫃檯', '{who}', '我想讓隔壁那家{shop}評價大跌，同時讓我自己的評價衝上去！', '操縱評價，也會被評價反噬。', [
@@ -6640,7 +6640,7 @@
     TEMPLATES.DEMON.push(
       // ---- 感情（魔界）----
       tp('d-jealous', { who: ['嫉妒同事的新人', '看不慣閨蜜的朋友', '暗中比較的室友', '總是被比下去的堂哥'], target: ['升遷的同事', '被求婚的閨蜜', '交到女朋友的室友', '考上名校的堂弟'] },
-        '昏暗的社群頁面', '{who}', '{target}什麼都有，我什麼都沒有，給我一個讓他也嚐嚐失去的辦法。', '嫉妒的出口，永遠是別人的不幸。', [
+        '昏暗的社群頁面', '{who}', '{target}什麼都有，我什麼都沒有，給我一個讓{he:target}也嚐嚐失去的辦法。', '嫉妒的出口，永遠是別人的不幸。', [
           ch('煽動', '讓一則毫無根據的謠言悄悄擴散', '悄悄毀滅', 10, 4, 14, true, '{target}的笑容少了一點，{who}看著那點「少了」，發現自己並沒有變快樂。', '【無根謠言教】'),
           ch('欺騙', '讓對方的一個小失誤被放大', '放大鏡', 7, 3, 9, false, '{target}摔了一跤，大家都在笑，{who}也笑了，但笑得有點僵。'),
           ch('規矩', '託夢叫{he}回頭看看自己有的', '零成本', 2, -5, 2, false, '{who}聽完，打開了一份被忽略三年的計畫書，然後又關掉。')]),
@@ -7226,10 +7226,10 @@
           ch('煽動', '讓他們忽然開始互相爭論', '轉移', 8, 4, 12, true, '桌上開始討論別的話題，{who}悄悄夾了一塊肉。', '【長輩內鬨教】'),
           ch('欺騙', '讓長輩接到緊急電話', '調虎離山', 6, 3, 9, false, '長輩匆匆離席，{who}在鬆口氣的同時，被另一位親戚點名。'),
           ch('規矩', '託夢叫{he}微笑點頭', '零成本', 2, -5, 2, false, '{who}微笑了一整晚，臉僵了。')]),
-      tp('d-jealousbro', { who: ['被兄姊壓著的人', '被父母偏心的手足', '被比成績的孩子', '被當成備胎的人'], who2: ['哥哥', '姊姊', '弟弟', '妹妹'] },
-        '擺滿獎狀的牆邊', '{who}', '我永遠活在{who2}的陰影下，給我一個讓他栽跟頭的辦法。', '栽跟頭的人，也許會比你更痛。', [
-          ch('煽動', '讓他的秘密被父母發現', '揭穿', 9, 4, 13, true, '父母沉默了很久，{who}站在門口，心跳得很快。', '【家醜外揚教】'),
-          ch('欺騙', '讓他在重要場合犯一個小錯', '小懲', 7, 3, 9, false, '{who2}遲到了三分鐘，全家人都看到了。'),
+      tp('d-jealousbro', { who: ['總被拿來比較的人', '被父母偏心的手足', '被比成績的孩子', '被當成備胎的人'], who2: ['哥哥', '姊姊', '弟弟', '妹妹'] },
+        '擺滿獎狀的牆邊', '{who}', '我永遠活在{who2}的陰影下，給我一個讓{he:who2}栽跟頭的辦法。', '栽跟頭的人，也許會比你更痛。', [
+          ch('煽動', '讓{he:who2}的秘密被父母發現', '揭穿', 9, 4, 13, true, '父母沉默了很久，{who}站在門口，心跳得很快。', '【家醜外揚教】'),
+          ch('欺騙', '讓{he:who2}在重要場合犯一個小錯', '小懲', 7, 3, 9, false, '{who2}遲到了三分鐘，全家人都看到了。'),
           ch('規矩', '託夢叫{he}找到自己的優勢', '零成本', 2, -5, 2, false, '{who}發現自己會修水管，被全家人誇了一整天。')]),
       tp('d-bully2', { who: ['被職場霸凌的人', '被學長姐欺負的人', '被冷處理的新人', '被集體排擠的人'], place: ['辦公室', '宿舍', '社團', '教室'] },
         '沒有人看向他的{place}', '{who}', '我在{place}被排擠，每天都像活在地獄，給我一個讓他們付出代價的辦法。', '付出代價的人，會想辦法讓你更難過。', [
@@ -7308,7 +7308,7 @@
       tp('d-friendzone', { who: ['當了三年工具人的人', '被當備胎的人', '幫對方搬了五次家的人', '永遠只被找去修電腦的人'], target: ['女神', '男神', '學妹', '學長'] },
         '剛修好的電腦前', '{who}', '{target}又說「你人真好」，然後跟別人去看電影，給我一個讓{target}後悔的辦法。', '讓人後悔不難，讓人愛上你才難。', [
           ch('欺騙', '讓{target}的新對象露出真面目', '借刀', 10, 5, 14, true, '{target}半夜打電話來哭，{who}接起電話的那一刻，發現自己又在當工具人。', '【工具人覺醒教】'),
-          ch('暴力', '讓{target}的電腦在半夜壞掉', '斷供', 8, 3, 11, false, '{target}傳了二十則訊息，{who}已讀不回，這是他三年來第一次贏。'),
+          ch('暴力', '讓{target}的電腦在半夜壞掉', '斷供', 8, 3, 11, false, '{target}傳了二十則訊息，{who}已讀不回，這是{he}三年來第一次贏。'),
           ch('慈悲', '託夢叫{he}把時間留給自己', '零成本', 2, -5, 2, false, '{who}報了一堂陶藝課，捏出一個歪掉的杯子，第一次覺得不用討好任何人。')]),
       tp('d-matchapp', { who: ['想同時交往五個人的玩家', '用假照片配對的人', '靠交友軟體吃免費晚餐的人', '想讓配對對象都只喜歡他的人'], app: ['交友軟體', '語音聊天室', '線上遊戲', '社團聯誼'] },
         '同時開著五個聊天視窗的手機前', '{who}', '我在{app}上同時聊了好幾個，給我一個讓他們都死心塌地、又永遠不會互相發現的辦法。', '同時騙五顆心，總有一天會在同一間餐廳遇到。', [
@@ -7323,7 +7323,7 @@
       tp('d-lovepotion', { who: ['暗戀學長三年的學妹', '單戀老闆的祕書', '想挽回前妻的中年人', '迷戀偶像的粉絲'], target: ['學長', '老闆', '前妻', '偶像'] },
         '點著紅蠟燭的房間', '{who}', '我要{target}愛上我，不管用什麼方法，給我一道情蠱，代價我付。', '被蠱住的心，不會跳得跟你一樣快。', [
           ch('賄賂', '下一道真正的情蠱', '一試見效', 12, 5, 15, true, '{target}一夜之間對{who}百依百順，可是那雙眼睛裡，再也沒有{he}喜歡的那個人。', '【情蠱教】'),
-          ch('欺騙', '讓{target}誤以為是自己先動心', '錯覺', 8, 3, 10, false, '{target}開始主動打招呼，{who}高興了兩週，才發現他對每個人都這樣。'),
+          ch('欺騙', '讓{target}誤以為是自己先動心', '錯覺', 8, 3, 10, false, '{target}開始主動打招呼，{who}高興了兩週，才發現{he:target}對每個人都這樣。'),
           ch('規矩', '託夢叫{he}先把自己過好', '零成本', 2, -5, 2, false, '{who}開始健身、讀書、早睡，半年後{target}回頭看了一眼，{who}已經在看別人了。')]),
       tp('d-sugar', { who: ['想嫁入豪門的櫃姐', '想找富婆的健身教練', '想被包養的大學生', '想釣金龜婿的網美'], bait: ['名牌包', '跑車', '海島旅行', '豪宅鑰匙'] },
         '高級飯店的大廳', '{who}', '我不要愛情，我只要{bait}，給我一個讓有錢人離不開我的辦法。', '有錢人也在算，你是不是值得。', [
@@ -8494,13 +8494,14 @@
       const item = state.inventory[idx];
       if (!item) return;
       const t = state.currentTicket, info = offeringInfo(item.name);
+      const sName = String(t.sender).replace(/（.*?）/g, '').trim();
       const fx = giftFxEff(info, item.rotten), gk = giftKarma(item.rotten);
-      uiConfirm('把「' + item.name + (item.rotten ? '（已變質）' : '') + '」賜給 ' + t.sender + '？（會用掉 1 回合）\n即時：' + fxLabel(fx) +
+      uiConfirm('把「' + item.name + (item.rotten ? '（已變質）' : '') + '」賜給 ' + sName + '？（會用掉 1 回合）\n即時：' + fxLabel(fx) +
         (item.rotten ? '\n☠ 變質供品：' + (state.camp === 'DEMON' ? '混沌比較少、信仰比較多' : '信仰比較少、混沌比較多') + '，因果債也比較重。' : '') + '\n因果債 +' + gk + (t.kind === 'cast' ? '。對方會記得這份供品，故事會往下一幕走。' : '，之後會留下「' + info.label + '」後遺症，過幾回合爆發成後果工單，處理後對方還可能回來找你。'), function () {
       if (state.busy || state.over || state.inventory[idx] !== item) return;
       const prompt = '你是《神魔社畜模擬器》主機。繁體中文輸出。\n' +
         '【最高核心設定】' + ctxText() + '\n' +
-        '玩家把供品「' + item.name + '」' + (item.rotten ? '（已變質，後果更凶險）' : '') + '賜給了凡人「' + t.sender + '」（對方的祈禱：' + t.prayer + '）。\n' +
+        '玩家把供品「' + item.name + '」' + (item.rotten ? '（已變質，後果更凶險）' : '') + '賜給了凡人「' + sName + '」（對方的祈禱：' + t.prayer + '）。\n' +
         '請用黑色幽默描繪即時後果，並替這位凡人設計一個「延遲後遺症」，之後會連鎖爆發。\n' +
         '回傳純 JSON（不要加 markdown）：\n' +
         '{"result": "即時後果（約50字）", "karmaLabel": "後遺症名稱（8字內，例：肝硬化）", "aftermath": "之後會爆發的連鎖效應預告（約40字）"}';
@@ -8517,21 +8518,21 @@
         state.stats.chaos = clamp(state.stats.chaos + fx.chaos, 0, 100);
         state.karmaDebt = clamp(state.karmaDebt + gk, 0, 100);
         const label = String(data.karmaLabel || info.label).slice(0, 10);
-        const after = String(data.aftermath || info.after(t.sender));
+        const after = String(data.aftermath || info.after(sName));
         // 常客走自己的劇情，不另外產生後果與回訪工單
         if (t.kind !== 'cast') state.karma.push({
-          id: ++state.karmaSeq, who: t.sender, item: item.name, label: label, aftermath: after,
+          id: ++state.karmaSeq, who: sName, item: item.name, label: label, aftermath: after,
           at: state.turn, due: state.turn + 3 + (Math.random() < 0.5 ? 0 : 1), shown: false
         });
         if (t.kind === 'cast') storyCastResult(t, { title: '賜『' + item.name + '』', fate: giftRoute(item.name) === 2 ? -1 : 1, gift: item.name }, data.result);
         const gex = resolveKind(t, null);
         showResult('你把「' + item.name + '」賜了出去。' + (item.rotten ? '供品早就變質了，遞出去時還帶著一股腐味。' : '') + data.result + (t.kind === 'cast' ? '' : '（後遺症醞釀中：「' + label + '」）') + gex +
           '\n📊 ' + fxLabel(fx) + '　⛓️因果債 +' + gk + (item.rotten ? '　☠ 變質供品' : ''));
-        checkWinOrLose('玩家把供品「' + item.name + '」賜給了「' + t.sender + '」：' + data.result);
+        checkWinOrLose('玩家把供品「' + item.name + '」賜給了「' + sName + '」：' + data.result);
         return true;
       }, function () { state.busy = false; }, function () {
         if (t.kind === 'cast') { const cn = String(t.sender).replace(/（.*?）/g, ''); return { result: castGiftText(item.name, cn) + castGiftBeat(t, item.name), karmaLabel: info.label, aftermath: cn + '身上的「' + info.label + '」慢慢擴散，連身邊的東西都開始不對勁。' }; }
-        return { result: info.result(t.sender), karmaLabel: info.label, aftermath: info.after(t.sender) };
+        return { result: info.result(sName), karmaLabel: info.label, aftermath: info.after(sName) };
       });
       });
     }
