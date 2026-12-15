@@ -143,7 +143,7 @@
         <div style="font-size:12px; color:#d4d4d8; line-height:1.65;">
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#fcd34d; margin-bottom:4px;">🎯 你要做什麼？</div>
-            你死後被丟進天庭／地獄當社畜主管，<b>任期 7 天，每天 7 回合，共 49 回合</b>。每回合接一張人間許願工單，做決策、拚數值。<br><b>🕊️ 神界</b>：【信仰】衝到 100 提前勝利；【混沌】到 80 失敗。<br><b>🩸 魔界</b>：【混沌】衝到 100 提前勝利；【信仰】到 85 被招安失敗。魔界的工單是凡人委託的<b>詛咒、斂財、陷害</b>，神界的工單則是人間許願。<br>兩邊共通：【信仰】低於 20 被開除。<br><span style="color:#a1a1aa; font-size:11px;">沒提前達標也沒關係：任期屆滿時主目標 ≥ 70 算優良、40~69 平庸、&lt; 40 被資遣。主目標每回合還會自然流失（輕鬆 1／標準 2／困難 4 點），要持續經營。魔界的信仰高於 45 時，每回合會自己回落 1 點。</span>
+            你死後被丟進天庭／地獄當社畜主管，<b>任期 7 天，每天 7 回合，共 49 回合</b>。每回合接一張人間許願工單，做決策、拚數值。<br><b>🕊️ 神界</b>：【信仰】衝到 100 提前勝利；【混沌】到 80 失敗。<br><b>🩸 魔界</b>：【混沌】衝到 100 提前勝利；【信仰】到 85 被招安失敗。魔界的工單是凡人委託的<b>詛咒、斂財、陷害</b>，神界的工單則是人間許願。<br>兩邊共通：【信仰】低於 20 被開除。<br><span style="color:#a1a1aa; font-size:11px;">沒提前達標也沒關係：任期屆滿時主目標 ≥ 70 算優良、40~69 平庸、&lt; 40 被資遣。主目標每回合還會自然流失（輕鬆 0／標準 1／困難 3 點），而且越高掉越快：到 60 多掉 1、75 多掉 2、85 多掉 4，想提前衝到 100 要撐到任期後段。魔界的信仰高於 45、神界的混沌高於 20 時，每回合會自己回落 1 點。</span>
           </div>
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#38bdf8; margin-bottom:4px;">🔁 每回合怎麼玩</div>
@@ -320,7 +320,7 @@
         <div style="font-size:12px; color:#d4d4d8; line-height:1.6; background:rgba(0,0,0,0.5); padding:12px; border-radius:12px; border:1px solid #27272a;">
           <p style="margin:0 0 8px 0;">📅 <b style="color:#fcd34d;">任期</b>：7 回合 = 1 天，7 天 = 49 回合。選擇、已讀不回、賜供品、自訂神蹟各用 1 回合；安撫、換神力、邪教管理不耗回合。</p>
           <p style="margin:0 0 8px 0;">📋 <b style="color:#7dd3fc;">每日考績</b>：每天結束對照「考績線」評 A/B/C/D（A、B 有獎勵），連兩次 D 被開除。考績後三選一永久增益，並預告明天的世界事件。</p>
-          <p style="margin:0 0 8px 0;">🏁 <b style="color:#fcd34d;">勝負</b>：主目標（神界信仰／魔界混沌）到 100 提前勝利；任期屆滿 ≥ 70 優良、40~69 平庸、&lt;40 資遣。主目標每回合會自然流失（輕鬆 1／標準 2／困難 4 點，可在開局身分畫面選難度）。</p>
+          <p style="margin:0 0 8px 0;">🏁 <b style="color:#fcd34d;">勝負</b>：主目標（神界信仰／魔界混沌）到 100 提前勝利；任期屆滿 ≥ 70 優良、40~69 平庸、&lt;40 資遣。主目標每回合會自然流失（輕鬆 0／標準 1／困難 3 點，可在開局身分畫面選難度），到 60、75、85 以上會再多掉 1、2、4 點。</p>
           <p style="margin:0 0 8px 0;">⚡ <b style="color:#38bdf8;">神力</b>：每個選項至少耗 3，每回合自然回 5。沒神力可按「🔥換神力」。</p>
           <p style="margin:0 0 8px 0;">👻 <b style="color:#a78bfa;">你是看不見的存在</b>：你以意念降臨在凡人身邊，他們看不見你，只隱約感覺得到。選項裡的「託夢」「暗示」「低語」，就是你傳達意念的方式。</p>
           <p style="margin:0 0 8px 0;">🏷️ <b style="color:#34d399;">手段</b>：擅長手段神力 -2、收益 ×1.3；禁忌手段神力 +5、因果債 +10。按鈕上顯示的神力已含加成。</p>
@@ -455,16 +455,18 @@
     const TAGS = ['慈悲', '暴力', '賄賂', '欺騙', '奉獻', '放任', '煽動', '規矩'];
     function cw() { return (typeof state !== 'undefined' && state && state.camp === 'GOD') ? '新宗教' : '邪教'; }
     const TAG_ICON = { '慈悲': '🕊️', '暴力': '👊', '賄賂': '💰', '欺騙': '🎭', '奉獻': '🙏', '放任': '🛌', '煽動': '📣', '規矩': '📏' };
-    // 平衡參數：gain＝主目標收益倍率；opp＝反向數值增幅倍率；regen＝每回合回神力；decay＝主目標每回合自然流失
-    const BAL = { gain: 0.3, opp: 0.3, regen: 5, decay: 2, domainGain: 1.3, domainCut: 2, tabooKarma: 10, tabooMana: 5, cultInc: 0.4, cultOpp: 0.25, rot: 10, tal: { god: 0.65, demon: 0.4, other: 0.7, proc: 0.8 }, god: { faith: 40, chaos: 20 }, demon: { faith: 45, chaos: 15 } };
+    // 平衡參數：gain＝主目標收益倍率；opp＝反向數值增幅倍率；regen＝每回合回神力；decay＝主目標每回合自然流失；hiDecay＝主目標到門檻後多掉的點數；godCool＝神界混沌每回合回落；demonGain＝魔界主目標收益再乘的倍率
+    const BAL = { gain: 0.2, opp: 0.25, regen: 5, decay: 1, domainGain: 1.3, domainCut: 2, tabooKarma: 10, tabooMana: 5, cultInc: 0.25, cultOpp: 0.25, rot: 10, tal: { god: 0.65, demon: 0.4, other: 0.7, proc: 0.8 }, god: { faith: 40, chaos: 20 }, demon: { faith: 45, chaos: 15 }, hiDecay: [[60, 1], [75, 2], [85, 4]], godCool: 1, demonGain: 0.8 };
     const BAL_BASE = { decay: BAL.decay, regen: BAL.regen, gain: BAL.gain };
     function initStats(camp) {
       const b = camp === 'GOD' ? BAL.god : BAL.demon;
       return { mana: 50, faith: b.faith, chaos: b.chaos };
     }
+    // 主目標越高掉越快：讓提前達標落在任期後段，而不是第 3 天
+    function hiDecayExtra(v) { let x = 0; (BAL.hiDecay || []).forEach(function (t) { if (v >= t[0]) x = t[1]; }); return x; }
     function scaleDelta(d, isGain) {
       if (d <= 0) return d;
-      return Math.max(1, Math.round(d * (isGain ? BAL.gain : BAL.opp)));
+      return Math.max(1, Math.round(d * (isGain ? BAL.gain * (state && state.camp === 'DEMON' ? BAL.demonGain : 1) : BAL.opp)));
     }
 
     const SUPPLIES = {
@@ -7868,9 +7870,9 @@
 
     // ===== 難度：輕鬆／標準／困難（只影響每回合流失、回神力與收益倍率）=====
     const DIFFS = {
-      easy: { label: '輕鬆', desc: '信仰（混沌）每回合只掉 1、神力每回合回 6、收益略高', d: { decay: -1, regen: 1, gain: 0.05 } },
-      normal: { label: '標準', desc: '每回合掉 2、神力回 5', d: { decay: 0, regen: 0, gain: 0 } },
-      hard: { label: '困難', desc: '每回合掉 4、神力回 5（需要邪教與法寶配合）', d: { decay: 2, regen: 0, gain: 0 } }
+      easy: { label: '輕鬆', desc: '信仰（混沌）60 以下不會掉、神力每回合回 6、收益略高', d: { decay: -1, regen: 1, gain: 0.05 } },
+      normal: { label: '標準', desc: '每回合掉 1、神力回 5', d: { decay: 0, regen: 0, gain: 0 } },
+      hard: { label: '困難', desc: '每回合掉 3、神力回 5（需要邪教與法寶配合）', d: { decay: 2, regen: 0, gain: 0 } }
     };
     function curDiff() { try { const k = loadMeta().diff; return DIFFS[k] ? k : 'normal'; } catch (e) { return 'normal'; } }
     function applyDiff() { const o = DIFFS[curDiff()].d; BAL.decay = BAL_BASE.decay + o.decay; BAL.regen = BAL_BASE.regen + o.regen; BAL.gain = BAL_BASE.gain + o.gain; }
@@ -8678,7 +8680,10 @@
       });
       // 主目標自然流失（信仰會退燒、混沌會冷卻）
       const wk = winKey();
-      step(wk === 'faith' ? '信仰自然退燒（人心健忘，每回合都會掉）' : '混沌自然冷卻（每回合都會掉）', function () { state.stats[wk] = clamp(state.stats[wk] - BAL.decay, 0, 100); });
+      const hiX = hiDecayExtra(state.stats[wk]);
+      step((wk === 'faith' ? '信仰自然退燒（人心健忘，每回合都會掉）' : '混沌自然冷卻（每回合都會掉）') + (hiX ? '＋高處不勝寒 -' + hiX : ''), function () { state.stats[wk] = clamp(state.stats[wk] - BAL.decay - hiX, 0, 100); });
+      // 神界：混沌（反向數值）高於開局值時每回合回落，跟魔界信仰回落對稱
+      if (state.camp === 'GOD' && BAL.godCool && state.stats.chaos > BAL.god.chaos) step('人間的混亂慢慢平息（高於 ' + BAL.god.chaos + ' 時每回合回落）', function () { state.stats.chaos = clamp(state.stats.chaos - BAL.godCool, BAL.god.chaos, 100); });
       // 魔界：信仰（反向數值）高於開局值時每回合回落 1，避免一路被招安
       if (state.camp === 'DEMON' && state.stats.faith > BAL.demon.faith) step('人間對你的信仰慢慢淡掉（高於 ' + BAL.demon.faith + ' 時每回合回落）', function () { state.stats.faith = clamp(state.stats.faith - 1, 0, 100); });
       // 邪教：收入加進主目標，同時帶來反向數值與動盪
