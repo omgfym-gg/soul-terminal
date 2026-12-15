@@ -806,28 +806,28 @@
     // ===== 供品資料：賜給凡人的後遺症、煉金法寶種類 =====
     const OFFERING_INFO = [
       { key: '香火', label: '香火上癮', gift: { faith: 10, chaos: 4 }, amulet: 'regen',
-        result: w => w + '把香火當宵夜點燃，當天就把辦公室的消防灑水器燻成了祭壇。',
+        result: w => w + '把香火當宵夜點燃，當天就把家裡的煙霧警報器燻成了祭壇。',
         after: w => w + '對香火上癮，整棟大樓一天觸發五次火警，管理員崩潰罷工。' },
       { key: '眼淚', label: '淚腺失控', gift: { faith: 8, chaos: 6 }, amulet: 'purify',
-        result: w => w + '喝下信徒眼淚後開始哭個不停，連看股票報價都淚如雨下。',
-        after: w => w + '的淚腺失控，哭濕了三份合約，公司懷疑他是故意擺爛。' },
+        result: w => w + '喝下信徒眼淚後開始哭個不停，連看天氣預報都淚如雨下。',
+        after: w => w + '的淚腺失控，走到哪哭到哪，身邊的人都以為' + whoPronoun(w) + '遇上了天大的事。' },
       { key: '乖乖', label: '過度乖巧', gift: { faith: 6, chaos: -4 }, amulet: 'shield',
-        result: w => w + '吃了聖光乖乖後變得異常聽話，連主管說「去死」都先問要不要預約時間。',
-        after: w => w + '乖到被全公司當冤大頭，一人扛下了所有人的工作。' },
+        result: w => w + '吃了聖光乖乖後變得異常聽話，別人隨口說一句「去死」，' + whoPronoun(w) + '都先問要不要預約時間。',
+        after: w => w + '乖到被身邊每個人當冤大頭，一個人扛下了所有人丟過來的麻煩。' },
       { key: '愛心', label: '盲目戀愛', gift: { faith: 12, chaos: 8 }, amulet: 'bless',
-        result: w => w + '被盲目愛心擊中，當場向影印機告白。',
-        after: w => w + '的盲目戀愛擴散，開始向全辦公室的電器求婚。' },
+        result: w => w + '被盲目愛心擊中，當場向路邊的郵筒告白。',
+        after: w => w + '的盲目戀愛擴散，開始向家裡每一台電器求婚。' },
       { key: '血契', label: '血契反噬', gift: { faith: -4, chaos: 14 }, amulet: 'curse',
         result: w => w + '用血契簽了一份看不懂的合約，筆還是從地獄借來的。',
         after: w => w + '簽下的血契被律師團盯上，追討金額以靈魂計價。' },
       { key: '肝', label: '肝硬化', gift: { faith: -3, chaos: 12 }, amulet: 'vigor',
-        result: w => w + '收下過勞的肝，立刻覺得精神百倍，持續加班四十八小時沒闔眼。',
-        after: w => w + '因肝硬化住院，部門業績崩盤，同事被迫扛下全部工作，連帶家人也被捲入。' },
+        result: w => w + '收下過勞的肝，立刻覺得精神百倍，四十八小時沒闔眼。',
+        after: w => w + '因肝硬化住院，手上的事全部停擺，連帶家人也被捲入。' },
       { key: '紅單', label: '罰單纏身', gift: { faith: 4, chaos: 10 }, amulet: 'shield',
-        result: w => w + '收到一疊違規紅單，上面蓋滿了他從沒去過的地點。',
+        result: w => w + '收到一疊違規紅單，上面蓋滿了' + whoPronoun(w) + '從沒去過的地點。',
         after: w => w + '被一百張違規紅單淹沒，連去世的祖父都收到罰單。' },
       { key: '咆哮', label: '咆哮附身', gift: { faith: -6, chaos: 12 }, amulet: 'ward',
-        result: w => w + '被主管咆哮附身，在週會上對投影片大吼了二十分鐘。',
+        result: w => w + '被主管咆哮附身，對著鏡子大吼了二十分鐘。',
         after: w => w + '開始對所有人咆哮，客戶、清潔阿姨、甚至電梯廣播都被罵過。' }
     ];
     const DEFAULT_INFO = {
@@ -9827,10 +9827,10 @@
     ];
     const FINALE_WIT = {
       move: { help: '{a}偷偷塞給你一張紙條：「去問檔案室，別問人資。」', use: '{a}站在走廊盡頭，說：「你換到哪裡，我都會在那裡等你還。」', none: '沒有人送你，行李只有一張識別證。' },
-      stay: { help: '{a}偷偷託人帶話：「你人真好，你別變成他們。」', use: '{a}沒有出現。他的位置上，放著你簽過的那張單子。', none: '沒有人替你鼓掌。' },
-      quit: { help: '{a}曾經被你幫過，可惜他再也不會記得是誰。', use: '{a}曾經被你利用過，他是唯一還記得你的人。', none: '那些你沒見過的人，從此也不會見到你。' },
+      stay: { help: '{a}偷偷託人帶話：「你人真好，你別變成他們。」', use: '{a}沒有出現。{he}的位置上，放著你簽過的那張單子。', none: '沒有人替你鼓掌。' },
+      quit: { help: '{a}曾經被你幫過，可惜{he}再也不會記得是誰。', use: '{a}曾經被你利用過，{he}是唯一還記得你的人。', none: '那些你沒見過的人，從此也不會見到你。' },
       flip: { help: '{a}在門口替你擋了一下警衛：「快走，這次換我。」', use: '{a}在走廊盡頭看著你，什麼都沒說，把門鎖上了。', none: '沒有人替你開門，你自己踹開的。' },
-      wake: { help: '{a}曾經被你幫過，他在你醒來前，替你把工單回覆了一遍。', use: '{a}曾經被你利用過，你醒來時，他的名字已經從終端消失。', none: '工單櫃台空蕩蕩的，只剩你一個人的腳步聲。' }
+      wake: { help: '{a}曾經被你幫過，{he}在你醒來前，替你把工單回覆了一遍。', use: '{a}曾經被你利用過，你醒來時，{he}的名字已經從終端消失。', none: '工單櫃台空蕩蕩的，只剩你一個人的腳步聲。' }
     };
 
     // ===== 專屬題材：每位神魔偏向收到自己權柄範圍的願望／詛咒（月老多收感情、財神多收金錢）=====
@@ -10051,6 +10051,8 @@
       state.chapterShown = 0; state.bfLog = []; state.nightLog = []; state.dreadBoost = 0; state.logs = []; state.storyLog = ''; state.cluesSeen = [];
     }
     function npcOf(id) { return ARCS[id] || ARCS.kai; }
+    // 班底的代名詞（林太太、小薇、Mia、阿妍是女性）
+    function npcHe(id) { return { lin: 1, wei: 1, mia: 1, yan: 1 }[id] ? '她' : '他'; }
     function dread() {
       if (!state || !state.turn && state.turn !== 0) return 0;
       let d = DREAD_BASE[dayNo()] || 0;
@@ -10251,10 +10253,11 @@
     }
     function finaleWit(id) {
       const W = FINALE_WIT[id]; let helped = [], used = [];
-      (state.cast || []).forEach(function (m) { if (m.n > 0) { const nm = npcOf(m.id).name; if (m.fate > 0) helped.push(nm); else if (m.fate < 0) used.push(nm); } });
+      (state.cast || []).forEach(function (m) { if (m.n > 0) { const nm = npcOf(m.id).name; if (m.fate > 0) helped.push(m.id); else if (m.fate < 0) used.push(m.id); } });
       const out = [];
-      if (helped.length) out.push(W.help.replace('{a}', helped[0]));
-      if (used.length) out.push(W.use.replace('{a}', used[0]));
+      const fillW = function (t, id) { return t.replace('{a}', npcOf(id).name).replace(/\{he\}/g, npcHe(id)); };
+      if (helped.length) out.push(fillW(W.help, helped[0]));
+      if (used.length) out.push(fillW(W.use, used[0]));
       if (!out.length) out.push(W.none);
       return out.join('\n');
     }
@@ -10355,7 +10358,7 @@
       if (!t) return '目前沒有工單。';
       if (t.kind === 'cast') {
         const m = (state.cast || []).find(function (x) { return x.id === t.cast; });
-        if (m) { const n = npcOf(m.id); return '👤 班底劇情：' + n.name + '（' + n.job + '）\n這是他的第 ' + Math.min(7, m.n + 1) + '/7 幕。' + (m.fate > 0 ? '你之前幫過他。' : m.fate < 0 ? '你之前利用過他。' : m.n > 0 ? '你之前沒有插手。' : '這是他第一次找上你。'); }
+        if (m) { const n = npcOf(m.id), he = npcHe(m.id); return '👤 班底劇情：' + n.name + '（' + n.job + '）\n這是' + he + '的第 ' + Math.min(7, m.n + 1) + '/7 幕。' + (m.fate > 0 ? '你之前幫過' + he + '。' : m.fate < 0 ? '你之前利用過' + he + '。' : m.n > 0 ? '你之前沒有插手。' : '這是' + he + '第一次找上你。'); }
       }
       if (t.kind === 'karma' && t.karma) return '⛓️ 因果爆發：你曾把「' + t.karma.item + '」賜給 ' + t.karma.who + '，留下的後遺症「' + t.karma.label + '」現在爆發了。';
       if (t.kind === 'return' && t.ret) return ({ grateful: '💐', vengeful: '💢', cultist: '🌀' }[t.ret.mood] || '👤') + ' 凡人回訪：' + t.ret.who + ' 因為當初的「' + t.ret.item + '」回來找你了（' + (RETURN_MOODS[t.ret.mood] || '回訪') + '）。';
