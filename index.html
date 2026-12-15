@@ -8347,7 +8347,7 @@
       const e = effChoice(choice, t);
       if (e.mana > state.stats.mana) { uiAlert('神力不足！'); return; }
 
-      beginTurn('「' + choice.title + '」');
+      beginTurn('「' + inq(choice.title) + '」');
       let bonusTxt = '';
       const rolled = Math.random() < e.p, failed = !rolled;
       if (failed) {
@@ -8417,6 +8417,8 @@
       checkWinOrLose('玩家選擇了決策：「' + choice.title + '」，結算結果：' + resText);
     }
 
+    // 標題本身有「」時，外面再包「」會變成雙層，裡面改用『』
+    function inq(v) { return String(v == null ? '' : v).replace(/「/g, '『').replace(/」/g, '』'); }
     // 失手時不沿用成功的劇情，改用失手文字
     const FAIL_LINES = [
       '你試著「{c}」，但力道沒抓好。{w}那邊只起了一點小波瀾，效果打了對折。',
@@ -8426,7 +8428,7 @@
     ];
     function failText(choice, t) {
       const w = String((t && (t.failWho || t.sender)) || '凡人').replace(/（.*?）/g, '').trim() || '凡人';
-      return FAIL_LINES[Math.floor(Math.random() * FAIL_LINES.length)].replace('{c}', choice.title || '').replace('{w}', w);
+      return FAIL_LINES[Math.floor(Math.random() * FAIL_LINES.length)].replace('{c}', inq(choice.title)).replace('{w}', w);
     }
     const IGNORE_LINES = [
       '你已讀不回。凡人盯著那個「已讀」看了整晚，開始懷疑人生。',
@@ -9110,8 +9112,8 @@
       const r = RUN(), L = [];
       const tags = Object.keys(r.tags).sort(function (a, b) { return r.tags[b] - r.tags[a]; });
       if (tags.length) L.push('🎭 最常用手段：' + (TAG_ICON[tags[0]] || '') + tags[0] + '（' + r.tags[tags[0]] + ' 次）');
-      if (r.best && r.best.win > 0) L.push('🌟 最成功的決策：「' + r.best.title + '」（' + winName() + ' +' + r.best.win + '）');
-      if (r.worst && r.worst !== r.best && (r.worst.failed || (r.best && r.worst.win < r.best.win))) L.push((r.worst.failed ? '💥 最失敗的決策（失手）：「' : r.worst.win <= 0 ? '💥 最失敗的決策：「' : '🥀 收穫最少的決策：「') + r.worst.title + '」（' + winName() + ' ' + (r.worst.win > 0 ? '+' : '') + r.worst.win + '）');
+      if (r.best && r.best.win > 0) L.push('🌟 最成功的決策：「' + inq(r.best.title) + '」（' + winName() + ' +' + r.best.win + '）');
+      if (r.worst && r.worst !== r.best && (r.worst.failed || (r.best && r.worst.win < r.best.win))) L.push((r.worst.failed ? '💥 最失敗的決策（失手）：「' : r.worst.win <= 0 ? '💥 最失敗的決策：「' : '🥀 收穫最少的決策：「') + inq(r.worst.title) + '」（' + winName() + ' ' + (r.worst.win > 0 ? '+' : '') + r.worst.win + '）');
       L.push('⚔️ 死對頭出手 ' + r.rivals + ' 次　🎯 技能 ' + r.skills + ' 次・天賦 ' + (r.tals || 0) + ' 次　📢 最多同時 ' + r.maxCults + ' 個教派');
       try { const sr = storyRecap(); if (sr) L.push(sr); } catch (e) { }
       return L.join('\n');
@@ -10224,7 +10226,7 @@
         h += '<div style="font-weight:900; color:#67e8f9; margin:12px 0 4px;">今天，你遇見了——</div>';
         todays.forEach(function (x) {
           const n = npcOf(x.id);
-          h += '<div style="padding:7px 9px; border:1px solid #3f3f46; border-radius:8px; margin-bottom:5px; font-size:13px; line-height:1.6;"><b>' + (x.fate > 0 ? '🤝 ' : x.fate < 0 ? '⚠️ ' : '⏳ ') + esc(n.name) + '</b>（' + esc(n.job) + '・第 ' + x.n + '/7 幕）<br><span style="color:#a1a1aa;">你選了「' + esc(x.pick) + '」</span><br>' + esc(x.res) + '</div>';
+          h += '<div style="padding:7px 9px; border:1px solid #3f3f46; border-radius:8px; margin-bottom:5px; font-size:13px; line-height:1.6;"><b>' + (x.fate > 0 ? '🤝 ' : x.fate < 0 ? '⚠️ ' : '⏳ ') + esc(n.name) + '</b>（' + esc(n.job) + '・第 ' + x.n + '/7 幕）<br><span style="color:#a1a1aa;">你選了「' + esc(inq(x.pick)) + '」</span><br>' + esc(x.res) + '</div>';
         });
       }
       const absent = state.cast.filter(function (m) { return m.done !== day && m.n < 7; });
@@ -10741,7 +10743,7 @@
       if (fx.karma) { const b = state.karmaDebt; state.karmaDebt = clamp(b + fx.karma, 0, 100); if (state.karmaDebt !== b) add('⛓️因果債 ' + sg(state.karmaDebt - b)); }
       if (fx.steal) {
         const b = state.stats[ok], take = Math.max(0, Math.min(fx.steal, b - floorOf(ok)));
-        if (take > 0) { state.stats[ok] = b - take; state.stats[wk] = clamp(state.stats[wk] + take, 0, 100); add(nm.opp + ' -' + take + '、' + nm.win + ' +' + take); }
+        if (take > 0) { state.stats[ok] = b - take; state.stats[wk] = clamp(state.stats[wk] + take, 0, 100); add('偷走' + nm.opp + ' ' + take + ' 轉成' + nm.win); }
       }
       if (fx.item) { let n = 0; for (let i = 0; i < fx.item; i++) { if (addItem(randCampItem())) n++; } if (n) add('🎁獲得 ' + n + ' 個供品'); if (n < fx.item) add('🎒背包已滿，' + (fx.item - n) + ' 個供品散逸了'); }
       if (fx.shield && state.amulets.length < 3) { state.amulets.push({ name: '天賦護體', effects: [{ kind: 'shield', power: 1 }] }); add('🧿獲得護體法寶'); }
