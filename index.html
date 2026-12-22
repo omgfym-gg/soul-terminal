@@ -24,10 +24,6 @@
     }
     input, select { user-select: text; }
     button:disabled { cursor: not-allowed; }
-    @keyframes marquee {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
@@ -40,11 +36,6 @@
     @keyframes rivalFlash { 0% { opacity: 0; } 8% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes rivalPop { 0% { transform: scale(0.2) rotate(-12deg); opacity: 0; } 55% { transform: scale(1.18) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
     @keyframes rivalPulse { 0%, 100% { box-shadow: 0 0 0 rgba(239,68,68,0); } 50% { box-shadow: 0 0 18px rgba(239,68,68,0.9); } }
-    .animate-marquee {
-      display: inline-block;
-      white-space: nowrap;
-      animation: marquee 18s linear infinite;
-    }
     @keyframes ecgDraw { to { stroke-dashoffset: 0; } }
     @keyframes opFlicker { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
     @keyframes opGlitch {
@@ -141,13 +132,21 @@
           <button type="button" onclick="window.toggleModal('modal-intro')" style="background:none; border:none; color:#a1a1aa; font-size:14px; cursor:pointer;">✕ 關閉</button>
         </div>
         <div style="font-size:12px; color:#d4d4d8; line-height:1.65;">
+          <div style="background:rgba(120,53,15,0.25); border:1px solid #f59e0b; border-radius:12px; padding:14px; margin-bottom:10px; font-size:14px; line-height:1.8;">
+            你死了，被抓去天庭或地獄當主管，任期 7 天。<br>
+            🎯 <b style="color:#fcd34d;">怎麼贏</b>：神界把<b>信仰</b>、魔界把<b>混沌</b>衝到 100；撐滿 7 天有 70 也算優良。<br>
+            ⚠️ <b style="color:#f87171;">怎麼輸</b>：信仰低於 20，或神界混沌到 80、魔界信仰到 85。<br>
+            👇 <b style="color:#7dd3fc;">第一步</b>：選一個部門，按「接取」看工單，挑一個做法。<br>
+            <span style="font-size:12px; color:#a1a1aa;">其他系統用到時會再教你。</span>
+          </div>
+          <details><summary style="cursor:pointer; padding:10px; margin-bottom:10px; border:1px solid #3f3f46; border-radius:12px; text-align:center; font-weight:900; color:#7dd3fc; font-size:13px;">📚 展開完整規則</summary>
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#fcd34d; margin-bottom:4px;">🎯 你要做什麼？</div>
             你死後被丟進天庭／地獄當社畜主管，<b>任期 7 天，每天 7 回合，共 49 回合</b>。每回合接一張人間許願工單，做決策、拚數值。<br><b>🕊️ 神界</b>：【信仰】衝到 100 提前勝利；【混沌】到 80 失敗。<br><b>🩸 魔界</b>：【混沌】衝到 100 提前勝利；【信仰】到 85 被招安失敗。魔界的工單是凡人委託的<b>詛咒、斂財、陷害</b>，神界的工單則是人間許願。<br>兩邊共通：【信仰】低於 20 被開除。<br><span style="color:#a1a1aa; font-size:11px;">沒提前達標也沒關係：任期屆滿時主目標 ≥ 70 算優良、40~69 平庸、&lt; 40 被資遣。主目標每回合還會自然流失（輕鬆 0／標準 1／困難 3 點），而且越高掉越快：到 60 多掉 1、75 多掉 2、85 多掉 4，想提前衝到 100 要撐到任期後段。魔界的信仰高於 45、神界的混沌高於 20 時，每回合會自己回落 1 點。</span>
           </div>
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#38bdf8; margin-bottom:4px;">🔁 每回合怎麼玩</div>
-            0. 每位神魔有<b>專屬題材</b>：月老多收感情與家庭、財神多收金錢與職場，身分畫面會顯示。<br>1. 三個選項各有取捨，按鈕上會<b>公開顯示</b>耗多少神力、用什麼手段、加減什麼數值，以及🎲成功率；收益越高越容易失手，失手時收益減半、代價加重。<br>2. 選項最少耗 3 神力；每回合只回 5 點，要精打細算。<br>3. 選擇、已讀不回、賜供品、自訂神蹟會用掉 1 回合；安撫人間、換神力、經營邪教<b>不耗回合</b>。<br>4. 畫面最下方跑馬燈顯示剛剛這一步的數值變化。
+            0. 每位神魔有<b>專屬題材</b>：月老多收感情與家庭、財神多收金錢與職場，身分畫面會顯示。<br>1. 三個選項各有取捨，按鈕上會<b>公開顯示</b>耗多少神力、用什麼手段、加減什麼數值，以及🎲成功率；收益越高越容易失手，失手時收益減半、代價加重。<br>2. 選項最少耗 3 神力；每回合只回 5 點，要精打細算。<br>3. 選擇、已讀不回、賜供品、自訂神蹟會用掉 1 回合；安撫人間、換神力、經營邪教<b>不耗回合</b>。<br>4. 畫面最下方固定顯示目標；每一步的數值變化寫在「上一張的結果」裡。
           </div>
           <div style="background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:12px; margin-bottom:10px;">
             <div style="font-weight:900; color:#34d399; margin-bottom:4px;">🏷️ 手段標籤與身分</div>
@@ -177,6 +176,7 @@
             <div style="font-weight:900; color:#7dd3fc; margin-bottom:4px;">🔁 轉生點數是什麼？</div>
             這是「跨局累積」的貨幣。<b>每打完一局（輸贏都算）就會拿到點數</b>，可以在開局畫面的「🏅 轉生商店」買<b>永久升級</b>，之後每一局都生效：初始神力 +20、背包 +1 格、開局自帶護體法寶、每局可重抽一次身分、開局送 2 個供品。<br><b>怎麼賺</b>：提前通關最多（30 點）、任期屆滿優良 18／平庸 8／資遣 3、中途失敗 1~2 點；另外每撐過 1 天 +2 點，每拿 1 次 A 級考績再 +2 點。所以就算輸了也不白打。<br><span style="color:#a1a1aa; font-size:11px;">點數存在這台裝置的瀏覽器裡，結局畫面會顯示本局獲得多少。商店裡也有結局圖鑑。</span>
           </div>
+          </details>
         </div>
         <button type="button" onclick="window.toggleModal('modal-intro')" style="width:100%; padding:12px; border-radius:14px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">我懂了，開始轉生</button>
       </div>
@@ -184,7 +184,7 @@
 
     <!-- 2. 遊戲主畫面 -->
     <div id="screen-game" style="display:none; flex-direction:column; height:100%; justify-content:space-between; overflow:hidden;">
-      <header style="padding:10px 12px; background:rgba(24,24,27,0.95); border-bottom:1px solid #27272a;">
+      <header style="flex:0 1 auto; min-height:0; overflow-y:auto; padding:10px 12px; background:rgba(24,24,27,0.95); border-bottom:1px solid #27272a;">
         <div style="display:flex; align-items:center; gap:6px; min-width:0;">
           <span id="role-icon" style="font-size:18px;">👑</span>
           <h2 id="role-name" style="font-size:14px; font-weight:900; color:#fcd34d; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">資料同步中...</h2>
@@ -202,7 +202,7 @@
 
         <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; text-align:center; background:rgba(0,0,0,0.5); padding:8px; border-radius:10px; border:1px solid #27272a;">
           <div>
-            <div style="font-size:10px; color:#a1a1aa;">⚡ 神力/魔力</div>
+            <div style="font-size:10px; color:#a1a1aa;">⚡ 神力</div>
             <div id="stat-mana" style="font-size:14px; font-weight:900; color:#38bdf8;">50/100</div>
           </div>
           <div style="border-left:1px solid #27272a; border-right:1px solid #27272a;">
@@ -238,7 +238,7 @@
         </div>
       </header>
 
-      <main id="main-scroll" style="flex:1; overflow-y:auto; padding:12px;" class="no-scrollbar">
+      <main id="main-scroll" style="flex:1 0 200px; min-height:0; overflow:hidden; padding:12px; display:flex; flex-direction:column; box-sizing:border-box;" class="no-scrollbar">
         <div id="last-result-box" style="display:none; border-radius:10px; padding:10px; background:rgba(39,39,42,0.7); border-left:4px solid #fbbf24; font-size:12px; margin-bottom:10px;">
           <div style="font-weight:bold; color:#fcd34d;">🎬 【上一張的結果】</div>
           <p id="last-result-text" style="color:#e4e4e7; margin:4px 0 0 0;"></p>
@@ -274,11 +274,9 @@
         </div>
       </main>
 
-      <footer style="background:#000; border-top:1px solid #27272a; padding:8px 12px; overflow:hidden; font-size:11px; display:flex; align-items:center;">
-        <span style="background:#581c87; color:#e9d5ff; padding:2px 6px; border-radius:4px; margin-right:8px; font-weight:bold; white-space:nowrap;">🎯 目標</span>
-        <div style="overflow:hidden; width:100%;">
-          <div id="win-goal-marquee" class="animate-marquee" style="color:#fbbf24; font-weight:bold;">載入中...</div>
-        </div>
+      <footer style="flex:0 0 auto; background:#000; border-top:1px solid #27272a; padding:8px 12px; font-size:12px; line-height:1.5;">
+        <div id="goal-line" style="color:#fbbf24; font-weight:bold;"></div>
+        <div id="goal-note" style="display:none; color:#f87171; font-size:11px;"></div>
       </footer>
     </div>
 
@@ -339,11 +337,12 @@
 
     <!-- 5. 遊戲結束結算框 -->
     <div id="modal-gameover" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.95); z-index:40; align-items:center; justify-content:center; padding:20px;">
-      <div style="background:linear-gradient(to bottom, #18181b, #000); width:100%; border-radius:24px; padding:24px; border:2px solid rgba(245,158,11,0.6); text-align:center; box-sizing:border-box;">
+      <div style="background:linear-gradient(to bottom, #18181b, #000); width:100%; border-radius:24px; padding:24px; border:2px solid rgba(245,158,11,0.6); text-align:center; box-sizing:border-box; max-height:100%; overflow-y:auto;">
         <div style="font-size:36px; margin-bottom:8px;" id="end-icon">🏆</div>
         <div style="font-size:16px; font-weight:900; color:#fcd34d; margin-bottom:8px;" id="end-title">結算報告</div>
         <blockquote style="font-size:12px; color:#d4d4d8; line-height:1.5; background:rgba(0,0,0,0.6); padding:14px; border-radius:12px; border:1px solid #27272a; font-style:italic; margin:0 0 16px 0;" id="end-text">評語載入中...</blockquote>
-        <button type="button" onclick="location.reload()" style="width:100%; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:12px; border:none; cursor:pointer;">🔥 再開一局虐待自己</button>
+        <button type="button" onclick="window.playAgain()" style="width:100%; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">🔥 再開一局虐待自己（同陣營）</button>
+        <button type="button" onclick="window.goHome()" style="width:100%; margin-top:8px; padding:12px; border-radius:16px; background:#27272a; color:#e4e4e7; font-weight:900; font-size:13px; border:1px solid #52525b; cursor:pointer;">🏠 回首頁</button>
       </div>
     </div>
 
@@ -409,7 +408,7 @@
     </div>
 
     <!-- 提示訊息 -->
-    <div id="toast" style="display:none; position:absolute; left:12px; right:12px; top:70px; z-index:60; padding:10px 12px; border-radius:12px; background:rgba(15,23,42,0.96); border:1px solid #38bdf8; color:#e0f2fe; font-size:12px; font-weight:bold; text-align:center;"></div>
+    <div id="toast" style="display:none; position:absolute; left:12px; right:12px; bottom:152px; z-index:60; pointer-events:none; padding:10px 12px; border-radius:12px; background:rgba(15,23,42,0.96); border:1px solid #38bdf8; color:#e0f2fe; font-size:12px; font-weight:bold; text-align:center;"></div>
 
     <!-- 身分揭曉過場 -->
     <div id="modal-identity" style="display:none; position:absolute; inset:0; background:#000; z-index:45; align-items:center; justify-content:center; padding:20px;">
@@ -427,7 +426,11 @@
         <div id="id-tags" style="font-size:12px; line-height:1.7; background:rgba(0,0,0,0.6); border:1px solid #27272a; border-radius:12px; padding:10px 12px; margin-bottom:10px;"></div>
         <blockquote id="id-comment" style="font-size:12px; color:#d4d4d8; line-height:1.5; background:rgba(0,0,0,0.5); padding:12px; border-radius:12px; border:1px solid #27272a; font-style:italic; margin:0 0 14px 0;"></blockquote>
         <button id="id-reroll" type="button" onclick="window.rerollIdentity()" style="display:none; width:100%; padding:10px; margin-bottom:8px; border-radius:14px; background:#1e3a8a; color:#bfdbfe; font-weight:900; font-size:12px; border:1px solid #3b82f6; cursor:pointer;">🎲 重抽身分（本局一次）</button>
-        <button type="button" onclick="window.startWork()" style="width:100%; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">💼 正式上工</button>
+        <div id="id-reroll-tip" style="display:none; font-size:11px; color:#a1a1aa; text-align:center; margin-bottom:8px;">🎲 想重抽身分？到首頁「轉生商店」用轉生點數解鎖</div>
+        <div style="position:sticky; bottom:-20px; margin:0 -20px -20px; padding:10px 20px 14px; background:#0b0b0d; border-top:1px solid #27272a; display:flex; gap:8px;">
+        <button type="button" onclick="window.backHome()" style="flex:0 0 auto; padding:12px 14px; border-radius:16px; background:#27272a; color:#e4e4e7; font-weight:900; font-size:13px; border:1px solid #52525b; cursor:pointer;">← 回首頁</button>
+        <button type="button" onclick="window.startWork()" style="flex:1; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">💼 正式上工</button>
+        </div>
       </div>
     </div>
 
@@ -547,6 +550,8 @@
       boons: [], events: [], rivalTurns: [], strikes: 0, grades: [], returns: [], rerolled: false, review: null, boot: null, bootTicket: null, skillReady: [0, 0], contentVersion: null, tal: null, bootRole: null, bootPending: null
     };
 
+    const STATE0 = JSON.stringify(state);
+
     // ===== 永久進度（轉生點數、商店、圖鑑）：存在 localStorage，讀寫失敗時改用記憶體 =====
     const META_KEY = 'soul_terminal_meta';
     let metaMem = null;
@@ -566,7 +571,7 @@
     // ===== 本局存檔（繼續上一局）：每回合結算後存一次，結局時清掉 =====
     const SAVE_KEY = 'soul_terminal_save', SAVE_VER = 1;
     // 這些欄位不存：預取的工單、當下工單、開場預載、暫態旗標
-    const SAVE_SKIP = ['savedTicket', 'sceneQIds', 'prefetch', 'currentTicket', 'busy', 'boot', 'bootRole', 'bootPending', 'bootTicket', 'apiKey', '_talDay', 'alchSelection', 'turnBefore', 'tpOpen', 'skillBase', 'sceneQ'];
+    const SAVE_SKIP = ['savedTicket', 'sceneQIds', 'prefetch', 'currentTicket', 'busy', 'boot', 'bootRole', 'bootPending', 'bootTicket', 'bootRerolled', 'apiKey', '_talDay', 'alchSelection', 'turnBefore', 'tpOpen', 'sceneQ'];
     function saveRun(tk) {
       try {
         if (!state || state.over || !state.role || !state.role.name) return;
@@ -592,11 +597,13 @@
       if (state.busy) return;
       const s = r.s;
       Object.keys(s).forEach(function (k) { if (k !== 'sceneQIds' && k !== 'savedTicket') state[k] = s[k]; });
+      if (!s.led) state.led = null;
       state.prefetch = null; state.currentTicket = null; state.busy = false; state.over = false;
-      state.turnBefore = null; state.skillBase = null; state._talDay = null; state.tpOpen = false;
+      state.turnBefore = null; state._talDay = null; state.tpOpen = false;
       state.alchSelection = [null, null]; state.bootTicket = null; state.bootPending = null;
       // 班底排程要指回同一批常客物件，不然進度會對不起來
       state.sceneQ = (s.sceneQIds || []).map(function (id) { return (state.cast || []).find(function (m) { return m.id === id; }); }).filter(Boolean);
+      try { window.termRestore(); } catch (e) { }
       try { Snd.setCamp(state.camp); } catch (e) { }
       try { applyDiff(); } catch (e) { }
       ['modal-identity', 'modal-meta', 'modal-intro', 'modal-archive'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
@@ -634,9 +641,32 @@
       b.style.display = 'block';
     }
     function abandonRun() {
-      if (state.over || !state.role || !state.role.name || !peekRun()) { clearRun(); location.reload(); return; }
-      uiConfirm('放棄這一局，重新投胎？\n這局的存檔會被清掉。', function () { clearRun(); location.reload(); });
+      if (state.over || !state.role || !state.role.name || !peekRun()) { clearRun(); goHome(); return; }
+      uiConfirm('放棄這一局，重新投胎？\n這局的存檔會被清掉。', function () { clearRun(); goHome(); });
     }
+    // 不重新載入網頁，直接把這一局清乾淨、回到開局畫面
+    function goHome() {
+      const cv = state.contentVersion;
+      try { window.termRestore(); } catch (e) { }
+      try { if (window._tpDone) tpClose(); } catch (e) { }
+      Object.keys(state).forEach(function (k) { delete state[k]; });
+      Object.assign(state, JSON.parse(STATE0)); state.contentVersion = cv;
+      ['modal-gameover', 'modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-meta', 'modal-archive', 'modal-intro', 'modal-chapter', 'modal-story', 'modal-finale', 'rival-alert', 'toast', 'last-result-box', 'detail-panel', 'screen-game'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
+      $('last-result-text').innerText = '';
+      $('screen-death').style.display = 'flex'; $('screen-death').scrollTop = 0;
+      rollDeathCause(); renderMeta(); refreshContinueBtn();
+      startBoot();
+    }
+    // 還沒上工前返回：身分先留著，換部門再回來還是同一位（重抽要用商店的功能）
+    function backHome() {
+      if (state.busy) return;
+      const c = state.camp, br = Object.assign({}, state.bootRole), rr = Object.assign({}, state.bootRerolled);
+      br[c] = state.role; rr[c] = state.rerolled;
+      goHome();
+      ['GOD', 'DEMON'].forEach(function (k) { if (br[k]) state.bootRole[k] = br[k]; });
+      state.bootRerolled = rr;
+    }
+    function playAgain() { const c = state.camp; goHome(); triggerStart(c); }
 
     // ===== 工具函式 =====
     function esc(s) {
@@ -7825,6 +7855,44 @@
       luck = Math.min(0.95, luck);
       return { mana: mana, win: winD, opp: oppD, faith: GOD ? winD : oppD, chaos: GOD ? oppD : winD, karma: karma, p: luck };
     }
+    // 失手後的數值：主目標減半、反向數值 ×1.5
+    function failEff(e) {
+      const o = Object.assign({}, e, { win: Math.floor(e.win / 2), opp: e.opp > 0 ? Math.ceil(e.opp * 1.5) : e.opp });
+      if (state.camp === 'GOD') { o.faith = o.win; o.chaos = o.opp; } else { o.chaos = o.win; o.faith = o.opp; }
+      return o;
+    }
+    function wo(w, o) { const nm = campNames(); return nm.win + ' ' + sgn(w) + '、' + nm.opp + ' ' + sgn(o); }
+    // 選之前就先列出這個選項會觸發哪些天賦、發動後的數值變成多少（跟 applyTFx 同一套算法）
+    function pickPreview(c, t, e) {
+      const nm = campNames(), out = [], ok = LIMITS[state.camp].stat, fl = ok === 'faith' ? 22 : 0;
+      const room = Math.max(0, state.stats[ok] - fl);
+      const calc = function (tl, e) {
+        if (!condOK(tl.c, { t: t, tag: c.tag, choice: c, e: e, hook: 'pick' })) return null;
+        const fx = scaleFx(tl.fx, { hook: 'pick' }), p = [];
+        let w = e.win, o = e.opp, k = e.karma;
+        if (fx.winMul && w > 0) { const x = Math.max(1, Math.round(w * fx.winMul)); w += x; p.push(nm.win + ' +' + x); }
+        if (fx.noOpp && o > 0) { p.push(nm.opp + '不上升'); o = 0; }
+        if (fx.noKarma && k > 0) { p.push('免因果債'); k = 0; }
+        if (fx.halfLoss && (o > 1 || k > 1)) { if (o > 1) o = Math.floor(o / 2); if (k > 1) k = Math.floor(k / 2); p.push('代價減半'); }
+        if (fx.win) { w += fx.win; p.push(nm.win + ' ' + sgn(fx.win)); }
+        if (fx.opp) { const x = fx.opp < 0 ? -Math.min(room, -fx.opp) : fx.opp; if (x) { o += x; p.push(nm.opp + ' ' + sgn(x)); } }
+        if (fx.steal) { const x = Math.min(room, fx.steal); if (x) { o -= x; w += x; p.push('偷' + nm.opp + ' ' + x + ' 轉' + nm.win); } }
+        const ch = w !== e.win || o !== e.opp;
+        if (fx.karma) p.push('因果債 ' + sgn(fx.karma));
+        if (fx.mana) p.push('神力 ' + sgn(fx.mana));
+        if (fx.item) p.push('供品 +' + fx.item);
+        if (!p.length) return null;
+        return p.join('、') + (ch ? '，合計 ' + wo(w, o) : '');
+      };
+      talList().forEach(function (tl) {
+        if (tl.hook !== 'pick' || tl.mod || !limOK(tl)) return;
+        const a = calc(tl, e), b = a ? null : calc(tl, failEff(e));
+        if (!a && !b) return;
+        const pr = procRate(tl);
+        out.push('✨「' + tl.n + '」' + (b ? '失手時' : '') + (pr < 1 ? '有 ' + Math.round(pr * 100) + '% 機率發動' : '必定發動') + '：' + (a || b));
+      });
+      return out;
+    }
     function giftMult() { const ev = curEvent() || {}; return 1 + (hasBoon('blessed') ? 0.5 : 0) + (ev.giftMult || 0); }
     function giftFxEff(info, rotten) {
       const base = giftFx(info, rotten), m = giftMult();
@@ -8053,39 +8121,48 @@
         (passive ? '　｜　回合結算：' + passive : '');
       updateMarquee(true);
     }
+    // ===== 數值帳本：每次數值變動都記下來源，回合總計與夜間日誌都從這裡算 =====
+    function ledNew() { const n = snap(); return { base: n, last: n, turn: [], day: [], dayBase: n.karma }; }
+    function led() { return state.led || (state.led = ledNew()); }
+    // 把上次記帳到現在的變動記到 label 名下；group 是回合總計裡的分類
+    function ledMark(label, group) {
+      const L = led(), n = snap(), d = { mana: n.mana - L.last.mana, faith: n.faith - L.last.faith, chaos: n.chaos - L.last.chaos, karma: n.karma - L.last.karma };
+      if (d.mana || d.faith || d.chaos || d.karma) L.turn.push({ g: group || label, d: d });
+      if (d.karma) L.day.push({ l: label, k: d.karma });
+      L.last = n;
+    }
+    function ledNewTurn() { const L = led(); L.base = L.last = snap(); L.turn = []; }
+    function ledNewDay() { const L = led(); L.day = []; L.dayBase = state.karmaDebt; }
+    // 回合總計；除了選擇和結算還有別的來源時，逐項列出，讓總計對得起來
+    function ledTurnText() {
+      const L = led(), gs = [], zero = { mana: 0, faith: 0, chaos: 0, karma: 0 };
+      L.turn.forEach(function (x) {
+        let g = gs.find(function (y) { return y.g === x.g; });
+        if (!g) { g = { g: x.g, d: Object.assign({}, zero) }; gs.push(g); }
+        Object.keys(zero).forEach(function (k) { g.d[k] += x.d[k]; });
+      });
+      let s = diffText(L.base) || '沒有變動';
+      if (gs.some(function (g) { return g.g !== '選擇' && g.g !== '回合結算'; })) s += gs.map(function (g) { const t = diffText(zero, g.d); return t ? '\n　・' + g.g + '：' + t : ''; }).join('');
+      return s;
+    }
+    // 夜間日誌：今天的因果債從哪裡來
+    function karmaDayHTML() {
+      const L = led(), by = [];
+      L.day.forEach(function (x) { const y = by.find(function (z) { return z.l === x.l; }); if (y) { y.k += x.k; y.n++; } else by.push({ l: x.l, k: x.k, n: 1 }); });
+      if (!by.length && !state.karmaDebt) return '';
+      return '<div style="font-weight:900; color:#c084fc; margin:12px 0 4px;">⛓️ 今天的因果債：' + L.dayBase + ' → ' + state.karmaDebt + '</div>' +
+        '<div style="font-size:13px; color:#d4d4d8; line-height:1.7;">' + (by.length ? by.map(function (x) { return '・' + esc(x.l) + (x.n > 1 ? ' ×' + x.n : '') + '：' + sgn(x.k); }).join('<br>') : '今天沒有增減。') + '</div>';
+    }
     function beginTurn(label) {
       state.turnBefore = snap(); state.turnLabel = label; state.turnExtra = ''; state.rivalNote = null;
     }
 
-    function updateMarquee(restart) {
-      let plain = '', html = '';
-      if (state.lastChange) {
-        plain += state.lastChange + '　｜　';
-        html += '<span style="color:#7dd3fc;">' + esc(state.lastChange) + '</span>　｜　';
-      }
-      if (state.rivalNote) {
-        plain += state.rivalNote + '　｜　';
-        html += '<span style="color:#f87171;">' + esc(state.rivalNote) + '</span>　｜　';
-      }
-      const goalTxt = marqueeGlitch(state.goal), eer = marqueeEerie();
-      plain += goalTxt + eer;
-      html += '<span style="color:#fbbf24;">' + esc(goalTxt) + '</span>' + (eer ? '<span style="color:#f87171;">' + esc(eer) + '</span>' : '');
-      if (state.cults.length) {
-        const t = '　｜　📢 旗下邪教：' + state.cults.map(c => c.name + ' Lv' + c.lv).join('、');
-        plain += t; html += '<span style="color:#c084fc;">' + esc(t) + '</span>';
-      }
-      if (state.offlineCount > 0) {
-        const t = '　｜　📴 離線模式：終端連線中斷，改用內建內容';
-        plain += t; html += '<span style="color:#a1a1aa;">' + esc(t) + '</span>';
-      }
-      const el = $('win-goal-marquee');
-      const one = html + '<span style="display:inline-block; width:3em;"></span>';
-      el.innerHTML = one + one;
-      if (restart) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
-      let w = 0;
-      try { w = el.scrollWidth / 2; } catch (e) {}
-      if (!w) w = plain.length * 12;
-      el.style.animationDuration = Math.max(12, Math.round(w / 50)) + 's';
+    // 最下面的目標列：固定顯示勝利條件；上一回合的結算寫在結果卡，不混在這裡
+    function updateMarquee() {
+      const n = winName();
+      $('goal-line').innerText = '🎯 ' + n + '衝到 100 就提前勝利（現在 ' + winStat() + '）\n📅 或撐滿 7 天，' + n + '到 ' + QUOTA_END + ' 算優良';
+      const eer = marqueeEerie(), nt = $('goal-note');
+      nt.innerText = eer; nt.style.display = eer ? 'block' : 'none';
     }
 
     // ===== 開局 =====
@@ -8129,6 +8206,7 @@
       } catch (e) { }
       const m = loadMeta();
       $('id-reroll').style.display = (m.owned.reroll && !state.rerolled) ? 'block' : 'none';
+      $('id-reroll-tip').style.display = m.owned.reroll ? 'none' : 'block';
       $('modal-identity').style.display = 'flex'; try { const c = $('modal-identity').firstElementChild; if (c) c.scrollTop = 0; } catch (e) {}
     }
 
@@ -8157,16 +8235,17 @@
 
     function triggerStart(camp, isReroll) {
       if (state.busy) return;
+      if (camp !== state.camp) try { window.termRestore(); } catch (e) { }
       state.camp = camp; state.run = null;
       try { Snd.setCamp(camp); } catch (e) { }
       state.busy = true;
       state.over = false;
-      if (!isReroll) state.rerolled = false;
+      if (!isReroll) state.rerolled = !!(state.bootRerolled && state.bootRerolled[camp]);
       state.turn = 0; state.ticketNo = 0; state.prefetch = null; state.lastCultTurn = null; state.lastCultTxt = null;
       state.inventory = []; state.cults = []; state.cultSeq = 0; state.cultAcc = 0; state.oppAcc = 0; state.amulets = [];
       state.karma = []; state.karmaDebt = 0; state.karmaSeq = 0; state.returns = [];
       state.boons = []; state.strikes = 0; state.grades = []; state.review = null; state.currentTicket = null;
-      state.lastChange = '';
+      state.lastChange = ''; state.led = null;
       state.stats = initStats(camp);
       state.startWin = state.stats[camp === 'GOD' ? 'faith' : 'chaos'];
       // 世界事件：第 1 天無事件，第 2~7 天各抽一個不重複的
@@ -8298,6 +8377,7 @@
     function startWorkNow() {
       try { applyDiff(); } catch (e) { }
       clearRun();
+      try { const m = loadMeta(); m.lastCast = state.cast.map(function (c) { return c.id; }); saveMeta(m); } catch (e) { }
       const meta = { kind: 'normal' };
       if (state.bootTicket) {
         const raw = state.bootTicket;
@@ -8321,16 +8401,16 @@
     // ===== 畫面更新 =====
     function updateStatusUI() {
       const lim = LIMITS[state.camp], cur = state.stats[lim.stat];
-      const dOpp = lim.max - cur, dFire = state.stats.faith - 20, near = Math.min(dOpp, dFire) <= 15;
+      const dOpp = lim.max - cur, dFire = state.stats.faith - 20, NEAR = 8, near = Math.min(dOpp, dFire) <= NEAR;
       const lb = $('limit-banner');
-      const tOpp = '【' + lim.name + '】達 ' + lim.max + ' 就失敗（目前 ' + cur + '）', tFire = '【信仰】低於 20 被開除（目前 ' + state.stats.faith + '）';
-      const hot = function (txt, d) { return d <= 15 ? '⚠️ ' + txt + '　快到了！' : txt; };
-      const pOpp = hot(tOpp, dOpp), pFire = hot(tFire, dFire);
-      lb.innerText = (near ? '' : '⚠️ ') + (dFire < dOpp ? pFire + '\n' + pOpp : pOpp + '\n' + pFire);
+      // 平常只佔一行；真的快踩線（剩 8 點以內）才變紅框
+      if (near) lb.innerText = [dFire <= NEAR ? '⚠️ 信仰 ' + state.stats.faith + '，低於 20 就被開除！' : '', dOpp <= NEAR ? '⚠️ ' + lim.name + ' ' + cur + '，到 ' + lim.max + ' 就失敗！' : ''].filter(Boolean).join('\n');
+      else lb.innerText = '失敗線：信仰低於 20・' + lim.name + '到 ' + lim.max;
       lb.style.color = near ? '#fecaca' : '#a1a1aa';
-      lb.style.background = near ? 'rgba(127,29,29,0.8)' : 'rgba(39,39,42,0.7)';
-      lb.style.borderColor = near ? '#ef4444' : '#3f3f46';
-      $('stat-' + (lim.stat === 'faith' ? 'faith' : 'chaos')).style.color = near ? '#f87171' : (lim.stat === 'faith' ? '#fbbf24' : '#c084fc');
+      lb.style.background = near ? 'rgba(127,29,29,0.8)' : 'none';
+      lb.style.border = near ? '1px solid #ef4444' : 'none'; lb.style.padding = near ? '4px 8px' : '0 2px';
+      $('stat-faith').style.color = dFire <= NEAR || (lim.stat === 'faith' && dOpp <= NEAR) ? '#f87171' : '#fbbf24';
+      $('stat-chaos').style.color = lim.stat === 'chaos' && dOpp <= NEAR ? '#f87171' : '#c084fc';
       const d = dayNo();
       $('st-day').innerText = '📅 第 ' + d + ' 天・第 ' + turnInDay() + '/' + TURNS_PER_DAY + ' 回合（總 ' + Math.min(TOTAL_TURNS, state.turn + 1) + '/' + TOTAL_TURNS + '）';
       const kd = $('st-karma');
@@ -8383,7 +8463,7 @@
         : '無（每日考績後三選一）');
       renderSkillBar();
       renderTalentBar();
-      updateStatusUI();
+      updateStatusUI(); updateMarquee();
       try { updateDetailLabel(); } catch (e) { }
     }
 
@@ -8483,8 +8563,10 @@
           (c.note ? '<div style="font-size:12px; line-height:1.5; color:#a1a1aa; margin:-2px 0 4px;">' + esc(c.note) + '</div>' : '') +
           '<div style="font-size:13px; line-height:1.6; color:#38bdf8;">⚡ 耗 ' + e.mana + ' 神力　' + (TAG_ICON[c.tag] || '') + esc(c.tag || '') + (isTaboo(c.tag) ? '　<span style="color:#f87171; font-weight:900;">⛔禁忌</span>' : isDomain(c.tag) ? '　<span style="color:#34d399;">✨擅長</span>' : '') + '</div>' +
           '<div style="font-size:13px; line-height:1.6;"><span style="color:#fbbf24;">' + (e.win ? (state.camp === 'GOD' ? '🔥信仰' : '⚖️混沌') + ' ' + sgn(e.win) : (state.camp === 'GOD' ? '不加信仰' : '不加混沌')) + '</span>' + (e.opp ? '　<span style="color:#f87171;">' + (state.camp === 'GOD' ? '⚖️混沌' : '🔥信仰') + ' ' + sgn(e.opp) + '</span>' : '') + (e.karma ? '　<span style="color:#c084fc;">⛓️因果債 +' + e.karma + '</span>' : '') + '</div>' +
-          (c.gainItem ? '<div style="font-size:12px; color:#34d399; margin-top:2px;">🎁 成功可獲得供品「' + esc(c.gainItem) + '」' + (state.inventory.length >= invCap() ? '<span style="color:#fca5a5;">（背包已滿，拿不到）</span>' : '') + '</div>' : '') + (c.newCult ? '<div style="font-size:12px; color:#e879f9; margin-top:2px;">' + (cultsFullFor(c.newCult) ? '📢 ' + cw() + '已滿 4 個，這次不會成立新教派' : '📢 成功可創立' + cw() + esc(c.newCult) + '（每回合被動收益）') + '</div>' : '') +
-          '<div style="font-size:12px; color:' + (e.p >= 0.7 ? '#4ade80' : e.p >= 0.55 ? '#fbbf24' : '#fb923c') + ';">🎲 成功率 ' + Math.round(e.p * 100) + '%</div>' +
+          pickPreview(c, ticket, e).map(function (x) { return '<div style="font-size:12px; line-height:1.5; color:#a7f3d0;">' + esc(x) + '</div>'; }).join('') +
+          (ticket.kind === 'karma' && state.karmaDebt ? '<div style="font-size:12px; line-height:1.5; color:#c084fc;">⛓️ 處理完這張，因果債 -8（失手只 -4）</div>' : '') +
+          (c.gainItem ? '<div style="font-size:12px; color:#34d399; margin-top:2px;">🎁 成功可獲得供品「' + esc(c.gainItem) + '」' + (state.inventory.length >= invCap() ? '<span style="color:#fca5a5;">（背包已滿，拿不到；可在下方丟一個）</span>' : '') + '</div>' : '') + (c.newCult ? '<div style="font-size:12px; color:#e879f9; margin-top:2px;">' + (cultsFullFor(c.newCult) ? '📢 ' + cw() + '已滿 4 個，這次不會成立新教派' : '📢 成功可創立' + cw() + esc(c.newCult) + '（每回合被動收益）') + '</div>' : '') +
+          '<div style="font-size:12px; color:' + (e.p >= 0.7 ? '#4ade80' : e.p >= 0.55 ? '#fbbf24' : '#fb923c') + ';">🎲 成功率 ' + Math.round(e.p * 100) + '%<span style="color:#a1a1aa;">　失手：' + wo(failEff(e).win, failEff(e).opp) + '</span></div>' +
           '</button>';
       });
 
@@ -8496,6 +8578,8 @@
       html += '<button type="button" onclick="window.ignoreTicket()" style="width:100%; text-align:left; padding:10px 12px; border-radius:14px; border:1px dashed #52525b; background:rgba(24,24,27,0.9); cursor:pointer; color:#d4d4d8;">' +
         '<div style="font-weight:900; font-size:12px;">📵 已讀不回（耗 1 回合）</div>' +
         '<div style="font-size:10px; color:#a1a1aa;">不耗神力</div></button>';
+      if (state.inventory.length >= invCap()) html += '<div style="padding:10px 12px; border-radius:14px; border:1px dashed #b45309; font-size:12px; color:#fcd34d;">🎒 背包滿了，點一個丟掉騰出空位（不耗回合）' +
+        '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' + state.inventory.map(function (it, i) { return '<button type="button" onclick="window.discardItem(' + i + ')" style="padding:8px 10px; font-size:12px; font-weight:bold; border-radius:10px; border:1px solid #52525b; background:#27272a; color:#e4e4e7; cursor:pointer;">🗑️ ' + (it.rotten ? '☠️' : '') + esc(it.name) + '</button>'; }).join('') + '</div></div>';
       const giftSeen = {};
       state.inventory.forEach(function (it, i) {
         const gk = (it.rotten ? '1' : '0') + it.name;
@@ -8551,8 +8635,17 @@
       // 本回合若發動過技能，把技能效果一併寫進結果欄（行動後不會被蓋掉）
       if (closePage && state.skillNotes && state.skillNotes.length) { text = '🎯 本回合發動技能：' + state.skillNotes.join('；') + '\n\n' + (text || ''); state.skillNotes = []; }
       try { if (closePage && state.tpOpen) tpClose(); else tpUpdate(); } catch (e) { }
-      $('last-result-box').style.display = 'block';
+      $('last-result-box').style.display = 'block'; $('last-result-box').scrollTop = 0;
+      if ($('home-tip')) $('home-tip').style.display = 'none';
       $('last-result-text').innerText = text || '';
+    }
+
+    // 不耗回合的操作（換神力、安撫、技能）：接在上一張結果後面，不蓋掉
+    function noteResult(text) {
+      const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').innerText : '';
+      showResult((prev ? prev + '\n\n' : '') + '▸ ' + text);
+      $('last-result-box').scrollTop = $('last-result-box').scrollHeight;
+      if (state.tpOpen) toast(text);
     }
 
     // ===== 玩家行動 =====
@@ -8616,9 +8709,7 @@
       const rolled = Math.random() < e.p, failed = !rolled;
       if (failed) {
         const w0 = e.win, o0 = e.opp;
-        e.win = Math.floor(e.win / 2);
-        if (e.opp > 0) e.opp = Math.ceil(e.opp * 1.5);
-        if (state.camp === 'GOD') { e.faith = e.win; e.chaos = e.opp; } else { e.chaos = e.win; e.faith = e.opp; }
+        Object.assign(e, failEff(e));
         bonusTxt += '\n🎲 失手（成功率 ' + Math.round(e.p * 100) + '%）：' + winName() + ' ' + w0 + '→' + e.win + '、' + (state.camp === 'GOD' ? '混沌' : '信仰') + ' ' + o0 + '→' + e.opp;
       } else bonusTxt += '\n🎲 成功（成功率 ' + Math.round(e.p * 100) + '%）';
       if (TL().buffs.length) {
@@ -8652,6 +8743,7 @@
       state.stats.faith = clamp(state.stats.faith + e.faith, 0, 100);
       state.stats.chaos = clamp(state.stats.chaos + e.chaos, 0, 100);
       if (e.karma) state.karmaDebt = clamp(state.karmaDebt + e.karma, 0, 100);
+      ledMark('選擇「' + inq(choice.title) + '」' + (isTaboo(choice.tag) ? '（⛔禁忌手段）' : ''), '選擇');
 
       let extra = '';
       if (isTaboo(choice.tag)) extra += '（⛔ 觸犯禁忌手段「' + choice.tag + '」，因果債 +' + e.karma + '）';
@@ -8664,6 +8756,7 @@
         else extra += '（📢 ' + cw() + '已滿 4 個，' + choice.newCult + '沒能成立）';
       }
       extra += resolveKind(t, choice.tag, failed);
+      ledMark(t.kind === 'karma' ? '因果工單結清' : '工單後續', '選擇');
       if (tr.msgs.length) extra += '\n' + tr.msgs.join('\n');
 
       // 📊 用實際變化（含天賦、因果結清、新教團結算）顯示
@@ -8714,8 +8807,9 @@
       const before = snap();
       state.stats.mana -= cost;
       state.stats[lim.stat] = clamp(state.stats[lim.stat] - amt, 0, 100);
+      ledMark(state.camp === 'GOD' ? '安撫人間' : '收斂鋒芒');
       announce(state.camp === 'GOD' ? '安撫人間' : '收斂鋒芒', before);
-      showResult(state.camp === 'GOD' ? '你出面安撫人間，混沌 -' + amt + '。' : '你刻意低調收斂，信仰 -' + amt + '。');
+      noteResult(state.camp === 'GOD' ? '你出面安撫人間，混沌 -' + amt + '。' : '你刻意低調收斂，信仰 -' + amt + '。');
       appendResult(fireTalents('act', {}).msgs);
       updateHeaderUI();
       if (state.currentTicket) renderTicket(state.currentTicket, true);
@@ -8731,7 +8825,9 @@
       karmaUp(5);
       const IL = state.camp === 'DEMON' ? IGNORE_LINES_D : IGNORE_LINES, line = IL[Math.floor(Math.random() * IL.length)];
       if (t.kind === 'cast') storyCastResult(t, { title: '已讀不回', fate: 0, ignore: true }, line);
+      ledMark('已讀不回', '選擇');
       const ex = resolveKind(t, null);
+      ledMark('工單後續', '選擇');
       const ig = fireTalents('ignore', { t: t });
       showResult(line + ex + (ig.msgs.length ? '\n' + ig.msgs.join('\n') : ''), true);
       checkWinOrLose('玩家對工單「' + t.prayer + '」已讀不回，結果：' + line);
@@ -8785,6 +8881,7 @@
         state.stats.faith = clamp(state.stats.faith + fx.faith, 0, 100);
         state.stats.chaos = clamp(state.stats.chaos + fx.chaos, 0, 100);
         state.karmaDebt = clamp(state.karmaDebt + gk, 0, 100);
+        ledMark('賜供品「' + item.name + '」給' + sName, '選擇');
         const label = String(data.karmaLabel || info.label).slice(0, 10);
         const after = String(data.aftermath || info.after(sName));
         // 常客走自己的劇情，不另外產生後果與回訪工單
@@ -8805,6 +8902,16 @@
       });
     }
 
+    function discardItem(i) {
+      if (state.busy || state.over) return;
+      const it = state.inventory[i]; if (!it) return;
+      uiConfirm('要丟掉「' + it.name + (it.rotten ? '（已變質）' : '') + '」嗎？\n\n丟掉就拿不回來，不消耗回合。', function () {
+        if (state.inventory[i] !== it) return;
+        state.inventory.splice(i, 1); state.alchSelection = [null, null];
+        toast('🗑️ 已丟掉「' + it.name + '」');
+        if (state.currentTicket) renderTicket(state.currentTicket, true); else updateHeaderUI();
+      });
+    }
     function showItemInfo(idx) {
       const it = state.inventory[idx];
       if (!it) return;
@@ -8825,8 +8932,9 @@
       const before = snap();
       state.stats[key] -= 10;
       state.stats.mana = Math.min(100, state.stats.mana + gain);
+      ledMark('換神力');
       announce('燃燒' + name + '換神力', before);
-      showResult('你燃燒了 10 點' + name + '，換得 ⚡+' + gain + '。');
+      noteResult('你燃燒了 10 點' + name + '，換得 ⚡+' + gain + '。');
       appendResult(fireTalents('act', {}).msgs);
       updateHeaderUI();
       if (state.currentTicket) renderTicket(state.currentTicket, true);
@@ -8913,6 +9021,7 @@
           return true;
         }
       }
+      ledMark('擋下失敗，數值拉回');
       updateHeaderUI();
       if (state.camp === 'GOD' && state.stats.faith >= 100) {
         triggerEnding('🏆', '神界年度最佳主管（提前達標）', '你在任期結束前就把信仰衝到 100 滿格，榮獲天庭董事會嘉獎！\n\n慶功宴上，你看見桌角放著一份沒有署名的合約。', 'win');
@@ -8930,7 +9039,7 @@
       const ev = evJustDone() || {};
       const lines = [];
       // 每一項結算分開記錄「來源＋增減」，讓玩家看得懂數字為什麼動
-      function step(label, fn) { const b0 = snap(); fn(); const d = diffText(b0); if (d) lines.push(label + '：' + d); }
+      function step(label, fn) { const b0 = snap(); fn(); ledMark(label, '回合結算'); const d = diffText(b0); if (d) lines.push(label + '：' + d); }
       step('自然回復神力', function () { state.stats.mana = clamp(state.stats.mana + BAL.regen + (hasBoon('spring') ? 2 : 0) + (ev.regen || 0), 0, 100); });
       state.amulets.forEach(function (a) {
         a.effects.forEach(function (e) {
@@ -8987,11 +9096,14 @@
     }
 
     function checkWinOrLose(context) {
+      ledMark(state.turnLabel, '選擇');
       if (evaluateEnding()) return;
       if (TL().freeAct > 0) {
         // 免費行動：這次不消耗回合，也不做回合結算，直接換下一張工單
         TL().freeAct--;
         state.stats.mana = clamp(state.stats.mana + BAL.regen, 0, 100);
+        ledMark('免費行動', '選擇');
+        led().turn.forEach(function (x) { if (x.g === '選擇') x.g = '免費行動'; });
         if (state.turnBefore) {
           announce(state.turnLabel, state.turnBefore, (state.turnExtra ? state.turnExtra + ' ' : '') + '🆓免費行動（未消耗回合，神力 +' + BAL.regen + '）');
           state.turnBefore = null;
@@ -9020,13 +9132,14 @@
       if (tt.msgs.length) { state.turnExtra = (state.turnExtra ? state.turnExtra + ' ' : '') + tt.msgs.join(' '); appendResult(tt.msgs); }
       // 最後總結：本回合（行動＋結算）總共變多少、現在各項是多少
       try {
-        const base = state.skillBase || state.turnBefore; state.skillBase = null; const tot = base ? diffText(base) : '';
-        appendResult(['📌 本回合總共獲得（技能＋選擇＋結算）：' + (tot || '沒有變動') + '\n📍 現在：⚡神力 ' + state.stats.mana + '　🔥信仰 ' + state.stats.faith + '　⚖️混沌 ' + state.stats.chaos + '　⛓️因果債 ' + state.karmaDebt]);
+        appendResult(['📌 本回合總共變動：' + ledTurnText() + '\n📍 現在：⚡神力 ' + state.stats.mana + '　🔥信仰 ' + state.stats.faith + '　⚖️混沌 ' + state.stats.chaos + '　⛓️因果債 ' + state.karmaDebt]);
       } catch (e) { }
+      ledNewTurn();
       if (state.turnBefore) {
         announce(state.turnLabel, state.turnBefore, state.turnExtra, afterAction, afterPassive);
         state.turnBefore = null;
       }
+      firstHints();
       if (evaluateEnding()) return;
       if (state.turn >= TOTAL_TURNS) { finishTerm(); return; }
       if (state.turn % TURNS_PER_DAY === 0) { showReview(context); return; }
@@ -9035,6 +9148,7 @@
 
     // ===== 每日考績 =====
     function showReview(context) {
+      const before = snap();
       const d = state.turn / TURNS_PER_DAY, q = quotaFor(d), w = winStat(), g = gradeFor(w, q);
       state.grades.push(g);
       let reward;
@@ -9042,6 +9156,7 @@
       else if (g === 'B') { state.stats.mana = clamp(state.stats.mana + 8, 0, 100); reward = '👍 達標：⚡神力 +8'; }
       else if (g === 'C') { reward = '😐 勉強過關，沒有獎勵'; }
       else { reward = '💢 不合格！再連續一次不合格就會被開除'; }
+      ledMark('第 ' + d + ' 天考績獎勵');
       if (g === 'D') state.strikes++; else state.strikes = 0;
       if (state.strikes >= 2) {
         if (talentSave('strikes')) { state.strikes = 1; }
@@ -9049,22 +9164,22 @@
         else { triggerEnding('📉', '連續考績不合格（被開除）', '你連兩天考績不合格，終端判定你沒有利用價值，已將你開除，下放成人間 NPC。', 'strikes'); return; }
       }
       state.busy = true;
-      state.review = { day: d, context: context, picked: false, boons: pickBoonChoices(), g: g, q: q, w: w, reward: reward };
+      state.review = { day: d, context: context, picked: false, boons: pickBoonChoices(), g: g, q: q, w: w, reward: reward, before: before };
       renderReview();
-      try { storyNight(Math.round(d)); } catch (e) { }
-      updateHeaderUI();
       saveRun();
     }
     function renderReview() {
       const r = state.review, d = r.day, g = r.g, q = r.q, w = r.w, reward = r.reward;
       const next = state.events[d];
       const col = { A: '#34d399', B: '#7dd3fc', C: '#fbbf24', D: '#f87171' }[g];
-      let html = '<div style="text-align:center;"><div style="font-size:11px; color:#a1a1aa;">第 ' + d + ' 天考績</div>' +
+      const b0 = r.before || snap();
+      let html = ''; try { html = nightHTML(Math.round(d)); } catch (e) { }
+      html += '<div style="text-align:center;"><div style="font-size:11px; color:#a1a1aa;">第 ' + d + ' 天考績</div>' +
         '<div style="font-size:48px; font-weight:900; color:' + col + '; line-height:1.1;">' + g + '</div></div>' +
         '<div style="font-size:12px; line-height:1.7; background:rgba(0,0,0,0.5); border:1px solid #27272a; border-radius:12px; padding:10px; margin:8px 0;">' +
         '【' + winName() + '】' + w + '　考績線 ' + q + '　（差 ' + sgn(w - q) + '）<br>' +
-        '⚡' + state.stats.mana + '　🔥' + state.stats.faith + '　⚖️' + state.stats.chaos + '　⛓️因果債 ' + state.karmaDebt + '<br>' +
-        '<span style="color:' + col + ';">' + reward + '</span>' +
+        '下班時：⚡神力 ' + b0.mana + '　🔥信仰 ' + b0.faith + '　⚖️混沌 ' + b0.chaos + '　⛓️因果債 ' + b0.karma + '<br>' +
+        '<span style="color:' + col + ';">' + reward + '</span>' + (diffText(b0) ? '<br>領獎後：⚡神力 ' + state.stats.mana + '　⛓️因果債 ' + state.karmaDebt : '') +
         (state.cults.some(c => c.unrest >= 70) ? '<br><span style="color:#f87171;">⚠️ 有邪教動盪偏高，快暴動了！</span>' : '') +
         '</div>' +
         '<div style="font-size:12px; line-height:1.6; background:rgba(120,53,15,0.25); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:10px; margin-bottom:8px;">' +
@@ -9076,7 +9191,7 @@
           '<div style="font-size:11px; color:#bfdbfe;">' + esc(b.desc) + '</div></button>';
       });
       $('review-body').innerHTML = html;
-      $('modal-review').style.display = 'flex';
+      $('modal-review').style.display = 'flex'; $('modal-review').firstElementChild.scrollTop = 0;
     }
 
     function pickBoon(i) {
@@ -9085,7 +9200,10 @@
       const b = r.boons[i];
       if (!b) return;
       r.picked = true;
+      ledNewDay();
       applyBoon(b);
+      ledMark('增益「' + b.name + '」');
+      ledNewTurn();
       $('modal-review').style.display = 'none';
       state.busy = false;
       // 新的一天開始
@@ -9142,6 +9260,7 @@
       const c = findCult(id); if (!c || state.busy) return;
       if (state.stats.mana < 5) { uiAlert('神力不足 5！'); return; }
       state.stats.mana -= 5; c.unrest = Math.max(0, c.unrest - 35);
+      ledMark('教派經營');
       updateHeaderUI(); renderCults();
     }
     function cultSupport(id) {
@@ -9149,6 +9268,7 @@
       if (c.lv >= 3) { uiAlert('已經是最高等級 Lv3。'); return; }
       if (state.stats.mana < 10) { uiAlert('神力不足 10！'); return; }
       state.stats.mana -= 10; c.lv++;
+      ledMark('教派經營');
       updateHeaderUI(); renderCults();
     }
     function cultDissolve(id) {
@@ -9216,13 +9336,15 @@
 
     // ===== 結局與轉生點數 =====
     function triggerEnding(icon, title, desc, endId) {
+      if (state.over) return;   // 同一局只結算一次，轉生點數不會重複入帳
       state.over = true;
       clearRun(); recordCastEnds();
       try { Snd.play(/^(win|excellent)$/.test(endId) ? 'win' : 'lose'); } catch (e) { }
-      ['modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults'].forEach(id => { $(id).style.display = 'none'; });
+      ['modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-chapter', 'modal-story'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
       const aCount = state.grades.filter(g => g === 'A').length;
       const pts = (END_POINTS[endId] || 0) + Math.floor(state.turn / TURNS_PER_DAY) * 2 + aCount * 2;
       const m = loadMeta();
+      const pts0 = m.points;
       m.points += pts; m.runs++;
       m.endings[endId] = (m.endings[endId] || 0) + 1;
       m.wins = m.wins || { GOD: 0, DEMON: 0 };
@@ -9235,7 +9357,7 @@
       $('modal-gameover').style.display = 'flex';
       $('end-icon').innerText = icon;
       $('end-title').innerText = title;
-      $('end-text').innerText = desc + '\n\n📊 撐過 ' + Math.min(TOTAL_TURNS, state.turn + (state.turnBefore ? 1 : 0)) + ' 回合・A 級考績 ' + aCount + ' 次\n\n' + recapText() + '\n\n🔁 獲得轉生點數 +' + (pts + gotA.reduce(function (s, a) { return s + a.pts; }, 0)) + (gotA.length ? '（含成就 +' + gotA.reduce(function (s, a) { return s + a.pts; }, 0) + '）' : '') + '（累計 ' + m.points + '）' + (gotA.length ? '\n\n🏅 新成就：' + gotA.map(function (a) { return a.icon + a.name + '（+' + a.pts + '點）'; }).join('、') : '');
+      $('end-text').innerText = desc + '\n\n📊 撐過 ' + Math.min(TOTAL_TURNS, state.turn + (state.turnBefore ? 1 : 0)) + ' 回合・A 級考績 ' + aCount + ' 次\n\n' + recapText() + '\n\n🔁 本局獲得轉生點數 +' + (m.points - pts0) + '\n（' + ['結局 +' + (END_POINTS[endId] || 0), '撐過 ' + Math.floor(state.turn / TURNS_PER_DAY) + ' 天 +' + Math.floor(state.turn / TURNS_PER_DAY) * 2].concat(aCount ? ['A 級考績 +' + aCount * 2] : [], gotA.length ? ['成就 +' + gotA.reduce(function (s, a) { return s + a.pts; }, 0)] : []).join('、') + '）\n累計：原有 ' + pts0 + ' → 現在 ' + m.points + (gotA.length ? '\n\n🏅 新成就：' + gotA.map(function (a) { return a.icon + a.name + '（+' + a.pts + '點）'; }).join('、') : '');
     }
 
     // ===== 真相檔案室：真相碎片、常客檔案、轉部門紀錄（跨局累積，讀 meta）=====
@@ -9502,6 +9624,22 @@
         return '<div id="tut-hint" style="border:1px solid #f59e0b; background:rgba(120,53,15,0.35); border-radius:12px; padding:10px 12px; font-size:13px; line-height:1.6; color:#fde68a;">💡 新手提示 ' + (state.turn + 1) + '/5<br>' + TUT[state.turn] +
           '<div style="text-align:right; margin-top:4px;"><button type="button" onclick="window.hideTut()" style="background:none; border:none; color:#a1a1aa; font-size:12px; text-decoration:underline; cursor:pointer;">不再顯示</button></div></div>';
       } catch (e) { return ''; }
+    }
+    // 第一次碰到某個系統時，在結果卡最後教一句（每個裝置只教一次）
+    const HINTS = [
+      ['karma', function () { return state.karmaDebt > 0; }, '⛓️ 因果債：用禁忌手段、賜供品、已讀不回會增加，滿 100 就被清算。每天的考績頁會列出來源。'],
+      ['item', function () { return state.inventory.length > 0; }, '🎒 供品：兩個可以「🧪煉金」成每回合自動生效的法寶，也能賜給凡人。點「詳情」看背包。'],
+      ['cult', function () { return state.cults.length > 0; }, '📢 教派：每回合自動幫你加分，但動盪滿 100 會暴動，記得進去安撫。'],
+      ['tal', function () { return Object.keys(TL().count).length > 0; }, '🌟 天賦（T1、T2、T3）：條件符合會自己發動，第 1、3、5 天各解鎖一個。點它看說明。'],
+      ['quota', function () { return state.turn >= 4; }, '📋 考績線：每天結束時主目標要達標，連兩天拿 D 會被開除。']
+    ];
+    function firstHints() {
+      try {
+        const m = loadMeta(); m.hints = m.hints || {};
+        const h = HINTS.find(function (x) { return !m.hints[x[0]] && x[1](); });
+        if (!h) return;
+        m.hints[h[0]] = 1; saveMeta(m); appendResult(['\n💡 新系統｜' + h[2]]);
+      } catch (e) { }
     }
     function hideTut() { try { const m = loadMeta(); m.tutDone = true; saveMeta(m); const el = $('tut-hint'); if (el) el.style.display = 'none'; } catch (e) { } }
 
@@ -10355,7 +10493,8 @@
 
     function storyReset() {
       state.truth = Math.floor(Math.random() * TRUTHS.length);
-      const ids = Object.keys(ARCS), cast = [];
+      const lc = loadMeta().lastCast || [];
+      const ids = Object.keys(ARCS).filter(function (id) { return lc.indexOf(id) === -1; }), cast = [];
       for (let i = 0; i < 3; i++) cast.push({ id: ids.splice(Math.floor(Math.random() * ids.length), 1)[0], n: 0, fate: 0, last: null, done: 0, rsv: 0 });
       state.cast = cast; state.sceneDay = 0; state.sceneQ = [];
       state.chapterShown = 0; state.bfLog = []; state.nightLog = []; state.dreadBoost = 0; state.logs = []; state.storyLog = ''; state.cluesSeen = [];
@@ -10376,8 +10515,7 @@
       const g = ['█', '▒', '░', '▓'];
       return String(s).split('').map(function (ch) { return /\s|[，。、：「」（）]/.test(ch) || Math.random() > rate ? ch : g[Math.floor(Math.random() * g.length)]; }).join('');
     }
-    function marqueeGlitch(s) { const d = dread(); return d >= 45 ? storyGlitch(s, Math.min(0.12, (d - 40) / 500)) : s; }
-    function marqueeEerie() { return dread() >= 60 && Math.random() < 0.6 ? '　｜　' + EERIE_MARQUEE[Math.floor(Math.random() * EERIE_MARQUEE.length)] : ''; }
+    function marqueeEerie() { return dread() >= 60 && Math.random() < 0.6 ? EERIE_MARQUEE[Math.floor(Math.random() * EERIE_MARQUEE.length)] : ''; }
 
     // ---- 班底故事場景：每位班底每天最多一幕，依自己的進度（m.n）演下一幕 ----
     function storyCastDue(n) {
@@ -10464,7 +10602,7 @@
       setTimeout(function () { try { storyChapter(); } catch (e) { } }, 200);
     }
     function storyChapter() {
-      if (state.over) return;
+      if (state.over || $('screen-game').style.display === 'none') return;
       const day = dayNo(), ch0 = CHAPTERS[day - 1], tr = TRUTHS[state.truth || 0], G = state.camp === 'GOD', d = dread();
       let body = (G ? ch0.g : ch0.d).replace('{rival}', (state.role && state.role.rival) || '死對頭');
       let extra = '';
@@ -10523,27 +10661,26 @@
     }
 
 
-    function storyNight(day) {
-      if (state.over || !state.cast) return;
+    // 夜間日誌：放在每日考績頁的最上面，先看今天發生什麼，再看考績
+    function nightHTML(day) {
+      if (!state.cast) return '';
       const d = dread(), rate = d >= 50 ? Math.min(0.08, (d - 45) / 400) : 0;
       const todays = (state.nightLog || []).filter(function (x) { return x.day === day; });
       let h = '<div style="font-size:11px; letter-spacing:2px; color:' + (d >= 60 ? '#f87171' : '#67e8f9') + ';">' + storyGlitch('NIGHT LOG / DAY ' + day, rate) + '</div>' +
         '<div style="font-size:18px; font-weight:900; margin:4px 0 10px; color:#fde68a;">第 ' + day + ' 天・夜</div>' +
         '<div style="line-height:1.8;">' + esc(storyGlitch(NIGHT[Math.min(6, day - 1)], rate)) + '</div>';
       if (todays.length) {
-        h += '<div style="font-weight:900; color:#67e8f9; margin:12px 0 4px;">今天，你遇見了——</div>';
+        h += '<details style="margin-top:10px;"><summary style="font-weight:900; color:#67e8f9; cursor:pointer; padding:4px 0;">今天你遇見了 ' + todays.map(function (x) { return esc(npcOf(x.id).name); }).join('、') + '（點開回顧）</summary>';
         todays.forEach(function (x) {
           const n = npcOf(x.id);
           h += '<div style="padding:7px 9px; border:1px solid #3f3f46; border-radius:8px; margin-bottom:5px; font-size:13px; line-height:1.6;"><b>' + (x.fate > 0 ? '🤝 ' : x.fate < 0 ? '⚠️ ' : '⏳ ') + esc(n.name) + '</b>（' + esc(n.job) + '・第 ' + x.n + '/7 幕）<br><span style="color:#a1a1aa;">你選了「' + esc(inq(x.pick)) + '」</span><br>' + esc(x.res) + '</div>';
         });
+        h += '</details>';
       }
+      h += karmaDayHTML();
       const absent = state.cast.filter(function (m) { return m.done !== day && m.n < 7; });
       if (absent.length) h += '<div style="font-size:12px; color:#71717a; margin-top:6px;">' + absent.map(function (m) { const n = npcOf(m.id); return esc(n.name) + (m.n === 0 ? '還沒有出現' : '今天沒有來'); }).join('、') + '。</div>';
-      let el = document.getElementById('modal-night');
-      if (!el) { el = document.createElement('div'); el.id = 'modal-night'; document.body.appendChild(el); }
-      el.style.cssText = 'position:fixed; inset:0; z-index:80; background:rgba(0,0,0,0.93); display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;';
-      el.innerHTML = '<div style="width:min(94vw,430px); max-height:88vh; overflow-y:auto; border:1px solid ' + (d >= 60 ? '#dc2626' : '#0e7490') + '; border-radius:16px; padding:16px; background:#09090b; color:#e4e4e7; font-size:14px;">' + h +
-        '<button type="button" onclick="document.getElementById(\'modal-night\').style.display=\'none\'" style="margin-top:12px; width:100%; padding:12px; border-radius:10px; border:none; background:#f59e0b; color:#1c1917; font-weight:900; font-size:15px; cursor:pointer;">進入今日結算</button></div>';
+      return '<div style="border:1px solid ' + (d >= 60 ? '#dc2626' : '#0e7490') + '; border-radius:14px; padding:12px; margin-bottom:12px; background:#09090b; color:#e4e4e7; font-size:13px;">' + h + '</div>';
     }
 
     // ---- 結算回顧 ----
@@ -10607,16 +10744,16 @@
       const main = $('main-scroll'); if (!main) return;
       window._tpDone = true;
       const lr = $('last-result-box'), card = $('ticket-card'), wrap = $('choices-container').parentNode;
-      const home = document.createElement('div'); home.id = 'view-home';
+      const home = document.createElement('div'); home.id = 'view-home'; home.style.cssText = 'flex:1; min-height:0; display:flex; flex-direction:column;';
       const tk = document.createElement('div'); tk.id = 'view-ticket'; tk.style.cssText = 'display:none; position:absolute; inset:0; z-index:25; background:#09090b; overflow-y:auto; padding:12px; box-sizing:border-box;'; tk.className = 'no-scrollbar';
       const btn = 'flex:1; padding:9px 4px; font-size:12px; font-weight:900; border-radius:10px; cursor:pointer; ';
       home.innerHTML =
-        '<div style="display:flex; gap:8px; align-items:stretch;">' +
+        '<div style="display:flex; gap:8px; align-items:stretch; flex:0 0 auto;">' +
         '<button id="tp-open" type="button" onclick="window.tpOpen()" style="flex:1; min-width:0; padding:12px 8px; border-radius:14px; border:2px solid #fbbf24; background:linear-gradient(to bottom,#3f2d05,#1c1503); color:#fde68a; font-size:18px; font-weight:900; cursor:pointer; animation:rivalPulse 1.6s ease-in-out infinite; line-height:1.3;"><span id="tp-open-t">🙏 接取願望</span><br><span id="tp-sub" style="font-size:11px; font-weight:700; color:#d4d4d8;">終端派單中…</span></button>' +
         '</div>' +
         '<div id="tp-slot"></div>';
       const bar = document.createElement('div');
-      bar.style.cssText = 'display:flex; gap:6px; margin-bottom:10px; padding-right:42px;';
+      bar.style.cssText = 'position:sticky; top:-12px; z-index:2; display:flex; gap:6px; margin:-12px -12px 6px; padding:6px 48px 6px 12px; background:#09090b; border-bottom:1px solid #27272a;';
       bar.innerHTML =
         '<button type="button" onclick="window.tpClose()" style="' + btn + 'flex:0 0 auto; padding:9px 12px; background:#27272a; color:#e4e4e7; border:1px solid #52525b;">← 返回</button>' +
         '<button type="button" onclick="window.storyPanel(true)" style="' + btn + 'background:#164e63; color:#a5f3fc; border:1px solid #0e7490;">📖 劇情</button>';
@@ -10629,7 +10766,9 @@
         const mk = document.createComment(id); el.parentNode.insertBefore(mk, el); window._tpHome[id] = mk;
       });
       tk.appendChild(bar); tk.appendChild(stat); tk.appendChild(ex); tk.appendChild(card); tk.appendChild(wrap);
-      main.insertBefore(home, main.firstChild); home.insertBefore(lr, home.firstChild); lr.style.marginBottom = '8px'; lr.style.maxHeight = '34vh'; lr.style.overflowY = 'auto';
+      main.insertBefore(home, main.firstChild); home.insertBefore(lr, home.firstChild); lr.style.marginBottom = '8px'; lr.style.flex = '1 1 0'; lr.style.minHeight = '0'; lr.style.overflowY = 'auto';
+      const tip = document.createElement('div'); tip.id = 'home-tip'; tip.style.cssText = 'flex:1 1 0; min-height:0; overflow-y:auto; margin-bottom:8px; padding:12px; border:1px solid #f59e0b; border-radius:12px; background:rgba(120,53,15,0.25); color:#fde68a; font-size:14px; line-height:1.7; white-space:pre-line;';
+      home.insertBefore(tip, home.firstChild);
       $('screen-game').parentNode.appendChild(tk);
       tpUpdate();
     }
@@ -10660,6 +10799,12 @@
       if (!window._tpDone || !state) return;
       t = t || state.currentTicket;
       const god = state.camp !== 'DEMON';
+      const tip = $('home-tip');
+      if (tip) {
+        const w = winName(), show = $('last-result-box').style.display === 'none';
+        tip.style.display = show ? 'block' : 'none';
+        if (show && state.stats) tip.innerText = '🎯 你的目標：把【' + w + '】衝高\n現在 ' + winStat() + '，到 100 提前勝利；撐滿 7 天有 ' + QUOTA_END + ' 也算優良。\n⚠️ 會輸：信仰低於 20，或' + LIMITS[state.camp].name + '到 ' + LIMITS[state.camp].max + '。\n\n' + (state.turn ? '👇 接著處理下一張工單。' : '👇 第一步：按下面的「' + (god ? '接取願望' : '接取詛咒') + '」，讀完後選一個做法。其他按鈕先不用管，用到時會教你。');
+      }
       const b = $('tp-open-t'); if (b) b.innerText = god ? '🙏 接取願望' : '😈 接取詛咒';
       const sub = $('tp-sub');
       if (sub) sub.innerText = t ? ((TL().freeAct > 0 ? '🆓 下一次行動不耗回合・' : '') + (KIND_BADGE[t.kind] != null && KIND_BADGE[t.kind] ? KIND_BADGE[t.kind].trim() + '・' : '') + (god ? '許願者：' : '委託人：') + t.sender + '') : '終端派單中…';
@@ -10726,7 +10871,7 @@
       bar.innerHTML = sk.map(function (s, i) {
         const left = Math.max(0, (state.skillReady[i] || 0) - state.turn);
         const off = left > 0 || state.stats.mana < s.cost;
-        return '<button type="button" onclick="window.useSkill(' + i + ')" style="flex:1; min-width:0; font-size:11px; font-weight:bold; padding:6px 4px; border-radius:10px; border:1px solid ' + (off ? '#3f3f46' : '#38bdf8') + '; background:' + (off ? 'rgba(39,39,42,0.7)' : 'rgba(12,74,110,0.45)') + '; color:' + (off ? '#71717a' : '#bae6fd') + '; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+        return '<button type="button" onclick="window.askSkill(' + i + ')" style="flex:1; min-width:0; font-size:11px; font-weight:bold; padding:6px 4px; border-radius:10px; border:1px solid ' + (off ? '#3f3f46' : '#38bdf8') + '; background:' + (off ? 'rgba(39,39,42,0.7)' : 'rgba(12,74,110,0.45)') + '; color:' + (off ? '#71717a' : '#bae6fd') + '; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
           esc(s.icon + s.name) + (left > 0 ? '（冷卻' + left + '）' : '（-' + s.cost + '⚡）') + '</button>' +
           '<button type="button" onclick="window.skillInfo(' + i + ')" aria-label="技能說明" style="flex:0 0 34px; font-size:14px; font-weight:900; border-radius:10px; border:1px solid #52525b; background:rgba(39,39,42,0.9); color:#e4e4e7; cursor:pointer;">ⓘ</button>';
       }).join('');
@@ -10739,6 +10884,13 @@
       uiAlert('🎯 專屬技能：' + s.icon + s.name + (s.flavor ? '\n\n📜 ' + s.flavor : '') + '\n\n⚙️ 實際效果：' + s.desc + '\n⚡ 耗 ' + s.cost + ' 神力・冷卻 ' + s.cd + ' 回合\n🕐 隨時可用、不耗回合' + (left > 0 ? '\n\n⏳ 目前冷卻中，還要 ' + left + ' 回合' : '') + '\n\n點技能按鈕就會發動。');
     }
 
+    // 按鈕入口：先跳確認視窗，跟換神力一致，避免誤觸
+    function askSkill(i) {
+      if (state.busy || state.over || !state.currentTicket) return;
+      const s = (state.role.skills || [])[i]; if (!s) return;
+      if ((state.skillReady[i] || 0) > state.turn || state.stats.mana < s.cost) { useSkill(i); return; }
+      uiConfirm('要發動「' + s.icon + s.name + '」嗎？\n\n⚙️ ' + s.desc + '\n⚡ 神力 -' + s.cost + '（' + state.stats.mana + ' → ' + (state.stats.mana - s.cost) + '）\n⏳ 用完冷卻 ' + s.cd + ' 回合\n\n不消耗回合。', function () { useSkill(i); });
+    }
     function useSkill(i) {
       if (state.busy || state.over || !state.currentTicket) return;
       const s = (state.role.skills || [])[i];
@@ -10753,12 +10905,12 @@
       try { Snd.play('skill'); } catch (e) { }
       RUN().skills++;
       const before = snap();
-      if (!state.skillBase) state.skillBase = before;
       state.stats.mana = clamp(state.stats.mana - s.cost, 0, 100);
       const r = applyTFx(fx, { hook: 'skill', t: state.currentTicket });
       state.skillReady[i] = state.turn + s.cd;
+      ledMark('技能「' + s.name + '」');
       announce('技能「' + s.name + '」', before);
-      { const dd = diffText(before); (state.skillNotes = state.skillNotes || []).push(s.icon + '「' + s.name + '」' + (r.text || s.desc) + (dd ? '（' + dd + '）' : '')); showResult('你發動了專屬技能「' + s.name + '」：' + (r.text || s.desc) + '。' + (dd ? '\n📊 ' + dd : '')); }
+      { const dd = diffText(before); (state.skillNotes = state.skillNotes || []).push(s.icon + '「' + s.name + '」' + (r.text || s.desc) + (dd ? '（' + dd + '）' : '')); noteResult('你發動了專屬技能「' + s.name + '」：' + (r.text || s.desc) + '。' + (dd ? '\n📊 ' + dd : '')); }
       appendResult(fireTalents('act', {}).msgs);
       if (fx.swap) {
         renderTicket(normalizeTicket(offlineTicketFor({ kind: 'normal' }), { kind: 'normal' }));
@@ -11107,6 +11259,7 @@
         if (t.tier && Math.random() > BAL.tal.proc) return;   // 天賦發動率（平衡用，可由 content.json 的 config.talentProc 調整）
         const r = applyTFx(t.fx, x, t);
         if (!r.did) return;
+        ledMark('天賦「' + t.n + '」');
         markUsed(t);
         try { RUN().tals = (RUN().tals || 0) + 1; } catch (e) { }
         if (!r.silent) out.msgs.push('✨「' + t.n + '」發動：' + r.text);
@@ -11367,6 +11520,7 @@
       state.stats.mana = clamp(state.stats.mana + fx.mana, 0, 100);
       state.stats[wk] = clamp(state.stats[wk] + fx.win, 0, 100);
       state.karmaDebt = clamp(state.karmaDebt + fx.karma, 0, 100);
+      ledMark('服用丹藥');
       const parts = [];
       if (fx.mana) parts.push('⚡+' + fx.mana);
       if (fx.win) parts.push((wk === 'faith' ? '🔥信仰+' : '⚖️混沌+') + fx.win);
@@ -11531,7 +11685,9 @@
 
     function toggleModal(id) {
       const el = $(id);
-      el.style.display = el.style.display === 'flex' ? 'none' : 'flex';
+      const closing = el.style.display === 'flex';
+      el.style.display = closing ? 'none' : 'flex';
+      if (closing && id === 'modal-intro') { const m = loadMeta(); if (!m.introSeen) { m.introSeen = true; saveMeta(m); } }
     }
 
     // ===== 初始化 =====
@@ -11550,13 +11706,15 @@
       '週一早上聽到鬧鐘，靈魂當場離職。',
       '在電腦前喊了一聲「這個 Bug 不可能」，下一秒 Bug 把你帶走了。'
     ];
-    $('death-cause').innerText = '> 死因：' + DEATH_CAUSES[Math.floor(Math.random() * DEATH_CAUSES.length)];
+    function rollDeathCause() { $('death-cause').innerText = '> 死因：' + DEATH_CAUSES[Math.floor(Math.random() * DEATH_CAUSES.length)]; }
+    rollDeathCause();
 
     $('custom-miracle-input').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); handleCustomMiracle(); }
     });
-    // 每次開啟遊戲都先顯示玩法介紹（右上角可關閉，開局畫面也有按鈕可重看）
-    $('modal-intro').style.display = 'flex';
+    // 第一次玩才自動顯示玩法介紹與開場動畫；玩過或看過就直接進開局畫面（介紹可按按鈕重看）
+    const firstVisit = (function () { const m = loadMeta(); return !(m.introSeen || m.runs > 0 || m.tutDone || peekRun()); })();
+    if (firstVisit) $('modal-intro').style.display = 'flex';
     renderMeta();
     refreshContinueBtn();
 
@@ -11638,7 +11796,7 @@
     buildKitRoles();
     loadContent();
     startBoot();
-    runOpening();
+    if (firstVisit) runOpening(); else skipOpening();
 
     // 將所有動作掛載至全域 window 物件（供 inline onclick 使用）
     window.skipOpening = skipOpening;
@@ -11670,8 +11828,9 @@
     window.archiveTab = archiveTab;
     window.continueRun = continueRun;
     window.abandonRun = abandonRun;
+    window.goHome = goHome; window.playAgain = playAgain;
     window.buyShop = buyShop;
-    window.useSkill = useSkill;
+    window.askSkill = askSkill; window.backHome = backHome; window.discardItem = discardItem;
     window.skillInfo = skillInfo;
     window.toggleDetail = toggleDetail;
     window.hideTut = hideTut;
@@ -11681,17 +11840,22 @@
     window.showAbility = showAbility;
     window.showSkill = showSkill;
 
-    // ---- 神族不叫「邪教」，一律顯示為「新興宗教」（魔族維持原名）----
+    // ---- 兩界用詞不同 ----
     (function () {
+      // 神界：邪教 → 新興宗教；魔界：神力 → 魔力。換過的文字記下原文，換陣營時先還原
+      const done = [];
       function fix(root) {
         try {
-          if (!state || state.camp !== 'GOD') return;
+          if (!state) return;
+          const from = state.camp === 'GOD' ? '邪教' : '神力', to = state.camp === 'GOD' ? '新興宗教' : '魔力';
           const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
           let n; const list = [];
-          while ((n = w.nextNode())) if (n.nodeValue.indexOf('邪教') !== -1 && !(n.parentElement && n.parentElement.closest('[data-raw]'))) list.push(n);
-          list.forEach(function (t) { t.nodeValue = t.nodeValue.split('邪教').join('新興宗教'); });
+          while ((n = w.nextNode())) if (n.nodeValue.indexOf(from) !== -1 && !(n.parentElement && n.parentElement.closest('[data-raw], script, style'))) list.push(n);
+          list.forEach(function (t) { const o = t.nodeValue; t.nodeValue = o.split(from).join(to); done.push([t, o, t.nodeValue]); });
+          if (done.length > 400) { const keep = done.filter(function (x) { return x[0].isConnected; }); done.length = 0; Array.prototype.push.apply(done, keep); }
         } catch (e) { }
       }
+      window.termRestore = function () { done.forEach(function (x) { if (x[0].nodeValue === x[2]) x[0].nodeValue = x[1]; }); done.length = 0; };
       if (typeof MutationObserver === 'undefined' || typeof document === 'undefined' || !document.body) return;
       let busy = false;
       const mo = new MutationObserver(function () {
