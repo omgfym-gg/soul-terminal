@@ -46,6 +46,8 @@
     }
     @keyframes flashOut { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes opFloat { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.55; } 80% { opacity: 0.45; } 100% { transform: translateY(-260px); opacity: 0; } }
+    #main-scroll.detail-open { flex-basis: 92px !important; }
+    #main-scroll.detail-open #last-result-box, #main-scroll.detail-open #home-info, #main-scroll.detail-open #home-tip { display: none !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -104,6 +106,7 @@
             <span style="font-size:10px; background:rgba(245,158,11,0.2); color:#fcd34d; padding:2px 8px; border-radius:4px; border:1px solid rgba(245,158,11,0.3);">7 天任期・信仰衝高</span>
           </div>
           <p style="font-size:11px; color:#d4d4d8; margin:0;">擔任正神。透過香火與心靈洗腦安撫信徒，穩紮穩打拚信仰防守勝利！</p>
+          <p style="font-size:12px; line-height:1.6; font-weight:bold; color:#fef3c7; margin:6px 0 0;">🎯 信仰從 40 衝到 100 就贏，撐滿 7 天有 70 也過關<br>⚠️ 信仰低於 20，或混沌到 80 就輸</p>
         </button>
 
         <button type="button" onclick="window.triggerStart('DEMON')" style="border-radius:16px; padding:16px; text-align:left; border:2px solid rgba(225,29,72,0.4); background:linear-gradient(to bottom right, rgba(136,19,55,0.6), #18181b); cursor:pointer; color:#fff;">
@@ -112,6 +115,7 @@
             <span style="font-size:10px; background:rgba(225,29,72,0.2); color:#fb7185; padding:2px 8px; border-radius:4px; border:1px solid rgba(225,29,72,0.3);">7 天任期・混沌衝高</span>
           </div>
           <p style="font-size:11px; color:#d4d4d8; margin:0;">擔任魔王。接下凡人委託的詛咒、斂財與陷害，榨取過勞肝臟與血契，把世界徹底玩壞！</p>
+          <p style="font-size:12px; line-height:1.6; font-weight:bold; color:#fef3c7; margin:6px 0 0;">🎯 混沌從 15 衝到 100 就贏，撐滿 7 天有 70 也過關<br>⚠️ 信仰低於 20，或信仰到 85 就輸</p>
         </button>
       </div>
 
@@ -195,7 +199,7 @@
         <div style="display:flex; gap:6px; margin-bottom:8px;">
           <button type="button" onclick="window.openAlchemyModal()" style="flex:1; font-size:11px; background:#d97706; color:#000; font-weight:900; padding:5px 2px; border-radius:9999px; border:none; cursor:pointer;">🧪煉金</button>
           <button id="cult-btn" type="button" onclick="window.openCults()" style="flex:1; font-size:11px; background:#6b21a8; color:#f5d0fe; font-weight:900; padding:5px 2px; border-radius:9999px; border:1px solid #a855f7; cursor:pointer;">📢邪教</button>
-          <button id="burn-btn" type="button" onclick="window.burnAsk()" style="flex:1; font-size:11px; background:#7c2d12; color:#fed7aa; padding:5px 2px; border-radius:9999px; border:1px solid #9a3412; cursor:pointer;" title="燃燒 10 信仰換 15 神力">🔥換神力</button>
+          <button id="burn-btn" type="button" onclick="window.burnAsk()" style="flex:1; font-size:11px; background:#7c2d12; color:#fed7aa; padding:5px 2px; border-radius:9999px; border:1px solid #9a3412; cursor:pointer;">🔥換神力</button>
           <button type="button" onclick="window.storyPanel()" style="flex:1; font-size:11px; background:#164e63; color:#a5f3fc; font-weight:900; padding:5px 2px; border-radius:9999px; border:1px solid #0e7490; cursor:pointer;">📖劇情</button>
           <button type="button" onclick="window.toggleModal('modal-rules')" style="flex:1; font-size:11px; background:#27272a; color:#e4e4e7; padding:5px 2px; border-radius:9999px; border:1px solid #52525b; cursor:pointer;">❓規則</button>
         </div>
@@ -241,7 +245,7 @@
       <main id="main-scroll" style="flex:1 0 200px; min-height:0; overflow:hidden; padding:12px; display:flex; flex-direction:column; box-sizing:border-box;" class="no-scrollbar">
         <div id="last-result-box" style="display:none; border-radius:10px; padding:10px; background:rgba(39,39,42,0.7); border-left:4px solid #fbbf24; font-size:12px; margin-bottom:10px;">
           <div style="font-weight:bold; color:#fcd34d;">🎬 【上一張的結果】</div>
-          <p id="last-result-text" style="color:#e4e4e7; margin:4px 0 0 0;"></p>
+          <p id="last-result-text" style="white-space:pre-line; color:#e4e4e7; margin:4px 0 0 0;"></p>
         </div>
 
         <div id="ticket-card" style="border-radius:16px; padding:16px; background:linear-gradient(to bottom, rgba(39,39,42,0.9), #18181b); border:1px solid #3f3f46; margin-bottom:10px;">
@@ -358,15 +362,12 @@
     </div>
 
     <!-- 死對頭搗亂警告動畫 -->
-    <div id="rival-alert" style="display:none; position:absolute; inset:0; z-index:65; pointer-events:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; background:radial-gradient(circle, rgba(239,68,68,0.45), rgba(0,0,0,0.82));">
-      <div style="font-size:72px; animation:rivalPop 0.55s ease-out both;">⚔️</div>
-      <div style="font-size:24px; font-weight:900; color:#fecaca; text-shadow:0 0 12px #ef4444; margin-top:6px; animation:rivalPop 0.55s 0.1s ease-out both;">死對頭出手搗亂！</div>
-      <div id="rival-alert-name" style="font-size:17px; font-weight:900; color:#fb7185; margin-top:8px; animation:rivalPop 0.55s 0.2s ease-out both;"></div>
-      <div style="font-size:12px; color:#fca5a5; margin-top:8px; animation:rivalPop 0.55s 0.3s ease-out both;">一張針對你的刁難工單送達</div>
+    <div id="rival-alert" style="display:none; position:absolute; inset:0; z-index:65; pointer-events:none; align-items:flex-start; justify-content:center; box-shadow:inset 0 0 36px 6px rgba(239,68,68,0.75);">
+      <div style="margin:4px 48px 0 8px; flex:1; padding:6px 8px; border-radius:10px; background:#7f1d1d; border:1px solid #ef4444; color:#fecaca; font-size:13px; font-weight:900; text-align:center; animation:rivalPop 0.45s ease-out both;">⚔️ 死對頭<span id="rival-alert-name"></span>出手搗亂！</div>
     </div>
 
     <!-- 每日考績 -->
-    <div id="modal-review" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.92); z-index:42; align-items:center; justify-content:center; padding:14px;">
+    <div id="modal-review" style="display:none; position:absolute; inset:0; background:#000; z-index:42; align-items:center; justify-content:center; padding:14px;">
       <div style="background:linear-gradient(to bottom, #18181b, #000); width:100%; border-radius:24px; padding:16px; border:2px solid rgba(245,158,11,0.5); box-sizing:border-box; max-height:100%; overflow-y:auto;" class="no-scrollbar">
         <div id="review-body"></div>
       </div>
@@ -408,7 +409,7 @@
     </div>
 
     <!-- 提示訊息 -->
-    <div id="toast" style="display:none; position:absolute; left:12px; right:12px; bottom:152px; z-index:60; pointer-events:none; padding:10px 12px; border-radius:12px; background:rgba(15,23,42,0.96); border:1px solid #38bdf8; color:#e0f2fe; font-size:12px; font-weight:bold; text-align:center;"></div>
+    <div id="toast" style="display:none; position:absolute; left:8px; right:48px; top:4px; z-index:60; pointer-events:none; padding:3px 8px; border-radius:10px; line-height:1.35; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; background:rgba(15,23,42,0.96); border:1px solid #38bdf8; color:#e0f2fe; font-size:11px; font-weight:bold; text-align:center;"></div>
 
     <!-- 身分揭曉過場 -->
     <div id="modal-identity" style="display:none; position:absolute; inset:0; background:#000; z-index:45; align-items:center; justify-content:center; padding:20px;">
@@ -597,7 +598,8 @@
       if (state.busy) return;
       const s = r.s;
       Object.keys(s).forEach(function (k) { if (k !== 'sceneQIds' && k !== 'savedTicket') state[k] = s[k]; });
-      if (!s.led) state.led = null;
+      if (!s.led) state.led = ledNew();
+      setDetail(false);
       state.prefetch = null; state.currentTicket = null; state.busy = false; state.over = false;
       state.turnBefore = null; state._talDay = null; state.tpOpen = false;
       state.alchSelection = [null, null]; state.bootTicket = null; state.bootPending = null;
@@ -652,7 +654,7 @@
       Object.keys(state).forEach(function (k) { delete state[k]; });
       Object.assign(state, JSON.parse(STATE0)); state.contentVersion = cv;
       ['modal-gameover', 'modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-meta', 'modal-archive', 'modal-intro', 'modal-chapter', 'modal-story', 'modal-finale', 'rival-alert', 'toast', 'last-result-box', 'detail-panel', 'screen-game'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
-      $('last-result-text').innerText = '';
+      $('last-result-text').textContent = ''; setDetail(false);
       $('screen-death').style.display = 'flex'; $('screen-death').scrollTop = 0;
       rollDeathCause(); renderMeta(); refreshContinueBtn();
       startBoot();
@@ -679,11 +681,12 @@
     function $(id) { return document.getElementById(id); }
     // 頁內對話框：uiAlert 只顯示訊息；uiConfirm 按「確定」才執行 onYes
     let dialogYes = null;
-    function openDialog(msg, onYes) {
+    function openDialog(msg, onYes, yesText, noText) {
       dialogYes = onYes || null;
       $('dialog-text').innerText = msg;
       $('dialog-cancel').style.display = onYes ? 'block' : 'none';
-      $('dialog-ok').innerText = onYes ? '確定' : '知道了';
+      $('dialog-cancel').innerText = noText || '取消';
+      $('dialog-ok').innerText = yesText || (onYes ? '確定' : '知道了');
       $('modal-dialog').style.display = 'flex';
     }
     function uiAlert(msg) { openDialog(msg, null); }
@@ -696,10 +699,13 @@
     function dialogCancel() { dialogYes = null; $('modal-dialog').style.display = 'none'; }
 
     let toastTimer = null;
+    // 提示固定在最上緣：主畫面蓋角色名那一行，工單頁讓開「返回」鍵，都不擋內容
+    function placeToast() { const el = $('toast'); if (el) el.style.left = state.tpOpen ? '84px' : '8px'; }
     function toast(msg) {
       const el = $('toast');
-      el.innerText = msg;
-      el.style.display = 'block';
+      el.innerText = String(msg).split('\n')[0];
+      el.style.display = '-webkit-box';
+      placeToast();
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { el.style.display = 'none'; }, 4000);
     }
@@ -6482,12 +6488,12 @@
           ch('欺騙', '偷偷修改文件的作者欄', '天衣無縫', 11, 5, 14, true, '{who}拿到嘉獎，原作者安靜了三天，然後遞出辭呈。', '【{proj}教】'),
           ch('賄賂', '請主管吃頓飯', '低調操作', 6, 3, 8, false, '主管心照不宣，{who}分到一半功勞，也分到一半麻煩。'),
           ch('規矩', '託夢勸{he}把功勞分給大家', '零成本', 2, -5, 2, false, '{who}聽完，在群組裡發了一句「感謝大家」，然後私訊主管邀功。')]),
-      tp('d-cheat', { who: ['怕被當掉的大學生', '準備證照考試的上班族', '想作弊的資優生', '想幫朋友的考生'], exam: ['期末考', '證照考', '資格考', '模擬考'] },
+      tp('d-cheat', { who: ['怕被當掉的醫科生', '準備證照考試的上班族', '想作弊的資優生', '想幫朋友的考生'], exam: ['期末考', '證照考', '資格考', '模擬考'] },
         '安靜的考場外', '{who}', '這次{exam}我一定要過，給我一個「不會被發現」的方法！', '作弊被抓，後果比不及格嚴重。', [
           ch('欺騙', '讓監考老師剛好去上廁所', '時機剛好', 12, 6, 15, true, '{who}順利交卷，監考老師回來後神色不安，總覺得哪裡怪怪的。', '【{exam}教】'),
           ch('煽動', '讓全班一起抱怨題目太難', '集體加分', 7, 3, 9, false, '全班抗議，老師統一加分。{who}從頭到尾只是低頭微笑。'),
           ch('規矩', '託夢勸{he}好好讀書', '零成本', 2, -5, 2, false, '{who}聽完點點頭，轉頭問別人：「有沒有考古題？」')]),
-      tp('d-ex', { who: ['被甩的上班族', '被劈腿的店長', '被拉黑的大學生', '被冷處理的情人'], ex: ['前任', '前女友', '前男友', '舊情人'] },
+      tp('d-ex', { who: ['被甩的上班族', '被劈腿的店長', '被拉黑的直播主', '被冷處理的情人'], ex: ['前任', '前女友', '前男友', '舊情人'] },
         '昏暗的酒吧角落', '{who}', '我想讓{ex}後悔，幫我讓{he:ex}也嚐嚐被拋棄的滋味！', '報復別人，傷的卻常常是自己。', [
           ch('煽動', '讓{ex}看見{he}過得有多好', '精心設計', 11, 5, 14, true, '{ex}看見了照片，傳來一句：「你過得不錯。」{who}盯著螢幕，沒有回。', '【報復教】'),
           ch('欺騙', '讓{ex}夢到{he}', '輕輕一擊', 6, 3, 8, false, '{ex}隔天主動傳訊息，{who}已讀不回，這次{he}覺得痛快。'),
@@ -6694,7 +6700,7 @@
           ch('煽動', '讓一則毫無根據的謠言悄悄擴散', '悄悄毀滅', 10, 4, 14, true, '{target}的笑容少了一點，{who}看著那點「少了」，發現自己並沒有變快樂。', '【無根謠言教】'),
           ch('欺騙', '讓對方的一個小失誤被放大', '放大鏡', 7, 3, 9, false, '{target}摔了一跤，大家都在笑，{who}也笑了，但笑得有點僵。'),
           ch('規矩', '託夢叫{he}回頭看看自己有的', '零成本', 2, -5, 2, false, '{who}聽完，打開了一份被忽略三年的計畫書，然後又關掉。')]),
-      tp('d-cheater', { who: ['發現伴侶出軌的人', '被好友背叛的人', '被分手前才知道真相的人', '在對方手機裡看到訊息的人'], who2: ['伴侶', '好友', '前任', '最信任的人'] },
+      tp('d-cheater', { who: ['發現伴侶出軌的人', '被好友捅刀的人', '被分手前才知道真相的人', '在對方手機裡看到訊息的人'], who2: ['伴侶', '好友', '前任', '最信任的人'] },
         '陰暗的停車場', '{who}', '我發現{who2}背著我做了那件事，給我一個讓他後悔的辦法，越痛越好！', '報復之後，空洞只會更大。', [
           ch('暴力', '讓他所有的秘密同時被公開', '徹底清算', 12, 5, 15, true, '{who2}的世界一夕崩塌，{who}坐在廢墟前，卻沒有想像中的痛快。', '【背叛教】'),
           ch('欺騙', '讓他慢慢發現自己被所有人疏遠', '冷處理', 8, 3, 10, false, '{who2}逐漸孤立，{who}每天看著，覺得自己像是另一個加害者。'),
@@ -6829,7 +6835,7 @@
           ch('規矩', '託夢叫{he}先把工作分配好', '零成本', 2, -5, 2, false, '{who}重新分配了工作，每個人的下班時間都準時，除了他自己。')]),
 
       // ---- 感情（魔界）----
-      tp('d-ghosted', { who: ['被已讀不回的人', '被突然封鎖的人', '被冷處理的人', '被朋友疏遠的人'], target: ['喜歡的人', '前任', '好友', '曖昧對象'] },
+      tp('d-ghosted', { who: ['被已讀不回的人', '被突然封鎖的人', '被冷處理的人', '被踢出群組的人'], target: ['喜歡的人', '前任', '好友', '曖昧對象'] },
         '亮著對話框的手機前', '{who}', '{target}已讀不回三天了，給我一個讓他不得不回我的辦法。', '被逼著回的訊息，不一定是真心話。', [
           ch('煽動', '讓他的手機持續震動直到他看', '強迫關注', 9, 4, 13, true, '{target}終於回了一個「？」，{who}盯著那個問號，覺得自己好像弄錯了什麼。', '【震動不停教】'),
           ch('欺騙', '讓他看到一則「看起來很在意」的動態', '暗示', 6, 3, 9, false, '{target}按了讚，沒有回，{who}解讀了一整晚。'),
@@ -7005,7 +7011,7 @@
           ch('欺騙', '讓文案寫得天花亂墜', '包裝', 10, 5, 14, true, '訂單瞬間爆量，三天後退貨潮也瞬間爆量。', '【{product}教】'),
           ch('煽動', '讓限時優惠製造焦慮', '催促', 8, 3, 10, false, '客人搶購，{who}盯著後台數字，覺得自己好像沒那麼想賣了。'),
           ch('規矩', '託夢叫{he}先自己試用', '零成本', 2, -5, 2, false, '{who}用了一週，寫出一篇誠實的心得，沒有人看。')]),
-      tp('d-loan2', { who: ['急需用錢的上班族', '被朋友借錢不還的人', '被迫周轉的老闆', '被債主追著跑的學生'], amount: ['五萬', '二十萬', '五十萬', '一百萬'] },
+      tp('d-loan2', { who: ['急需用錢的上班族', '借錢討不回來的苦主', '被迫周轉的老闆', '被債主追著跑的學生'], amount: ['五萬', '二十萬', '五十萬', '一百萬'] },
         '燈光昏暗的銀樓門口', '{who}', '我急需{amount}，銀行借不到，給我一個走偏門也能拿到的辦法。', '偏門的錢，利息比錢還貴。', [
           ch('欺騙', '讓一份假資料通過審核', '偷天換日', 12, 5, 15, true, '{who}拿到錢，三個月後收到一封存證信函，署名是自己。', '【假資料過關教】'),
           ch('賄賂', '讓一位地下錢莊願意放款', '黑市', 9, 3, 11, false, '借了{amount}，一個月後，利息已經比本金還高。'),
@@ -7375,7 +7381,7 @@
           ch('賄賂', '下一道真正的情蠱', '一試見效', 12, 5, 15, true, '{target}一夜之間對{who}百依百順，可是那雙眼睛裡，再也沒有{he}喜歡的那個人。', '【情蠱教】'),
           ch('欺騙', '讓{target}誤以為是自己先動心', '錯覺', 8, 3, 10, false, '{target}開始主動打招呼，{who}高興了兩週，才發現{he:target}對每個人都這樣。'),
           ch('規矩', '託夢叫{he}先把自己過好', '零成本', 2, -5, 2, false, '{who}開始健身、讀書、早睡，半年後{target}回頭看了一眼，{who}已經在看別人了。')]),
-      tp('d-sugar', { who: ['想嫁入豪門的櫃姐', '想找富婆的健身教練', '想被包養的大學生', '想釣金龜婿的網美'], bait: ['名牌包', '跑車', '海島旅行', '豪宅鑰匙'] },
+      tp('d-sugar', { who: ['想嫁入豪門的櫃姐', '想找富婆的健身教練', '想被包養的過氣網紅', '想釣金龜婿的網美'], bait: ['名牌包', '跑車', '海島旅行', '豪宅鑰匙'] },
         '高級飯店的大廳', '{who}', '我不要愛情，我只要{bait}，給我一個讓有錢人離不開我的辦法。', '有錢人也在算，你是不是值得。', [
           ch('賄賂', '讓{he}剛好撞見一位寂寞的富豪', '天賜良緣', 10, 5, 13, true, '富豪送了{bait}，還附上一份婚前協議，厚到可以拿來當枕頭。', '【{bait}教】'),
           ch('欺騙', '讓{he}偽裝成同樣有錢的人', '同溫層', 8, 3, 11, false, '{who}租了名車去約會，對方也是租的，兩人互相發現時笑到停不下來。'),
@@ -7635,7 +7641,7 @@
           ch('煽動', '讓{he}在敬酒時拿到麥克風', '當眾發言', 10, 5, 14, true, '{who}拿起麥克風說了五分鐘，全場安靜，影片上了社群，{ex}的婚禮變成全網最難忘的婚禮。', '【喜宴麥克風教】'),
           ch('欺騙', '讓新人的成長影片混進一張舊照片', '舊情重現', 8, 3, 11, false, '投影幕上閃過一張{who}和{ex}的合照，只有一秒，但每個賓客都看到了。'),
           ch('慈悲', '託夢叫{he}包個紅包就好', '零成本', 2, -5, 2, false, '{who}包了紅包沒進去，在停車場坐了半小時，開車回家的路上第一次覺得放下了。')]),
-      tp('d-pickup', { who: ['母胎單身的工程師', '自認情場高手的業務', '想追系花的大學生', '剛離婚想重新開始的大叔'], target: ['公司的櫃台', '健身房的會員', '系上的學妹', '常去的咖啡店店員'] },
+      tp('d-pickup', { who: ['母胎單身的工程師', '自認情場高手的業務', '想追系花的系學會長', '剛離婚想重新開始的大叔'], target: ['公司的櫃台', '健身房的會員', '系上的學妹', '常去的咖啡店店員'] },
         '打滿草稿的備忘錄前', '{who}', '我想追{target}，給我一套百分之百成功的話術，讓對方一聽就淪陷。', '靠話術追到的人，總有一天會聽出來是話術。', [
           ch('欺騙', '給{he}一套從網路上抄來的撩人台詞', '套路', 10, 5, 14, true, '{target}聽到第三句就笑了：「這句我上個月才聽過。」{who}的台詞在朋友圈流傳成笑話。', '【撩人台詞教】'),
           ch('賄賂', '讓{he}在{target}面前剛好做了一件很帥的事', '製造巧合', 8, 3, 10, false, '{who}幫{target}撿起了掉落的文件，接著就不知道該說什麼，兩人尷尬地對看了十秒。'),
@@ -7657,7 +7663,7 @@
           ch('欺騙', '讓幾個假帳號先在底下開吵', '暖場', 8, 3, 11, false, '假帳號吵得很賣力，真人一個都沒進來，{who}看著自己的帳號互相罵了一晚上。'),
           ch('慈悲', '託夢叫{he}好好做內容', '零成本', 2, -5, 2, false, '{who}花了一個月做了一支認真的影片，觀看數很普通，留言卻都很溫暖。')]),
       // ---- 金錢 ----
-      tp('d-mlm', { who: ['剛加入直銷的家庭主婦', '想升上鑽石級的業務', '被上線洗腦的大學生', '囤了一車庫貨的上班族'], vic: ['同學會的老同學', '公司同事', '家族群組的親戚', '多年沒聯絡的朋友'] },
+      tp('d-mlm', { who: ['剛加入直銷的家庭主婦', '想升上鑽石級的業務', '被上線洗腦的退伍軍人', '囤了一車庫貨的上班族'], vic: ['同學會的老同學', '公司同事', '家族群組的親戚', '多年沒聯絡的朋友'] },
         '堆滿保健食品的車庫', '{who}', '這個月再拉不到三個下線就要降級了，給我一套讓{vic}一聽就加入的說法。', '拉進來的每一個人，都是用交情換的。', [
           ch('欺騙', '給{he}一套財富自由的說明會話術', '畫大餅', 10, 5, 14, true, '{vic}加入了，三個月後發現賺不到錢，在群組裡公開罵{who}，{who}的手機從此少了很多聯絡人。', '【財富自由說明會教】'),
           ch('賄賂', '讓{he}請大家吃一頓好的再開口', '吃人嘴軟', 8, 3, 10, false, '大家吃完飯都說「我考慮看看」，帳單是{who}付的，業績是零。'),
@@ -8206,7 +8212,11 @@
       } catch (e) { }
       const m = loadMeta();
       $('id-reroll').style.display = (m.owned.reroll && !state.rerolled) ? 'block' : 'none';
-      $('id-reroll-tip').style.display = m.owned.reroll ? 'none' : 'block';
+      const rc = SHOP.find(function (x) { return x.id === 'reroll'; }).cost, tipEl = $('id-reroll-tip');
+      tipEl.style.display = m.owned.reroll ? 'none' : 'block';
+      tipEl.innerHTML = m.points >= rc
+        ? '<button type="button" onclick="window.unlockReroll()" style="width:100%; padding:10px; border-radius:14px; background:#1e3a8a; color:#bfdbfe; font-weight:900; font-size:12px; border:1px solid #3b82f6; cursor:pointer;">🎲 花 ' + rc + ' 點解鎖重抽身分（你有 ' + m.points + ' 點）</button>'
+        : '🎲 重抽身分要 ' + rc + ' 點轉生點數（你有 ' + m.points + ' 點），打完一局就會拿到點數';
       $('modal-identity').style.display = 'flex'; try { const c = $('modal-identity').firstElementChild; if (c) c.scrollTop = 0; } catch (e) {}
     }
 
@@ -8342,6 +8352,14 @@
       });
     }
 
+    // 在角色頁直接解鎖重抽，並馬上重抽這一次
+    function unlockReroll() {
+      const c = SHOP.find(function (x) { return x.id === 'reroll'; }).cost;
+      uiConfirm('花 ' + c + ' 點轉生點數解鎖「重抽身分」？\n\n買一次永久有效，之後每局都能重抽一次。確定後會馬上重抽。', function () {
+        buyShop('reroll');
+        if (loadMeta().owned.reroll) rerollIdentity();
+      });
+    }
     function rerollIdentity() {
       if (state.busy || state.rerolled) return;
       state.rerolled = true;
@@ -8376,6 +8394,7 @@
     }
     function startWorkNow() {
       try { applyDiff(); } catch (e) { }
+      state.led = ledNew(); // 第一回合的起點要在選擇之前記好
       clearRun();
       try { const m = loadMeta(); if (!m.lastCast || Array.isArray(m.lastCast)) m.lastCast = {}; m.lastCast[state.camp] = state.cast.map(function (c) { return c.id; }); saveMeta(m); } catch (e) { }
       const meta = { kind: 'normal' };
@@ -8403,12 +8422,11 @@
       const lim = LIMITS[state.camp], cur = state.stats[lim.stat];
       const dOpp = lim.max - cur, dFire = state.stats.faith - 20, NEAR = 8, near = Math.min(dOpp, dFire) <= NEAR;
       const lb = $('limit-banner');
-      // 平常只佔一行；真的快踩線（剩 8 點以內）才變紅框
-      if (near) lb.innerText = [dFire <= NEAR ? '⚠️ 信仰 ' + state.stats.faith + '，低於 20 就被開除！' : '', dOpp <= NEAR ? '⚠️ ' + lim.name + ' ' + cur + '，到 ' + lim.max + ' 就失敗！' : ''].filter(Boolean).join('\n');
-      else lb.innerText = '失敗線：信仰低於 20・' + lim.name + '到 ' + lim.max;
-      lb.style.color = near ? '#fecaca' : '#a1a1aa';
-      lb.style.background = near ? 'rgba(127,29,29,0.8)' : 'none';
-      lb.style.border = near ? '1px solid #ef4444' : 'none'; lb.style.padding = near ? '4px 8px' : '0 2px';
+      // 永遠只佔一行；快踩線（剩 8 點以內）時換成紅字，不另外跳框
+      lb.innerText = near ? '⚠️ ' + [dFire <= NEAR ? '信仰 ' + state.stats.faith + '，低於 20 就開除' : '', dOpp <= NEAR ? lim.name + ' ' + cur + '，到 ' + lim.max + ' 就失敗' : ''].filter(Boolean).join('；')
+        : '失敗線：信仰低於 20・' + lim.name + '到 ' + lim.max;
+      lb.style.color = near ? '#f87171' : '#a1a1aa';
+      lb.style.background = 'none'; lb.style.border = 'none'; lb.style.padding = '0 2px';
       $('stat-faith').style.color = dFire <= NEAR || (lim.stat === 'faith' && dOpp <= NEAR) ? '#f87171' : '#fbbf24';
       $('stat-chaos').style.color = lim.stat === 'chaos' && dOpp <= NEAR ? '#f87171' : '#c084fc';
       const d = dayNo();
@@ -8450,7 +8468,7 @@
       }
       invBar.innerHTML = html;
 
-      $('burn-btn').title = '燃燒 10 ' + winName() + ' 換 ' + (hasBoon('recycle') ? 20 : 15) + ' 神力';
+      $('burn-btn').title = '燃燒 10 ' + winName() + ' 換 ' + (hasBoon('recycle') ? 20 : 15) + (state.camp === 'DEMON' ? ' 魔力' : ' 神力');
       $('cult-btn').innerText = '📢' + cw() + (state.cults.length ? '(' + state.cults.length + ')' : '');
       const hot = state.cults.some(c => c.unrest >= 70);
       $('cult-btn').style.boxShadow = hot ? '0 0 8px #ef4444' : 'none';
@@ -8464,7 +8482,7 @@
       renderSkillBar();
       renderTalentBar();
       updateStatusUI(); updateMarquee();
-      try { updateDetailLabel(); } catch (e) { }
+      try { updateDetailLabel(); syncNowLine(); layoutHome(); } catch (e) { }
     }
 
     let rivalTimer = null;
@@ -8523,7 +8541,7 @@
           const rv = state.role.rival || '死對頭', what = String(ticket.conflict || ticket.prayer || '').slice(0, 60);
           const note = '⚔️ 死對頭「' + rv + '」現身：「' + rivalLine(rv) + '」\n' + (ticket.sender && ticket.sender.indexOf('你的') !== 0 ? '祂派了' + (ticket.sender.indexOf(rv) === 0 ? ticket.sender.slice(rv.length).replace(/^(派來)?的/, '') : ticket.sender) + '來：' : '祂這次的手段：') + what;
           state.rivalNote = note;
-          const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').innerText : '';
+          const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').textContent : '';
           showResult((prev ? prev + '\n\n' : '') + note);
           updateMarquee(true);
         }
@@ -8532,7 +8550,7 @@
         card.style.animation = '';
       }
 
-      let badge = KIND_BADGE[ticket.kind] != null ? KIND_BADGE[ticket.kind] : '🚨 緊急工單 ';
+      let badge = ticket.kind !== 'normal' && KIND_BADGE[ticket.kind] != null ? KIND_BADGE[ticket.kind] : state.camp === 'DEMON' ? '😈 暗黑委託 ' : KIND_BADGE.normal;
       if (ticket.kind === 'return' && ticket.ret) badge = ({ grateful: '💐 凡人回訪・感激 ', vengeful: '💢 凡人回訪・懷恨 ', cultist: '🌀 凡人回訪・入魔 ' })[ticket.ret.mood] || '👤 凡人回訪 ';
       $('ticket-id').innerText = badge + ticket.id;
       $('ticket-location').innerText = '📍 ' + ticket.location + storyLocTail(ticket);
@@ -8561,11 +8579,11 @@
         html += '<button type="button" ' + (afford ? '' : 'disabled ') + 'onclick="window.selectChoice(' + idx + ')" style="width:100%; text-align:left; padding:16px 14px; border-radius:14px; border:1px solid #3f3f46; background:rgba(39,39,42,0.9); cursor:pointer; color:#fff; opacity:' + (afford ? 1 : 0.4) + ';">' +
           '<div style="font-weight:900; font-size:16px; line-height:1.4; margin-bottom:6px;">' + esc(c.title) + (afford ? '' : '（神力不足）') + '</div>' +
           (c.note ? '<div style="font-size:12px; line-height:1.5; color:#a1a1aa; margin:-2px 0 4px;">' + esc(c.note) + '</div>' : '') +
-          '<div style="font-size:13px; line-height:1.6; color:#38bdf8;">⚡ 耗 ' + e.mana + ' 神力　' + (TAG_ICON[c.tag] || '') + esc(c.tag || '') + (isTaboo(c.tag) ? '　<span style="color:#f87171; font-weight:900;">⛔禁忌</span>' : isDomain(c.tag) ? '　<span style="color:#34d399;">✨擅長</span>' : '') + '</div>' +
-          '<div style="font-size:13px; line-height:1.6;"><span style="color:#fbbf24;">' + (e.win ? (state.camp === 'GOD' ? '🔥信仰' : '⚖️混沌') + ' ' + sgn(e.win) : (state.camp === 'GOD' ? '不加信仰' : '不加混沌')) + '</span>' + (e.opp ? '　<span style="color:#f87171;">' + (state.camp === 'GOD' ? '⚖️混沌' : '🔥信仰') + ' ' + sgn(e.opp) + '</span>' : '') + (e.karma ? '　<span style="color:#c084fc;">⛓️因果債 +' + e.karma + '</span>' : '') + '</div>' +
+          '<div style="font-size:13px; line-height:1.6; color:#d4d4d8;">' + (TAG_ICON[c.tag] || '') + esc(c.tag || '') + (isTaboo(c.tag) ? '　<span style="color:#f87171; font-weight:900;">⛔禁忌</span>' : isDomain(c.tag) ? '　<span style="color:#34d399;">✨擅長</span>' : '') + '</div>' +
+          '<div style="font-size:13px; line-height:1.6;"><span style="color:#38bdf8;">⚡神力 -' + e.mana + '</span>　<span style="color:#fbbf24;">' + (e.win ? (state.camp === 'GOD' ? '🔥信仰' : '⚖️混沌') + ' ' + sgn(e.win) : (state.camp === 'GOD' ? '不加信仰' : '不加混沌')) + '</span>' + (e.opp ? '　<span style="color:#f87171;">' + (state.camp === 'GOD' ? '⚖️混沌' : '🔥信仰') + ' ' + sgn(e.opp) + '</span>' : '') + (e.karma ? '　<span style="color:#c084fc;">⛓️因果債 +' + e.karma + '</span>' : '') + '</div>' +
           pickPreview(c, ticket, e).map(function (x) { return '<div style="font-size:12px; line-height:1.5; color:#a7f3d0;">' + esc(x) + '</div>'; }).join('') +
           (ticket.kind === 'karma' && state.karmaDebt ? '<div style="font-size:12px; line-height:1.5; color:#c084fc;">⛓️ 處理完這張，因果債 -8（失手只 -4）</div>' : '') +
-          (c.gainItem ? '<div style="font-size:12px; color:#34d399; margin-top:2px;">🎁 成功可獲得供品「' + esc(c.gainItem) + '」' + (state.inventory.length >= invCap() ? '<span style="color:#fca5a5;">（背包已滿，拿不到；可在下方丟一個）</span>' : '') + '</div>' : '') + (c.newCult ? '<div style="font-size:12px; color:#e879f9; margin-top:2px;">' + (cultsFullFor(c.newCult) ? '📢 ' + cw() + '已滿 4 個，這次不會成立新教派' : '📢 成功可創立' + cw() + esc(c.newCult) + '（每回合被動收益）') + '</div>' : '') +
+          (c.gainItem ? '<div style="font-size:12px; color:#34d399; margin-top:2px;">🎁 ' + Math.round(e.p * 100) + '% 拿到供品「' + esc(c.gainItem) + '」，失手拿不到' + (state.inventory.length >= invCap() ? '<span style="color:#fca5a5;">（背包已滿，拿不到；可在下方丟一個）</span>' : '') + '</div>' : '') + (c.newCult ? '<div style="font-size:12px; color:#e879f9; margin-top:2px;">' + (cultsFullFor(c.newCult) ? '📢 ' + cw() + '已滿 4 個，這次不會成立新教派' : '📢 ' + Math.round(e.p * 100) + '% 創立' + cw() + esc(c.newCult) + '（每回合被動收益），失手不成立') + '</div>' : '') +
           '<div style="font-size:12px; color:' + (e.p >= 0.7 ? '#4ade80' : e.p >= 0.55 ? '#fbbf24' : '#fb923c') + ';">🎲 成功率 ' + Math.round(e.p * 100) + '%<span style="color:#a1a1aa;">　失手：' + wo(failEff(e).win, failEff(e).opp) + '</span></div>' +
           '</button>';
       });
@@ -8610,10 +8628,13 @@
     }
 
     function toggleDetail() {
-      const p = $('detail-panel'); if (!p) return;
-      const open = p.style.display === 'none';
-      p.style.display = open ? 'block' : 'none';
-      state.detailOpen = open; updateDetailLabel();
+      setDetail($('detail-panel').style.display === 'none');
+    }
+    // 詳情展開時暫時收起結果卡，把位置讓給背包；收起或有新結果就換回來
+    function setDetail(open) {
+      $('detail-panel').style.display = open ? 'block' : 'none';
+      $('main-scroll').classList.toggle('detail-open', open);
+      state.detailOpen = open; updateDetailLabel(); layoutHome();
     }
     function updateDetailLabel() {
       const t = $('detail-toggle'); if (!t) return;
@@ -8635,14 +8656,16 @@
       // 本回合若發動過技能，把技能效果一併寫進結果欄（行動後不會被蓋掉）
       if (closePage && state.skillNotes && state.skillNotes.length) { text = '🎯 本回合發動技能：' + state.skillNotes.join('；') + '\n\n' + (text || ''); state.skillNotes = []; }
       try { if (closePage && state.tpOpen) tpClose(); else tpUpdate(); } catch (e) { }
+      if (state.detailOpen) setDetail(false);
       $('last-result-box').style.display = 'block'; $('last-result-box').scrollTop = 0;
       if ($('home-tip')) $('home-tip').style.display = 'none';
-      $('last-result-text').innerText = text || '';
+      $('last-result-text').textContent = text || '';
+      layoutHome();
     }
 
     // 不耗回合的操作（換神力、安撫、技能）：接在上一張結果後面，不蓋掉
     function noteResult(text) {
-      const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').innerText : '';
+      const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').textContent : '';
       showResult((prev ? prev + '\n\n' : '') + '▸ ' + text);
       $('last-result-box').scrollTop = $('last-result-box').scrollHeight;
       if (state.tpOpen) toast(text);
@@ -8706,6 +8729,7 @@
 
       beginTurn('「' + inq(choice.title) + '」');
       let bonusTxt = '';
+      const plan = e.win;
       const rolled = Math.random() < e.p, failed = !rolled;
       if (failed) {
         const w0 = e.win, o0 = e.opp;
@@ -8761,7 +8785,7 @@
 
       // 📊 用實際變化（含天賦、因果結清、新教團結算）顯示
       const real = { faith: state.stats.faith - s0.faith, chaos: state.stats.chaos - s0.chaos, mana: state.stats.mana - s0.mana, karma: state.karmaDebt - s0.karma };
-      runPick(choice, { win: real[winKey()], failed: failed });
+      runPick(choice, { win: real[winKey()], failed: failed, plan: plan });
       const dl = [];
       if (real.faith) dl.push('🔥信仰 ' + sgn(real.faith));
       if (real.chaos) dl.push('⚖️混沌 ' + sgn(real.chaos));
@@ -8892,7 +8916,7 @@
         if (t.kind === 'cast') storyCastResult(t, { title: '賜『' + item.name + '』', fate: giftRoute(item.name) === 2 ? -1 : 1, gift: item.name }, data.result);
         const gex = resolveKind(t, null);
         showResult('你把「' + item.name + '」賜了出去。' + (item.rotten ? '供品早就變質了，遞出去時還帶著一股腐味。' : '') + data.result + (t.kind === 'cast' ? '' : '（後遺症醞釀中：「' + label + '」）') + gex +
-          '\n📊 ' + fxLabel(fx) + '　⛓️因果債 +' + gk + (item.rotten ? '　☠ 變質供品' : ''));
+          '\n📊 ' + fxLabel(fx) + '　⛓️因果債 +' + gk + (item.rotten ? '　☠ 變質供品' : ''), true);
         checkWinOrLose('玩家把供品「' + item.name + '」賜給了「' + sName + '」：' + data.result);
         return true;
       }, function () { state.busy = false; }, function () {
@@ -8916,10 +8940,10 @@
       const it = state.inventory[idx];
       if (!it) return;
       const info = offeringInfo(it.name), am = AMULET_KINDS[info.amulet];
-      uiAlert(it.name + (it.rotten ? '（已變質）' : '（新鮮，還能放 ' + Math.max(0, rotLimit() - (it.age || 0)) + ' 回合）') +
+      openDialog(it.name + (it.rotten ? '（已變質）' : '（新鮮，還能放 ' + Math.max(0, rotLimit() - (it.age || 0)) + ' 回合）') +
         '\n\n🎁 賜給凡人：即時 ' + fxLabel(giftFxEff(info, it.rotten)) + '，後遺症「' + info.label + '」' +
         '\n🧪 煉金法寶：' + am.label + '（' + am.desc + '）' +
-        (it.rotten ? '\n☠️ 變質供品無法煉金。' : ''));
+        (it.rotten ? '\n☠️ 變質供品無法煉金。' : ''), function () { discardItem(idx); }, '🗑️ 丟掉', '知道了');
     }
 
     // 換神力（不耗回合）：神界燃燒 10 信仰、魔界燃燒 10 混沌
@@ -9063,7 +9087,7 @@
       if (state.camp === 'DEMON' && state.stats.faith > BAL.demon.faith) step('人間對你的信仰慢慢淡掉（高於 ' + BAL.demon.faith + ' 時每回合回落）', function () { state.stats.faith = clamp(state.stats.faith - 1, 0, 100); });
       // 邪教：收入加進主目標，同時帶來反向數值與動盪
       if (state.cults.length) {
-        step('邪教收入與副作用（' + state.cults.length + ' 個）', function () {
+        step('邪教收入與副作用（' + state.cults.length + ' 個，每回合累積 +' + state.cults.reduce(function (a, c) { return a + cultIncome(c); }, 0).toFixed(2) + '，滿 1 點才入帳）', function () {
           let inc = 0;
           state.cults.forEach(function (c) {
             inc += cultIncome(c);
@@ -9132,7 +9156,7 @@
       if (tt.msgs.length) { state.turnExtra = (state.turnExtra ? state.turnExtra + ' ' : '') + tt.msgs.join(' '); appendResult(tt.msgs); }
       // 最後總結：本回合（行動＋結算）總共變多少、現在各項是多少
       try {
-        appendResult(['📌 本回合總共變動：' + ledTurnText() + '\n📍 現在：⚡神力 ' + state.stats.mana + '　🔥信仰 ' + state.stats.faith + '　⚖️混沌 ' + state.stats.chaos + '　⛓️因果債 ' + state.karmaDebt]);
+        appendResult(['📌 本回合總共變動：' + ledTurnText() + '\n' + nowLine()]);
       } catch (e) { }
       ledNewTurn();
       if (state.turnBefore) {
@@ -9191,6 +9215,7 @@
           '<div style="font-size:11px; color:#bfdbfe;">' + esc(b.desc) + '</div></button>';
       });
       $('review-body').innerHTML = html;
+      updateHeaderUI();
       $('modal-review').style.display = 'flex'; $('modal-review').firstElementChild.scrollTop = 0;
     }
 
@@ -9228,8 +9253,10 @@
     }
 
     // ===== 邪教經營 =====
+    let cultMsg = null;
     function openCults() {
       if (state.over) return;
+      cultMsg = null;
       try { $('cults-title').innerText = '📢 ' + cw() + '經營'; $('cults-intro').innerText = cw() + '每回合帶來主目標收入，同時推高反向數值並累積動盪。動盪滿 100 會暴動。最多 4 個、最高 Lv3。以下操作不耗回合。'; } catch (e) { }
       let first = false;
       try { first = !loadMeta().cultTutDone; } catch (e) { }
@@ -9241,14 +9268,16 @@
       if (cultTut) { renderCultTut(); return; }
       let html = '<div style="font-size:11px; color:#a1a1aa; line-height:1.6; padding:2px 4px 8px;">🕯️ 安撫：壓低動盪，避免暴動。<br>⬆️ 扶持：升一級，賺得更多，但反向數值也推得更快。<br>🗑️ 解散：不再賺錢，也不再有暴動風險。</div>';
       if (!state.cults.length) html = '<div style="font-size:12px; color:#a1a1aa; padding:10px; text-align:center;">目前沒有' + cw() + '。選擇帶有「📢可創立' + cw() + '」標記的選項，凡人就會替你創立一個。<br>不清楚怎麼玩？按右上角「❓教學」。</div>';
+      else html += '<div style="font-size:12px; color:#fde68a; line-height:1.6; padding:0 4px 8px;">💰 合計每回合累積 ' + winName() + ' +' + state.cults.reduce(function (a, c) { return a + cultIncome(c); }, 0).toFixed(2) + '，滿 1 點才入帳（目前累積 ' + state.cultAcc.toFixed(2) + '）</div>';
       state.cults.forEach(function (c) {
         html += '<div style="background:rgba(0,0,0,0.5); border:1px solid ' + (c.unrest >= 70 ? '#ef4444' : '#3f3f46') + '; border-radius:12px; padding:10px; margin-bottom:8px;">' +
           '<div style="font-weight:900; font-size:13px; color:#e9d5ff;">' + esc(c.name) + '　Lv' + c.lv + '</div>' +
-          '<div style="font-size:11px; color:#a1a1aa; margin:2px 0 4px;">每回合 ' + winName() + ' +' + cultIncome(c).toFixed(2) + '（邪教會順帶推高反向數值）</div>' +
+          '<div style="font-size:11px; color:#a1a1aa; margin:2px 0 4px;">每回合累積 ' + winName() + ' +' + cultIncome(c).toFixed(2) + '（邪教會順帶推高反向數值）</div>' +
           '<div style="font-size:11px; color:' + (c.unrest >= 70 ? '#f87171' : '#a1a1aa') + ';">動盪 ' + c.unrest + '/100' + (c.unrest >= 70 ? '　快暴動了！' : '') + '</div>' +
           '<div style="height:6px; background:#27272a; border-radius:4px; margin:3px 0 8px; overflow:hidden;"><div style="height:100%; width:' + c.unrest + '%; background:' + (c.unrest >= 70 ? '#ef4444' : '#a855f7') + ';"></div></div>' +
+          (cultMsg && cultMsg.id === c.id ? '<div style="font-size:12px; font-weight:bold; color:#6ee7b7; margin-bottom:8px;">' + esc(cultMsg.t) + '</div>' : '') +
           '<div style="display:flex; gap:6px;">' +
-          '<button type="button" onclick="window.cultCalm(' + c.id + ')" style="flex:1; padding:8px 4px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #0369a1; background:rgba(12,74,110,0.4); color:#bae6fd; cursor:pointer;">🕯️安撫<br><span style="font-weight:normal; font-size:10px;">動盪 -35<br>耗 5⚡</span></button>' +
+          '<button type="button" onclick="window.cultCalm(' + c.id + ')" style="flex:1; padding:8px 4px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #0369a1; background:rgba(12,74,110,0.4); color:#bae6fd; cursor:pointer;">🕯️安撫<br><span style="font-weight:normal; font-size:10px;">動盪 ' + c.unrest + '→' + Math.max(0, c.unrest - 35) + '<br>耗 5⚡</span></button>' +
           '<button type="button" onclick="window.cultSupport(' + c.id + ')" style="flex:1; padding:8px 4px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #059669; background:rgba(6,78,59,0.4); color:#a7f3d0; cursor:pointer;">⬆️扶持<br><span style="font-weight:normal; font-size:10px;">' + (c.lv >= 3 ? '已是最高級' : '升 1 級，賺更多') + '<br>耗 10⚡</span></button>' +
           '<button type="button" onclick="window.cultDissolve(' + c.id + ')" style="flex:1; padding:8px 4px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #991b1b; background:rgba(127,29,29,0.4); color:#fecaca; cursor:pointer;">🗑️解散<br><span style="font-weight:normal; font-size:10px;">不賺也不暴動<br>免費</span></button>' +
           '</div></div>';
@@ -9259,16 +9288,21 @@
     function cultCalm(id) {
       const c = findCult(id); if (!c || state.busy) return;
       if (state.stats.mana < 5) { uiAlert('神力不足 5！'); return; }
+      if (c.unrest <= 0) { uiAlert(c.name + '現在動盪是 0，不用安撫。'); return; }
+      const u0 = c.unrest, m0 = state.stats.mana;
       state.stats.mana -= 5; c.unrest = Math.max(0, c.unrest - 35);
       ledMark('教派經營');
+      cultMsg = { id: c.id, t: '✅ 安撫完成：動盪 ' + u0 + ' → ' + c.unrest + '，神力 ' + m0 + ' → ' + state.stats.mana };
       updateHeaderUI(); renderCults();
     }
     function cultSupport(id) {
       const c = findCult(id); if (!c || state.busy) return;
       if (c.lv >= 3) { uiAlert('已經是最高等級 Lv3。'); return; }
       if (state.stats.mana < 10) { uiAlert('神力不足 10！'); return; }
+      const m0 = state.stats.mana;
       state.stats.mana -= 10; c.lv++;
       ledMark('教派經營');
+      cultMsg = { id: c.id, t: '✅ 扶持完成：Lv' + (c.lv - 1) + ' → Lv' + c.lv + '，神力 ' + m0 + ' → ' + state.stats.mana };
       updateHeaderUI(); renderCults();
     }
     function cultDissolve(id) {
@@ -9468,7 +9502,7 @@
       const r = RUN(); r.picks++;
       r.tags[choice.tag] = (r.tags[choice.tag] || 0) + 1;
       if (isTaboo(choice.tag)) r.taboo++;
-      const rec = { title: choice.title, win: e.win, failed: !!e.failed };
+      const rec = { title: choice.title, win: e.win, failed: !!e.failed, plan: e.plan };
       if (!e.failed && (!r.best || e.win > r.best.win)) r.best = rec;
       // 失手的那次優先算「最失敗」，同為失手才比收穫
       if (!r.worst || (rec.failed && !r.worst.failed) || (rec.failed === r.worst.failed && e.win < r.worst.win)) r.worst = rec;
@@ -9501,7 +9535,9 @@
       const tags = Object.keys(r.tags).sort(function (a, b) { return r.tags[b] - r.tags[a]; });
       if (tags.length) L.push('🎭 最常用手段：' + (TAG_ICON[tags[0]] || '') + tags[0] + '（' + r.tags[tags[0]] + ' 次）');
       if (r.best && r.best.win > 0) L.push('🌟 最成功的決策：「' + inq(r.best.title) + '」（' + winName() + ' +' + r.best.win + '）');
-      if (r.worst && r.worst !== r.best && (r.worst.failed || (r.best && r.worst.win < r.best.win))) L.push((r.worst.failed ? '💥 最失敗的決策（失手）：「' : r.worst.win <= 0 ? '💥 最失敗的決策：「' : '🥀 收穫最少的決策：「') + inq(r.worst.title) + '」（' + winName() + ' ' + (r.worst.win > 0 ? '+' : '') + r.worst.win + '）');
+      const wr = r.worst;
+      if (wr && wr.failed) L.push('🎲 最可惜的失手：「' + inq(wr.title) + '」沒完全成功，' + winName() + '只有 ' + sgn(wr.win) + (wr.plan > wr.win ? '（成功的話是 ' + sgn(wr.plan) + '）' : ''));
+      else if (wr && wr !== r.best && r.best && wr.win < r.best.win) L.push('🥀 收穫最少的決策：「' + inq(wr.title) + '」（' + winName() + ' ' + sgn(wr.win) + '）');
       L.push('⚔️ 死對頭出手 ' + r.rivals + ' 次　🎯 技能 ' + r.skills + ' 次・天賦 ' + (r.tals || 0) + ' 次　📢 最多同時 ' + r.maxCults + ' 個教派');
       try { const sr = storyRecap(); if (sr) L.push(sr); } catch (e) { }
       return L.join('\n');
@@ -11223,9 +11259,13 @@
         const mk = document.createComment(id); el.parentNode.insertBefore(mk, el); window._tpHome[id] = mk;
       });
       tk.appendChild(bar); tk.appendChild(stat); tk.appendChild(ex); tk.appendChild(card); tk.appendChild(wrap);
-      main.insertBefore(home, main.firstChild); home.insertBefore(lr, home.firstChild); lr.style.marginBottom = '8px'; lr.style.flex = '1 1 0'; lr.style.minHeight = '0'; lr.style.overflowY = 'auto';
+      main.insertBefore(home, main.firstChild); home.insertBefore(lr, home.firstChild); lr.style.marginBottom = '8px'; lr.style.flex = '0 1 auto'; lr.style.minHeight = '0'; lr.style.overflowY = 'auto';
       const tip = document.createElement('div'); tip.id = 'home-tip'; tip.style.cssText = 'flex:1 1 0; min-height:0; overflow-y:auto; margin-bottom:8px; padding:12px; border:1px solid #f59e0b; border-radius:12px; background:rgba(120,53,15,0.25); color:#fde68a; font-size:14px; line-height:1.7; white-space:pre-line;';
       home.insertBefore(tip, home.firstChild);
+      const info = document.createElement('div'); info.id = 'home-info'; info.className = 'no-scrollbar';
+      info.style.cssText = 'display:none; flex:1 1 0; min-height:0; overflow-y:auto; margin-bottom:8px; padding:8px 10px; box-sizing:border-box; border:1px solid #27272a; border-radius:10px; background:rgba(0,0,0,0.35); color:#d4d4d8; font-size:12px; line-height:1.7;';
+      home.insertBefore(info, lr.nextSibling);
+      window.addEventListener('resize', layoutHome);
       $('screen-game').parentNode.appendChild(tk);
       tpUpdate();
     }
@@ -11244,13 +11284,52 @@
     function tpOpen() {
       if (!state || state.over) return;
       tpInit();
-      $('view-ticket').style.display = 'block'; $('view-ticket').scrollTop = 0; state.tpOpen = true; tpMove(true); tpStat();
+      $('view-ticket').style.display = 'block'; $('view-ticket').scrollTop = 0; state.tpOpen = true; tpMove(true); tpStat(); placeToast();
     }
     function tpClose() {
       tpInit();
-      $('view-ticket').style.display = 'none'; $('main-scroll').scrollTop = 0; state.tpOpen = false; tpMove(false); tpUpdate();
+      $('view-ticket').style.display = 'none'; $('main-scroll').scrollTop = 0; state.tpOpen = false; tpMove(false); tpUpdate(); placeToast(); layoutHome();
       const lb = $('last-result-box'); if (lb && lb.style.display !== 'none') { lb.style.animation = 'none'; void lb.offsetWidth; lb.style.animation = 'rivalPulse 1.2s ease-in-out 2'; lb.style.border = '1px solid #fbbf24'; }
     }
+    // 結果卡只佔需要的高度，剩下的空間放「接下來要注意」；空間太小就不顯示
+    let layoutTimer = 0;
+    function layoutHome() {
+      if (!window._tpDone || layoutTimer) return;
+      layoutTimer = requestAnimationFrame(function () {
+        layoutTimer = 0;
+        const lr = $('last-result-box'), info = $('home-info');
+        if (!info || !state.stats || lr.style.display === 'none') { if (info) info.style.display = 'none'; return; }
+        info.innerHTML = '<div style="font-weight:900; color:#7dd3fc;">📌 接下來要注意</div>' + homeInfoLines().map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('');
+        lr.style.flex = '0 1 auto'; info.style.display = 'block';
+        // 放不下的行整行拿掉，不要切半
+        while (info.children.length > 1 && info.scrollHeight > info.clientHeight) info.removeChild(info.lastChild);
+        if (info.children.length < 2) { info.style.display = 'none'; lr.style.flex = '1 1 0'; }
+      });
+    }
+    function homeInfoLines() {
+      const L = [], w = winStat(), q = quotaFor(dayNo()), left = TURNS_PER_DAY - (state.turn % TURNS_PER_DAY), ev = curEvent();
+      L.push('📋 今天剩 ' + left + ' 回合，' + (w >= q ? winName() + '已過考績線 ' + q + '，領先 ' + (w - q) : winName() + '離考績線 ' + q + ' 還差 ' + (q - w)));
+      if (ev) L.push(ev.icon + ' ' + ev.name + '：' + ev.desc);
+      const c = state.cults.slice().sort(function (a, b) { return b.unrest - a.unrest; })[0];
+      if (c) L.push('📢 ' + c.name + '動盪 ' + c.unrest + '/100' + (c.unrest >= 60 ? '，該安撫了' : ''));
+      const k = state.karma.filter(function (x) { return !x.shown; }).sort(function (a, b) { return a.due - b.due; });
+      if (k.length) L.push('⛓️ ' + k[0].who + '的「' + k[0].label + '」約 ' + Math.max(1, k[0].due - state.turn) + ' 回合後爆發' + (k.length > 1 ? '（另有 ' + (k.length - 1) + ' 筆）' : ''));
+      const it = state.inventory.filter(function (x) { return !x.rotten; }).sort(function (a, b) { return (b.age || 0) - (a.age || 0); })[0];
+      if (it) { const r = Math.max(0, rotLimit() - (it.age || 0)); L.push('🎁 供品「' + it.name + '」再 ' + r + ' 回合變質'); }
+      if (state.cults.length < 1) L.push('📢 選有「創立' + cw() + '」的選項，之後每回合自動加分');
+      const met = (state.cast || []).filter(function (m) { return m.n > 0; });
+      if (met.length) L.push('👥 常客進度：' + met.map(function (m) { return npcOf(m.id).name + ' ' + Math.min(7, m.n) + '/7'; }).join('、'));
+      (state.bfLog || []).slice(-6).reverse().forEach(function (x) { L.push('🗂️ 第 ' + x.day + ' 天・' + String(x.who).replace(/（.*?）/g, '') + '：你選了「' + inq(x.choice) + '」'); });
+      return L;
+    }
+    // 結果卡裡的「現在」要跟上方數字同步，並固定留在最後一行
+    function syncNowLine() {
+      const el = $('last-result-text'), t = el && el.textContent;
+      if (!t || t.indexOf('📍 現在：') < 0) return;
+      const n = t.replace(/\n*📍 現在：[^\n]*/g, '') + '\n' + nowLine(), same = function (x) { return x.replace(/魔力/g, '神力'); };
+      if (same(n) !== same(t)) el.textContent = n;
+    }
+    function nowLine() { return '📍 現在：⚡神力 ' + state.stats.mana + '　🔥信仰 ' + state.stats.faith + '　⚖️混沌 ' + state.stats.chaos + '　⛓️因果債 ' + state.karmaDebt; }
     function tpReset() { if (window._tpDone) tpClose(); tpUpdate(); }
     function tpUpdate(t) {
       if (!window._tpDone || !state) return;
@@ -11728,8 +11807,9 @@
     function appendResult(msgs) {
       if (!msgs || !msgs.length) return;
       const el = $('last-result-text'); if (!el) return;
-      el.innerText = (el.innerText ? el.innerText + '\n' : '') + msgs.join('\n');
+      el.textContent = (el.textContent ? el.textContent + '\n' : '') + msgs.join('\n');
       $('last-result-box').style.display = 'block';
+      layoutHome();
     }
     // 即將失敗時：有可用的救命天賦就擋下（呼叫端負責把數值拉回安全區）
     function talentSave(kind) {
@@ -12277,6 +12357,7 @@
     window.openCults = openCults;
     window.storyClose = storyClose; window.storyFinalePick = storyFinalePick; window.storyPanel = storyPanel; window.tpOpen = tpOpen; window.tpClose = tpClose; window.tpButterfly = tpButterfly; try { tpInit(); } catch (e) { window._tpDone = false; }
     window.cultCalm = cultCalm;
+    window.unlockReroll = unlockReroll;
     window.cultTutStart = cultTutStart; window.cultTutEnd = cultTutEnd; window.cultTutNext = cultTutNext; window.cultTutSim = cultTutSim; window.cultTutAct = cultTutAct;
     window.cultSupport = cultSupport;
     window.cultDissolve = cultDissolve;
