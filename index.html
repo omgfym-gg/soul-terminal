@@ -22,6 +22,7 @@
       align-items: center;
       min-height: 100dvh;
     }
+    #view-home, #view-ticket, .sheet-text, #end-text, #review-body { text-wrap: pretty; }
     input, select { user-select: text; }
     button:disabled { cursor: not-allowed; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -249,7 +250,9 @@
       <main id="main-scroll" style="flex:1 0 200px; min-height:0; overflow:hidden; padding:12px; display:flex; flex-direction:column; box-sizing:border-box;" class="no-scrollbar">
         <div id="last-result-box" style="display:none; border-radius:10px; padding:10px; background:rgba(39,39,42,0.7); border-left:4px solid #fbbf24; font-size:12px; margin-bottom:10px;">
           <div id="last-result-head" style="font-weight:bold; color:#fcd34d;">🎬 【上一張的結果】</div>
-          <p id="last-result-text" style="white-space:pre-line; color:#e4e4e7; margin:4px 0 0 0;"></p>
+          <p id="last-result-text" style="display:none;"></p>
+          <div id="last-result-view" style="white-space:pre-line; color:#e4e4e7; margin-top:4px;"></div>
+          <button id="last-result-more" type="button" onclick="window.resultMore()" style="display:none; width:100%; margin-top:6px; padding:6px; font-size:12px; line-height:18px; font-weight:900; color:#7dd3fc; background:rgba(12,74,110,0.35); border:1px solid #0369a1; border-radius:8px; cursor:pointer;">▼ 看完整結果</button>
         </div>
 
         <div id="ticket-card" style="border-radius:14px; padding:10px 12px; background:linear-gradient(to bottom, rgba(39,39,42,0.9), #18181b); border:1px solid #3f3f46; margin-bottom:10px;">
@@ -258,7 +261,7 @@
             <span id="ticket-sender" style="flex:1; min-width:0; font-size:13px; line-height:1.35; font-weight:bold; color:#e4e4e7;"></span>
           </div>
 
-          <blockquote id="ticket-prayer" class="no-scrollbar" style="font-size:16px; color:#fff; line-height:26px; background:rgba(0,0,0,0.4); padding:8px 10px; border-radius:10px; border:1px solid #27272a; font-style:italic; margin:0 0 6px 0; overflow-y:auto;">「終端正在調閱工單...」</blockquote>
+          <blockquote id="ticket-prayer" class="no-scrollbar" style="font-size:16px; color:#fff; line-height:26px; background:rgba(0,0,0,0.4); padding:8px 10px; border-radius:10px; border:1px solid #27272a; font-style:italic; margin:0 0 6px 0; overflow:hidden;">「終端正在調閱工單...」</blockquote>
           <button id="ticket-more" type="button" onclick="window.tpMore()" style="display:none; width:100%; margin:0 0 6px; padding:5px; font-size:12px; font-weight:900; color:#7dd3fc; background:rgba(12,74,110,0.35); border:1px solid #0369a1; border-radius:8px; cursor:pointer;"></button>
 
           <div id="ticket-conflict" style="display:none; font-size:12px; line-height:1.45; color:#fca5a5; margin-bottom:5px;"></div>
@@ -359,6 +362,15 @@
           <button id="dialog-cancel" type="button" onclick="window.dialogCancel()" style="flex:1; padding:11px; border-radius:12px; background:#27272a; color:#e4e4e7; font-weight:bold; font-size:13px; border:1px solid #52525b; cursor:pointer;">取消</button>
           <button id="dialog-ok" type="button" onclick="window.dialogOk()" style="flex:1; padding:11px; border-radius:12px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">確定</button>
         </div>
+      </div>
+    </div>
+
+    <div id="modal-sheet" onclick="if (event.target === this) window.closeSheet()" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.85); z-index:60; align-items:center; justify-content:center; padding:16px;">
+      <div style="background:#18181b; width:100%; max-height:92%; border-radius:20px; padding:16px; border:1px solid #52525b; box-sizing:border-box; display:flex; flex-direction:column;">
+        <div id="sheet-title" style="flex:0 0 auto; font-size:14px; font-weight:900; color:#fcd34d; margin-bottom:8px;"></div>
+        <div id="sheet-text" class="no-scrollbar sheet-text" onscroll="window.sheetFade()" style="flex:0 1 auto; min-height:0; overflow-y:auto; font-size:15px; line-height:1.7; color:#e4e4e7; white-space:pre-line;"></div>
+        <div id="sheet-hint" style="flex:0 0 auto; text-align:center; font-size:11px; color:#7dd3fc; padding:4px 0;">▼ 往下滑看更多</div>
+        <button type="button" onclick="window.closeSheet()" style="flex:0 0 auto; width:100%; padding:11px; border-radius:12px; background:#f59e0b; color:#000; font-weight:900; font-size:14px; border:none; cursor:pointer;">關閉</button>
       </div>
     </div>
 
@@ -616,6 +628,7 @@
       const s = r.s;
       Object.keys(s).forEach(function (k) { if (k !== 'sceneQIds' && k !== 'savedTicket') state[k] = s[k]; });
       if (!s.led) state.led = ledNew();
+      if (state.role.rival === '拉') state.role.rival = '太陽神拉';
       setDetail(false);
       state.prefetch = null; state.currentTicket = null; state.busy = false; state.over = false;
       state.turnBefore = null; state._talDay = null; state.tpOpen = false;
@@ -656,7 +669,7 @@
       const r = peekRun();
       if (!r) { b.style.display = 'none'; return; }
       const t = r.s.turn || 0, d = Math.min(TOTAL_DAYS, Math.floor(t / TURNS_PER_DAY) + 1);
-      b.innerHTML = '▶️ 繼續上一局（第 ' + d + ' 天・' + esc((r.s.role.icon || '') + r.s.role.name) + '）';
+      b.innerHTML = '▶️ 繼續上一局（第 ' + d + ' 天・' + esc((r.s.role.icon || '') + roleShow(r.s.role.name)) + '）';
       b.style.display = 'block';
     }
     function abandonRun() {
@@ -671,7 +684,7 @@
       try { if (window._tpDone) tpClose(); } catch (e) { }
       Object.keys(state).forEach(function (k) { delete state[k]; });
       Object.assign(state, JSON.parse(STATE0)); state.contentVersion = cv;
-      ['modal-gameover', 'modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-meta', 'modal-archive', 'modal-intro', 'modal-chapter', 'modal-story', 'modal-finale', 'rival-alert', 'toast', 'last-result-box', 'detail-panel', 'screen-game'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
+      ['modal-sheet', 'modal-gameover', 'modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-meta', 'modal-archive', 'modal-intro', 'modal-chapter', 'modal-story', 'modal-finale', 'rival-alert', 'toast', 'last-result-box', 'detail-panel', 'screen-game'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
       $('last-result-text').textContent = ''; setDetail(false);
       $('screen-death').style.display = 'flex'; $('screen-death').scrollTop = 0;
       rollDeathCause(); renderMeta(); refreshContinueBtn();
@@ -708,6 +721,17 @@
       $('modal-dialog').style.display = 'flex';
     }
     function uiAlert(msg) { openDialog(msg, null); }
+    // 看全文用的面板：標題和關閉鈕固定，只有文字捲動，上下邊緣淡出
+    function openSheet(title, text) {
+      $('sheet-title').innerText = title; $('sheet-text').textContent = text;
+      $('modal-sheet').style.display = 'flex'; $('sheet-text').scrollTop = 0; sheetFade();
+    }
+    function sheetFade() {
+      const e = $('sheet-text'), up = e.scrollTop > 2, dn = e.scrollTop + e.clientHeight < e.scrollHeight - 2;
+      e.style.webkitMaskImage = e.style.maskImage = 'linear-gradient(to bottom, ' + (up ? 'transparent, #000 36px' : '#000') + ', ' + (dn ? '#000 calc(100% - 36px), transparent' : '#000') + ')';
+      $('sheet-hint').style.visibility = dn ? 'visible' : 'hidden';
+    }
+    function closeSheet() { $('modal-sheet').style.display = 'none'; }
     function uiConfirm(msg, onYes) { openDialog(msg, onYes); }
     function dialogOk() {
       const f = dialogYes; dialogYes = null;
@@ -4674,7 +4698,7 @@
    ],
    "tabooTag": "規矩",
    "taboo": "不得照章辦事，所有合約都要在日落後重新解釋",
-   "rival": "拉",
+   "rival": "太陽神拉",
    "comment": "您的血袋存量充足，請繼續招募新的訂閱者。",
    "skill": {
     "act": true,
@@ -8237,7 +8261,7 @@
     }
     function showIdentity() {
       $('id-icon').innerText = state.role.icon;
-      $('id-name').innerText = state.role.name + (state.role.job ? '・' + state.role.job : '');
+      $('id-name').innerText = roleShow(state.role.name) + (state.role.job ? '・' + state.role.job : '');
       const abil = String(state.role.domain || '').split(/[、,，]/).map(function (x) { return x.trim(); }).filter(Boolean);
       $('id-domain').innerHTML = abil.length ? abil.map(function (a, i) {
         return '<button type="button" onclick="window.showAbility(' + i + ')" style="font-size:15px; font-weight:900; color:#7dd3fc; background:rgba(14,116,144,0.35); border:1.5px solid #38bdf8; border-radius:10px; padding:5px 11px; cursor:pointer;">' + esc(a) + '</button>';
@@ -8490,7 +8514,7 @@
 
     function updateHeaderUI() {
       $('role-icon').innerText = state.role.icon || '👑';
-      $('role-name').innerText = state.role.name || '神魔主管';
+      $('role-name').innerText = roleShow(state.role.name) || '神魔主管';
       $('role-tags').innerHTML = '✨擅長 ' + esc(tagLine(state.role)) + '　⛔禁忌 ' + esc((TAG_ICON[state.role.tabooTag] || '') + (state.role.tabooTag || ''));
       $('stat-mana').innerText = state.stats.mana + '/100';
       $('stat-faith').innerText = state.stats.faith + '/100';
@@ -8505,8 +8529,8 @@
           const info = offeringInfo(it.name);
           const left = Math.max(0, rotLimit() - (it.age || 0));
           html += '<button type="button" onclick="window.showItemInfo(' + i + ')" style="overflow:hidden; font-size:11px; font-weight:bold; background:' + (it.rotten ? 'rgba(88,28,28,0.9)' : 'rgba(6,78,59,0.9)') + '; color:' + (it.rotten ? '#fca5a5' : '#34d399') + '; border:1px solid ' + (it.rotten ? '#991b1b' : '#059669') + '; border-radius:8px; padding:6px; cursor:pointer;">' +
-            '<div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + (it.rotten ? '☠️ ' : '') + esc(it.name) + '</div>' + (it.rotten ? '<div style="font-size:10px;">已變質</div>' : '') +
-            '<div style="font-size:9px; font-weight:normal; opacity:0.85; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">→' + esc(info.label) + (it.rotten ? '' : '・' + left + '回合') + '</div><div style="font-size:10px; font-weight:normal; line-height:1.4;">' + fxLabel(giftFxEff(info, it.rotten)) + (giftMult() > 1 ? '<br>（含加成）' : '') + '</div></button>';
+            '<div style="line-height:1.3;">' + (it.rotten ? '☠️ ' : '') + esc(it.name) + '</div>' + (it.rotten ? '<div style="font-size:10px;">已變質</div>' : '') +
+            '<div style="font-size:10px; font-weight:normal; opacity:0.85; line-height:1.3;">→' + esc(info.label) + (it.rotten ? '' : '・' + left + '回合') + '</div><div style="font-size:10px; font-weight:normal; line-height:1.4;">' + fxLabel(giftFxEff(info, it.rotten)) + (giftMult() > 1 ? '<br>（含加成）' : '') + '</div></button>';
         } else {
           html += '<div style="font-size:11px; color:#52525b; border:1px dashed #3f3f46; border-radius:8px; padding:6px; text-align:center;">＋ 空槽</div>';
         }
@@ -8611,7 +8635,7 @@
       let badge = kindBadge(ticket.kind);
       if (ticket.kind === 'return' && ticket.ret) badge = ({ grateful: '💐 凡人回訪・感激 ', vengeful: '💢 凡人回訪・懷恨 ', cultist: '🌀 凡人回訪・入魔 ' })[ticket.ret.mood] || '👤 凡人回訪 ';
       $('ticket-id').innerText = badge + ticket.id;
-      $('ticket-sender').innerHTML = esc(ticket.sender) + '<span style="font-size:11px; font-weight:normal; color:#a1a1aa;">　📍' + esc(ticket.location + storyLocTail(ticket)) + '</span>';
+      $('ticket-sender').innerHTML = esc(ticket.sender) + ' <span style="display:inline-block; font-size:11px; font-weight:normal; color:#a1a1aa; text-wrap:balance;">📍' + esc(ticket.location + storyLocTail(ticket)) + '</span>';
       $('ticket-prayer').innerText = ticket.prayer;
       showTrait(ticket);
       const ob = $('ticket-offering-btn');
@@ -8666,7 +8690,7 @@
       });
       $('choices-container').innerHTML = tutHTML() + html;
       updateHeaderUI();
-      if (!keepPrefetch) { $('main-scroll').scrollTop = 0; tpFull = false; if ($('tp-body')) $('tp-body').scrollTop = 0; prefetchNext(); }
+      if (!keepPrefetch) { $('main-scroll').scrollTop = 0; if ($('tp-body')) { $('tp-body').scrollTop = 0; snapFrom = 0; } prefetchNext(); }
       fitTicket();
     }
 
@@ -8715,7 +8739,7 @@
       if (closePage && state.skillNotes && state.skillNotes.length) { text = '🎯 本回合發動技能：' + state.skillNotes.join('；') + '\n\n' + (text || ''); state.skillNotes = []; }
       try { if (closePage && state.tpOpen) tpClose(); else tpUpdate(); } catch (e) { }
       if (state.detailOpen) setDetail(false);
-      $('last-result-box').style.display = 'block'; $('last-result-box').scrollTop = 0;
+      $('last-result-box').style.display = 'block';
       if ($('home-tip')) $('home-tip').style.display = 'none';
       $('last-result-text').textContent = text || '';
       layoutHome();
@@ -8725,7 +8749,6 @@
     function noteResult(text) {
       const prev = $('last-result-box').style.display === 'block' ? $('last-result-text').textContent : '';
       showResult((prev ? prev + '\n\n' : '') + '▸ ' + text);
-      $('last-result-box').scrollTop = $('last-result-box').scrollHeight;
       if (state.tpOpen) toast(text);
     }
 
@@ -8908,6 +8931,7 @@
       if (state.busy || state.over || !state.currentTicket) return;
       const t = state.currentTicket;
       beginTurn('已讀不回');
+      runAct('已讀不回');
       state.stats.faith = clamp(state.stats.faith - 8, 0, 100);
       state.stats.chaos = clamp(state.stats.chaos + 3, 0, 100);
       karmaUp(5);
@@ -8964,6 +8988,7 @@
         if (!data || !data.result) return false;
         state.busy = false;
         beginTurn('賜「' + item.name + '」給凡人');
+        runAct('賜供品');
         state.turnExtra = '🎁 -' + item.name;
         state.inventory.splice(idx, 1);
         state.stats.faith = clamp(state.stats.faith + fx.faith, 0, 100);
@@ -9060,6 +9085,7 @@
         state.busy = false;
         input.value = '';
         beginTurn(state.camp === 'DEMON' ? '自訂魔蹟' : '自訂神蹟');
+        runAct(state.camp === 'DEMON' ? '自訂魔蹟' : '自訂神蹟');
         state.stats.mana = clamp(state.stats.mana - 10, 0, 100);
         karmaUp(6);
         const r = '你降下了自訂' + (state.camp === 'DEMON' ? '魔蹟' : '神蹟') + '：「' + text + '」！' + data.customResult;
@@ -9169,7 +9195,7 @@
           const ok = LIMITS[state.camp].stat;
           if (!(TL().freezeUntil >= state.turn)) state.stats[ok] = clamp(state.stats[ok] + ow, 0, 100);
         });
-        lines.push('教派動盪上升：' + state.cults.map(function (c, i) { return c.name + ' ' + u0[i] + '→' + c.unrest; }).join('、'));
+        state.cults.forEach(function (c, i) { lines.push('教派動盪：' + c.name + 'Lv' + c.lv + ' ' + u0[i] + '→' + c.unrest + '（' + sgn(c.unrest - u0[i]) + '）'); });
       }
       if (ev.oppTick && !(ev.oppTick > 0 && TL().freezeUntil >= state.turn)) {
         step('事件影響', function () {
@@ -9271,6 +9297,7 @@
         '【' + winName() + '】' + w + '　考績線 ' + q + '　（差 ' + sgn(w - q) + '）<br>' +
         '下班時：⚡神力 ' + b0.mana + '　🔥信仰 ' + b0.faith + '　⚖️混沌 ' + b0.chaos + '　⛓️因果債 ' + b0.karma + '<br>' +
         '<span style="color:' + col + ';">' + reward + '</span>' + (diffText(b0) ? '<br>領獎後：⚡神力 ' + state.stats.mana + '　⛓️因果債 ' + state.karmaDebt : '') +
+        state.cults.map(function (c) { return '<br>📢 ' + esc(cultStat(c)); }).join('') +
         (state.cults.some(c => c.unrest >= 70) ? '<br><span style="color:#f87171;">⚠️ 有邪教動盪偏高，快暴動了！</span>' : '') +
         '</div>' +
         '<div style="font-size:12px; line-height:1.6; background:rgba(120,53,15,0.25); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:10px; margin-bottom:8px;">' +
@@ -9550,7 +9577,7 @@
       });
       const rn = Object.keys(m.roles);
       html += '<div style="font-size:13px; font-weight:900; color:#c084fc; margin:12px 0 6px;">👑 遇過的身分（' + rn.length + '）</div>' +
-        '<div style="font-size:11px; color:#a1a1aa; line-height:1.6;">' + (rn.length ? rn.map(esc).join('、') : '尚無紀錄') + '</div>' +
+        '<div style="font-size:11px; color:#a1a1aa; line-height:1.6;">' + (rn.length ? rn.map(function (n) { return esc(roleShow(n)); }).join('、') : '尚無紀錄') + '</div>' +
         '<div style="font-size:11px; color:#71717a; margin-top:8px;">共轉生 ' + m.runs + ' 次</div>';
       $('meta-body').innerHTML = html;
       const pb = $('start-points'); if (pb) pb.innerText = '🔁 轉生點數 ' + m.points;
@@ -9564,6 +9591,8 @@
     }
 
     // ===== 本局紀錄、結算回顧、成就、凡人性格線索、新手提示 =====
+    // 只有一個字的名字單獨出現會像被截斷
+    function roleShow(n) { return n === '拉' ? '太陽神拉' : n; }
     function RUN() {
       if (!state.run) state.run = { tags: {}, best: null, worst: null, rivals: 0, skills: 0, taboo: 0, maxCults: 0, picks: 0 };
       return state.run;
@@ -9600,15 +9629,23 @@
       ACHS.forEach(function (a) { if (!m.ach[a.id]) { let ok = false; try { ok = a.ok(ctx); } catch (e) { } if (ok) { m.ach[a.id] = true; m.points += a.pts; got.push(a); } } });
       return got;
     }
+    // 不選選項的行動（已讀不回、賜供品、自訂神蹟）也算進「最常用手段」
+    const ACT_ICON = { '已讀不回': '📵', '賜供品': '🎁', '自訂神蹟': '💬', '自訂魔蹟': '💬' };
+    function runAct(name) { const r = RUN(); r.tags[name] = (r.tags[name] || 0) + 1; }
+    function cultStat(c) { return c.name + 'Lv' + c.lv + ' 動盪 ' + c.unrest + '（每回合+' + cultGrow(c.lv) + '）'; }
     function recapText() {
       const r = RUN(), L = [];
       const tags = Object.keys(r.tags).sort(function (a, b) { return r.tags[b] - r.tags[a]; });
-      if (tags.length) L.push('🎭 最常用手段：' + (TAG_ICON[tags[0]] || '') + tags[0] + '（' + r.tags[tags[0]] + ' 次）');
+      if (tags.length) {
+        const top = tags.filter(function (x) { return r.tags[x] === r.tags[tags[0]]; });
+        L.push('📋 最常用手段：' + top.slice(0, 3).map(function (x) { return (TAG_ICON[x] || ACT_ICON[x] || '') + x; }).join('、') + (top.length > 3 ? ' 等 ' + top.length + ' 種' : '') + '（' + (top.length > 1 ? '各 ' : '') + r.tags[tags[0]] + ' 次）');
+      }
       if (r.best && r.best.win > 0) L.push('🌟 最成功的決策：「' + inq(r.best.title) + '」（' + winName() + ' +' + r.best.win + '）');
       const wr = r.worst;
       if (wr && wr.failed) L.push('🎲 最可惜的失手：「' + inq(wr.title) + '」沒完全成功，' + winName() + '只有 ' + sgn(wr.win) + (wr.plan > wr.win ? '（成功的話是 ' + sgn(wr.plan) + '）' : ''));
       else if (wr && wr !== r.best && r.best && wr.win < r.best.win) L.push('🥀 收穫最少的決策：「' + inq(wr.title) + '」（' + winName() + ' ' + sgn(wr.win) + '）');
       L.push('⚔️ 死對頭出手 ' + r.rivals + ' 次　🎯 技能 ' + r.skills + ' 次・天賦 ' + (r.tals || 0) + ' 次　📢 最多同時 ' + r.maxCults + ' 個教派');
+      L.push(state.cults.length ? '📢 卸任時的' + cw() + '：\n' + state.cults.map(function (c) { return '・' + cultStat(c); }).join('\n') : '📢 卸任時沒有' + cw());
       try { const sr = storyRecap(); if (sr) L.push(sr); } catch (e) { }
       return L.join('\n');
     }
@@ -11332,9 +11369,15 @@
         const el = $(id); if (!el) return;
         const mk = document.createComment(id); el.parentNode.insertBefore(mk, el); window._tpHome[id] = mk;
       });
-      bar.appendChild(stat); tk.appendChild(bar); tk.appendChild(body); body.appendChild(ex); body.appendChild(card); body.appendChild(wrap);
+      const cv = document.createElement('div'); cv.id = 'tp-cover'; cv.onclick = tpNext;
+      cv.style.cssText = 'display:none; position:absolute; left:0; right:0; bottom:0; align-items:center; justify-content:center; background:#09090b; color:#7dd3fc; font-size:12px; line-height:18px; font-weight:900; cursor:pointer; overflow:hidden;';
+      const pad = document.createElement('div'); pad.id = 'tp-pad'; wrap.parentNode && wrap.appendChild(pad); pad.style.cssText = 'height:0; margin-top:-8px;';
+      body.addEventListener('scroll', tpScroll, { passive: true });
+      body.addEventListener('touchstart', function () { touching = true; snapFrom = body.scrollTop; }, { passive: true });
+      ['touchend', 'touchcancel'].forEach(function (n) { body.addEventListener(n, function () { touching = false; tpScroll(); }, { passive: true }); });
+      bar.appendChild(stat); tk.appendChild(bar); tk.appendChild(body); tk.appendChild(cv); body.appendChild(ex); body.appendChild(card); body.appendChild(wrap);
       card.style.marginBottom = '6px';
-      main.insertBefore(home, main.firstChild); home.insertBefore(lr, home.firstChild); lr.style.marginBottom = '8px'; lr.style.flex = '0 1 auto'; lr.style.minHeight = '0'; lr.style.overflowY = 'auto';
+      main.insertBefore(home, main.firstChild); home.insertBefore(lr, home.firstChild); lr.style.marginBottom = '8px'; lr.style.flex = '0 1 auto'; lr.style.minHeight = '0'; lr.style.overflow = 'hidden';
       const tip = document.createElement('div'); tip.id = 'home-tip'; tip.style.cssText = 'flex:0 1 auto; min-height:0; overflow-y:auto; margin-bottom:8px; padding:12px; border:1px solid #f59e0b; border-radius:12px; background:rgba(120,53,15,0.25); color:#fde68a; font-size:14px; line-height:1.7; white-space:pre-line;';
       home.insertBefore(tip, home.firstChild);
       const info = document.createElement('div'); info.id = 'home-info'; info.className = 'no-scrollbar';
@@ -11348,33 +11391,81 @@
     function tpStat() {
       const e = $('tp-stat'); if (!e || !state.stats) return;
       const st = state.stats;
-      e.innerHTML = '<span style="color:#fcd34d; overflow:hidden; text-overflow:ellipsis;">' + esc(state.role.icon || '') + esc(state.role.name || '') + '</span><span style="color:#38bdf8;">⚡' + st.mana + '</span><span style="color:#fbbf24;">🔥信仰 ' + st.faith + '</span><span style="color:#c084fc;">⚖️混沌 ' + st.chaos + '</span><span>⛓️' + state.karmaDebt + '</span>' + (TL().freeAct > 0 ? '<span style="color:#34d399;">🆓×' + TL().freeAct + '</span>' : '');
+      e.innerHTML = '<span style="color:#fcd34d; overflow:hidden; text-overflow:ellipsis;">' + esc(state.role.icon || '') + esc(roleShow(state.role.name) || '') + '</span><span style="color:#38bdf8;">⚡' + st.mana + '</span><span style="color:#fbbf24;">🔥信仰 ' + st.faith + '</span><span style="color:#c084fc;">⚖️混沌 ' + st.chaos + '</span><span>⛓️' + state.karmaDebt + '</span>' + (TL().freeAct > 0 ? '<span style="color:#34d399;">🆓×' + TL().freeAct + '</span>' : '');
       const cm = $('tp-calm'), c = state.cults.filter(function (x) { return x.unrest >= 40; }).sort(function (a, b) { return b.unrest - a.unrest; })[0];
       if (cm) { cm.style.display = c ? 'block' : 'none'; $('tp-extra').style.display = c || (state.role.skills || []).length ? 'flex' : 'none'; const sb = $('skill-bar'); if (state.tpOpen) sb.style.display = (state.role.skills || []).length ? 'flex' : 'none'; }
-      if (cm) cm.innerHTML = c ? '<button type="button" onclick="window.cultCalm(' + c.id + ')" style="width:100%; height:100%; padding:4px 6px; font-size:11px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:900; border-radius:10px; border:1px solid ' + (c.unrest >= 70 ? '#ef4444' : '#a855f7') + '; background:rgba(88,28,135,0.35); color:#f5d0fe; cursor:pointer;">🕯️安撫 ' + c.unrest + '→' + Math.max(0, c.unrest - 35) + '（-5⚡）' + esc(c.name) + '</button>' : '';
+      if (cm) cm.innerHTML = c ? '<button type="button" onclick="window.cultCalm(' + c.id + ')" style="width:100%; height:100%; padding:4px 6px; font-size:11px; line-height:1.3; font-weight:900; border-radius:10px; border:1px solid ' + (c.unrest >= 70 ? '#ef4444' : '#a855f7') + '; background:rgba(88,28,135,0.35); color:#f5d0fe; cursor:pointer;">🕯️安撫' + esc(c.name) + '<br>動盪 ' + c.unrest + '→' + Math.max(0, c.unrest - 35) + '（-5⚡）</button>' : '';
     }
-    // 第一屏要看得到全部選項：故事太長就先收短，按鈕展開全文
-    let tpFull = false;
+    // 第一屏要看得到全部選項：故事太長就先收短，按鈕開全文面板（不推動選項）
     function fitTicket() {
       if (!window._tpDone || !state.tpOpen) return;
-      const pr = $('ticket-prayer'), more = $('ticket-more'), box = $('tp-body'), side = [$('ticket-trait'), $('ticket-conflict')].filter(function (x) { return x && x.innerText !== ''; });
+      const pr = $('ticket-prayer'), more = $('ticket-more'), box = $('tp-body'), side = [$('ticket-trait'), $('ticket-conflict')].filter(function (x) { return x && x.textContent !== ''; });
       pr.style.boxSizing = 'border-box'; pr.style.maxHeight = ''; more.style.display = 'none'; side.forEach(function (x) { x.style.display = 'block'; });
       const notes = document.querySelectorAll('#choices-container .c-note'); notes.forEach(function (x) { x.style.display = 'block'; });
-      if (tpFull) { more.innerText = '▲ 收起，回到選項'; more.style.display = 'block'; return; }
-      const cs = document.querySelectorAll('#choices-container button[onclick*=selectChoice]'); if (!cs.length) return;
-      const over = function () { return cs[cs.length - 1].getBoundingClientRect().bottom + box.scrollTop + 4 - box.getBoundingClientRect().bottom; };
-      if (over() <= 0) return;
-      const LH = 26, pad = 10, full = pr.offsetHeight; let hid = false;
-      more.innerText = '▼ 展開全文'; more.style.display = 'block';
-      const cut = function (min) { pr.style.maxHeight = ''; const n = Math.max(min, Math.floor((pr.offsetHeight - Math.max(0, over()) - pad) / LH)); if (n * LH + pad < full) pr.style.maxHeight = n * LH + pad + 'px'; };
-      cut(5);
-      if (over() > 0) { notes.forEach(function (x) { x.style.display = 'none'; }); cut(5); }
-      if (over() > 0) { side.forEach(function (x) { x.style.display = 'none'; }); hid = side.length > 0; cut(3); }
-      if (!pr.style.maxHeight && !hid) more.style.display = 'none';
-      else more.innerText = '▼ 展開全文' + (hid ? '、觀察與警告' : '');
-      pr.scrollTop = 0;
+      const cs = document.querySelectorAll('#choices-container button[onclick*=selectChoice]'); if (!cs.length) { tpEdges(); return; }
+      // 選項下方留一條給「往下滑」提示
+      const over = function () { return cs[cs.length - 1].getBoundingClientRect().bottom + box.scrollTop + 28 - box.getBoundingClientRect().bottom; };
+      if (over() > 0) {
+        const LH = 26, pad = 10, full = pr.offsetHeight; let hid = false;
+        more.innerText = '▼ 展開全文'; more.style.display = 'block';
+        const cut = function (min) { pr.style.maxHeight = ''; const n = Math.max(min, Math.floor((pr.offsetHeight - Math.max(0, over()) - pad) / LH)); if (n * LH + pad < full - 8) pr.style.maxHeight = n * LH + pad + 'px'; };
+        cut(5);
+        if (over() > 0) { notes.forEach(function (x) { x.style.display = 'none'; }); cut(5); }
+        if (over() > 0) { side.forEach(function (x) { x.style.display = 'none'; }); hid = side.length > 0; cut(3); }
+        if (!pr.style.maxHeight && !hid) more.style.display = 'none';
+        else more.innerText = '▼ 展開全文' + (hid ? '、觀察與警告' : '');
+      }
+      tpEdges();
     }
-    function tpMore() { tpFull = !tpFull; fitTicket(); $('tp-body').scrollTop = 0; }
+    function tpMore() {
+      const side = [$('ticket-trait'), $('ticket-conflict')].filter(function (x) { return x && x.textContent !== ''; }).map(function (x) { return x.textContent; });
+      openSheet($('ticket-sender').innerText, [$('ticket-prayer').innerText].concat(side).join('\n\n'));
+    }
+    // 工單頁不可分割的區塊（位置以內文頂端為 0）；故事以一行為單位
+    function tpUnits() {
+      const box = $('tp-body'), y0 = box.getBoundingClientRect().top - box.scrollTop, U = [];
+      const add = function (e) { const r = e.getBoundingClientRect(); if (r.height) U.push({ t: r.top - y0, b: r.bottom - y0, e: e }); };
+      add($('tp-extra'));
+      [].forEach.call($('ticket-card').children, function (e) {
+        if (e.id !== 'ticket-prayer') { add(e); return; }
+        const r = e.getBoundingClientRect(), n = Math.round((r.height - 10) / 26);
+        for (let i = 0; i < n; i++) U.push({ t: r.top - y0 + (i ? 9 + i * 26 : 0), b: i === n - 1 ? r.bottom - y0 : r.top - y0 + 9 + (i + 1) * 26, e: e });
+      });
+      [].forEach.call($('choices-container').parentNode.children, function (e) { if (e.id === 'choices-container') [].forEach.call(e.children, add); else if (e.id !== 'tp-pad') add(e); });
+      return U.sort(function (a, b) { return a.t - b.t; });
+    }
+    // 上緣停在區塊開頭、下緣蓋住只露一半的區塊，文字和按鈕都不會切半
+    function tpEdges() {
+      const box = $('tp-body'), cv = $('tp-cover'), pad = $('tp-pad'); if (!box || !cv || !state.tpOpen) return;
+      const U = tpUnits(), H = box.clientHeight; if (!U.length) return;
+      const end = U[U.length - 1].b + 12, M = end - H, cut = U.find(function (u) { return u.t - 4 < M - 1 && u.b > M + 1; });
+      pad.style.height = (M > 0 && cut ? Math.ceil(cut.b + 5 - M) : 0) + 'px';
+      const vb = box.scrollTop + H, i = U.findIndex(function (u) { return u.t < vb - 1 && u.b > vb + 1; });
+      let h = 0, next = i >= 0 ? U[i] : U.find(function (u) { return u.t >= vb - 1; });
+      if (next && i >= 0 && next.b - next.t < H * 0.6) h = vb - next.t + 2;
+      else if (next && i < 0) { const pv = U.filter(function (u) { return u.b <= vb + 1; }).pop(); h = Math.max(0, vb - pv.b - 3); }
+      cv.style.display = h > 0 ? 'flex' : 'none'; cv.style.height = Math.ceil(h) + 'px';
+      if (h > 0) {
+        const left = U.filter(function (u) { return u.t >= next.t && /selectChoice/.test(u.e.getAttribute('onclick') || ''); }).length;
+        cv.innerText = h < 18 ? '' : '▼ 往下滑：' + (next.e.id === 'ticket-prayer' ? '故事與選項' : left ? '還有 ' + left + ' 個選項' : '其他手段');
+      }
+    }
+    function tpNext() { const box = $('tp-body'); box.scrollTo({ top: box.scrollTop + box.clientHeight * 0.6, behavior: 'smooth' }); }
+    let snapTimer = 0, snapFrom = 0, touching = false;
+    function tpScroll() {
+      tpEdges(); clearTimeout(snapTimer);
+      snapTimer = setTimeout(tpSnap, 110);
+    }
+    function tpSnap() {
+      if (touching || !state.tpOpen) return;
+      const box = $('tp-body'), y = box.scrollTop, down = y >= snapFrom, U = tpUnits();
+      const c = U.find(function (u) { return u.t - 3 < y - 1 && u.b > y + 1; });
+      let to = y;
+      if (c) { const nx = U.find(function (u) { return u.t >= c.b - 1; }); to = down && nx ? nx.t - 4 : c.t - 4; }
+      if (to < 12) to = 0;
+      snapFrom = to;
+      if (Math.abs(to - y) > 1) box.scrollTo({ top: to, behavior: 'smooth' });
+    }
     function tpMove(open) {
       // 只帶主動技能過來；擅長／禁忌每個選項都有標，天賦在主畫面看
       ['skill-bar'].forEach(function (id) {
@@ -11386,35 +11477,67 @@
     function tpOpen() {
       if (!state || state.over) return;
       tpInit();
-      $('view-ticket').style.display = 'flex'; $('tp-body').scrollTop = 0; state.tpOpen = true; tpFull = false; updateMarquee(); $('view-ticket').style.bottom = $('game-footer').offsetHeight + 'px'; tpMove(true); tpStat(); placeToast(); fitTicket();
+      $('view-ticket').style.display = 'flex'; $('tp-body').scrollTop = 0; state.tpOpen = true; snapFrom = 0; touching = false; updateMarquee(); $('view-ticket').style.bottom = $('game-footer').offsetHeight + 'px'; tpMove(true); tpStat(); placeToast(); fitTicket();
     }
     function tpClose() {
       tpInit();
       $('view-ticket').style.display = 'none'; $('main-scroll').scrollTop = 0; state.tpOpen = false; updateMarquee(); tpMove(false); tpUpdate(); placeToast(); layoutHome();
       const lb = $('last-result-box'); if (lb && lb.style.display !== 'none') { lb.style.animation = 'none'; void lb.offsetWidth; lb.style.animation = 'rivalPulse 1.2s ease-in-out 2'; lb.style.border = '1px solid #fbbf24'; }
     }
-    // 結果卡只佔需要的高度，剩下的空間放「接下來要注意」；空間太小就不顯示
+    // 結果卡不捲動：放得下就全放，放不下就依序省略來源明細、空行與教學，再收短故事，完整內容用「看完整結果」開
+    function resultMore() { openSheet($('last-result-head').innerText, $('last-result-text').textContent); }
+    function drawResult(level, z) {
+      const box = $('last-result-box'), view = $('last-result-view'), LH = Math.round(z * (z > 13 ? 1.75 : 1.5));
+      let L = $('last-result-text').textContent.split('\n');
+      if (level > 0) L = L.filter(function (x) { return x.indexOf('　・') !== 0; });
+      if (level > 1) {
+        const notes = L.filter(function (x) { return x.indexOf('▸') === 0; });
+        L = L.filter(function (x) { return x.trim() && x.indexOf('💡') !== 0 && (x.indexOf('▸') !== 0 || x === notes[notes.length - 1]); });
+        // 空間不夠時，重點（剛做的操作、各教派動盪、總變動）排前面
+        const key = L.filter(function (x) { return /^(▸|・教派動盪|📌)/.test(x); }), at = L.findIndex(function (x) { return x.indexOf('📊') === 0; });
+        if (at >= 0) { L = L.filter(function (x) { return key.indexOf(x) < 0; }); L.splice.apply(L, [at + 1, 0].concat(key)); }
+      }
+      box.style.fontSize = z + 'px'; box.style.lineHeight = LH + 'px';
+      $('last-result-more').style.display = level ? 'block' : 'none';
+      let k = L.findIndex(function (x) { return /^(🎲|📊|⏱|📌|▸)/.test(x); }); if (k < 1) k = L.length;
+      view.innerHTML = '<div></div><div></div>';
+      const a = view.children[0], b = view.children[1];
+      a.textContent = L.slice(0, k).join('\n'); b.textContent = L.slice(k).join('\n');
+      const over = function () { return box.scrollHeight - box.clientHeight; };
+      if (level > 2) [[a, 2], [b, 1]].forEach(function (p) {
+        if (over() <= 0) return;
+        const n = Math.max(p[1], Math.floor((p[0].offsetHeight - over()) / LH));
+        p[0].style.cssText = 'display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; -webkit-line-clamp:' + n + ';';
+      });
+      return over() <= 0;
+    }
+    // 剩下的空間放「接下來要注意」；空間太小就不顯示
     let layoutTimer = 0;
     function layoutHome() {
       if (!window._tpDone || layoutTimer) return;
       layoutTimer = requestAnimationFrame(function () {
         layoutTimer = 0;
-        const info = $('home-info'), lr = $('last-result-box').style.display === 'none' ? $('home-tip') : $('last-result-box');
+        const res = $('last-result-box').style.display !== 'none', info = $('home-info'), lr = res ? $('last-result-box') : $('home-tip');
         if (!info || !state.stats || lr.style.display === 'none') { if (info) info.style.display = 'none'; return; }
+        if (!$('view-home').offsetHeight) return;
         info.innerHTML = '<div style="font-weight:900; color:#7dd3fc;">📌 接下來要注意</div>' + homeInfoLines().map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('');
+        const draw = function (z) {
+          if (res) return drawResult(0, z);
+          lr.style.fontSize = z + 'px'; lr.style.lineHeight = z > 13 ? 1.8 : z > 12 ? 1.65 : 1.5;
+          return lr.scrollHeight <= lr.clientHeight + 1;
+        };
         lr.style.flex = '0 1 auto'; info.style.display = 'block';
         // 內容少就把字放大，把空白填起來；內容多就用最小字級
-        const fit = function () {
-          [16, 15, 14, 13, 12].some(function (z) {
-            lr.style.fontSize = info.style.fontSize = z + 'px';
-            lr.style.lineHeight = info.style.lineHeight = z > 13 ? 1.8 : z > 12 ? 1.65 : 1.5;
-            return lr.scrollHeight <= lr.clientHeight + 1 && info.scrollHeight <= info.clientHeight + 1;
-          });
-        };
-        fit();
+        const ok = [16, 15, 14, 13, 12].some(function (z) {
+          info.style.fontSize = z + 'px'; info.style.lineHeight = z > 13 ? 1.8 : z > 12 ? 1.65 : 1.5;
+          return draw(z) && info.scrollHeight <= info.clientHeight + 1;
+        }) || draw(12);
         // 放不下的行整行拿掉，不要切半
         while (info.children.length > 1 && info.scrollHeight > info.clientHeight) info.removeChild(info.lastChild);
-        if (info.children.length < 2) { info.style.display = 'none'; lr.style.flex = '1 1 0'; fit(); }
+        if (ok && info.children.length > 1) return;
+        info.style.display = 'none'; lr.style.flex = '1 1 0';
+        if ([16, 15, 14, 13, 12].some(draw) || !res) return;
+        drawResult(1, 13) || drawResult(1, 12) || drawResult(2, 12) || drawResult(3, 12);
       });
     }
     function homeInfoLines() {
@@ -11440,7 +11563,7 @@
       const el = $('last-result-text'), t = el && el.textContent;
       if (!t || t.indexOf('📍 現在：') < 0) return;
       const n = t.replace(/\n*📍 現在：[^\n]*/g, '') + '\n' + nowLine(), same = function (x) { return x.replace(/魔力/g, '神力'); };
-      if (same(n) !== same(t)) el.textContent = n;
+      if (same(n) !== same(t)) { el.textContent = n; layoutHome(); }
     }
     function nowLine() { return '📍 現在：⚡神力 ' + state.stats.mana + '　🔥信仰 ' + state.stats.faith + '　⚖️混沌 ' + state.stats.chaos + '　⛓️因果債 ' + state.karmaDebt; }
     function tpReset() { if (window._tpDone) tpClose(); tpUpdate(); }
@@ -11521,7 +11644,7 @@
       bar.innerHTML = sk.map(function (s, i) {
         const left = Math.max(0, (state.skillReady[i] || 0) - state.turn);
         const off = left > 0 || state.stats.mana < s.cost;
-        return '<button type="button" onclick="window.askSkill(' + i + ')" style="flex:1; min-width:0; font-size:11px; font-weight:bold; padding:6px 4px; border-radius:10px; border:1px solid ' + (off ? '#3f3f46' : '#38bdf8') + '; background:' + (off ? 'rgba(39,39,42,0.7)' : 'rgba(12,74,110,0.45)') + '; color:' + (off ? '#71717a' : '#bae6fd') + '; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+        return '<button type="button" onclick="window.askSkill(' + i + ')" style="flex:1; min-width:0; font-size:11px; font-weight:bold; padding:6px 4px; border-radius:10px; border:1px solid ' + (off ? '#3f3f46' : '#38bdf8') + '; background:' + (off ? 'rgba(39,39,42,0.7)' : 'rgba(12,74,110,0.45)') + '; color:' + (off ? '#71717a' : '#bae6fd') + '; cursor:pointer; line-height:1.3;">' +
           esc(s.icon + s.name) + (left > 0 ? '（冷卻' + left + '）' : '（-' + s.cost + '⚡）') + '</button>' +
           '<button type="button" onclick="window.skillInfo(' + i + ')" aria-label="技能說明" style="flex:0 0 34px; font-size:14px; font-weight:900; border-radius:10px; border:1px solid #52525b; background:rgba(39,39,42,0.9); color:#e4e4e7; cursor:pointer;">ⓘ</button>';
       }).join('');
@@ -11963,7 +12086,7 @@
       const bar = $('talent-bar'); if (!bar) return;
       const r = state.role || {}, tn = tierNow(), chips = [];
       const chip = function (k, label, on, used, perk) {
-        return '<button type="button" onclick="window.showTalent(\'' + k + '\')" style="flex:1 1 auto; min-width:0; font-size:10px; font-weight:bold; padding:4px 6px; border-radius:8px; cursor:pointer; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border:1px solid ' +
+        return '<button type="button" onclick="window.showTalent(\'' + k + '\')" style="flex:1 1 auto; min-width:0; font-size:10px; font-weight:bold; padding:4px 6px; border-radius:8px; cursor:pointer; line-height:1.3; border:1px solid ' +
           (on ? (perk ? '#a78bfa' : '#34d399') : '#3f3f46') + '; background:' + (on ? (perk ? 'rgba(76,29,149,0.35)' : 'rgba(6,78,59,0.35)') : 'rgba(24,24,27,0.7)') +
           '; color:' + (on ? (perk ? '#ddd6fe' : '#a7f3d0') : '#71717a') + '; opacity:' + (used ? 0.55 : 1) + ';">' + esc(label) + '</button>';
       };
@@ -12112,7 +12235,7 @@
         effects = [{ kind: ia.amulet, power: power }];
         if (ib.amulet === ia.amulet) effects[0].power += power;
         else effects.push({ kind: ib.amulet, power: power });
-        aname = (state.role.name || '神魔') + '專屬・' + nameA + '×' + nameB;
+        aname = (roleShow(state.role.name) || '神魔') + '專屬・' + nameA + '×' + nameB;
       }
       const amulet = { name: aname, effects: effects };
 
@@ -12485,7 +12608,7 @@
     window.buyShop = buyShop;
     window.askSkill = askSkill; window.backHome = backHome; window.discardItem = discardItem;
     window.skillInfo = skillInfo;
-    window.tpMore = tpMore;
+    window.tpMore = tpMore; window.closeSheet = closeSheet; window.sheetFade = sheetFade; window.resultMore = resultMore; window.tpNext = tpNext;
     window.toggleDetail = toggleDetail; window.closeDetail = closeDetail;
     window.hideTut = hideTut;
     window.showBoon = showBoon;
