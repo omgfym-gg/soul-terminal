@@ -345,12 +345,15 @@
 
     <!-- 5. 遊戲結束結算框 -->
     <div id="modal-gameover" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.95); z-index:40; align-items:center; justify-content:center; padding:20px;">
-      <div style="background:linear-gradient(to bottom, #18181b, #000); width:100%; border-radius:24px; padding:24px; border:2px solid rgba(245,158,11,0.6); text-align:center; box-sizing:border-box; max-height:100%; overflow-y:auto;">
-        <div style="font-size:36px; margin-bottom:8px;" id="end-icon">🏆</div>
-        <div style="font-size:16px; font-weight:900; color:#fcd34d; margin-bottom:8px;" id="end-title">結算報告</div>
-        <blockquote style="font-size:12px; color:#d4d4d8; line-height:1.5; background:rgba(0,0,0,0.6); padding:14px; border-radius:12px; border:1px solid #27272a; font-style:italic; margin:0 0 16px 0;" id="end-text">評語載入中...</blockquote>
-        <button type="button" onclick="window.playAgain()" style="width:100%; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">🔥 再開一局虐待自己（同陣營）</button>
-        <button type="button" onclick="window.goHome()" style="width:100%; margin-top:8px; padding:12px; border-radius:16px; background:#27272a; color:#e4e4e7; font-weight:900; font-size:13px; border:1px solid #52525b; cursor:pointer;">🏠 回首頁</button>
+      <div style="background:linear-gradient(to bottom, #18181b, #000); width:100%; border-radius:24px; padding:16px; border:2px solid rgba(245,158,11,0.6); text-align:center; box-sizing:border-box; max-height:100%; display:flex; flex-direction:column;">
+        <div style="flex:0 0 auto; font-size:30px; line-height:1.2; margin-bottom:4px;" id="end-icon">🏆</div>
+        <div style="flex:0 0 auto; font-size:16px; font-weight:900; color:#fcd34d; margin-bottom:8px;" id="end-title">結算報告</div>
+        <div style="flex:0 1 auto; min-height:0; display:flex; flex-direction:column; background:rgba(0,0,0,0.6); padding:10px 12px 4px; border-radius:12px; border:1px solid #27272a; margin:0 0 10px 0;">
+          <blockquote class="no-scrollbar" onscroll="window.endFade()" style="flex:0 1 auto; min-height:0; overflow-y:auto; margin:0; font-size:12px; color:#d4d4d8; line-height:1.5; font-style:italic;" id="end-text">評語載入中...</blockquote>
+          <div id="end-hint" style="flex:0 0 auto; font-size:11px; line-height:18px; color:#7dd3fc;">▼ 往下滑看更多</div>
+        </div>
+        <button type="button" onclick="window.playAgain()" style="flex:0 0 auto; width:100%; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">🔥 再開一局虐待自己（同陣營）</button>
+        <button type="button" onclick="window.goHome()" style="flex:0 0 auto; width:100%; margin-top:8px; padding:12px; border-radius:16px; background:#27272a; color:#e4e4e7; font-weight:900; font-size:13px; border:1px solid #52525b; cursor:pointer;">🏠 回首頁</button>
       </div>
     </div>
 
@@ -473,6 +476,17 @@
     };
     // 手段標籤：每個選項都有一種「手段」，身分會讓某些手段更便宜、某些成為禁忌
     const TAGS = ['慈悲', '暴力', '賄賂', '欺騙', '奉獻', '放任', '煽動', '規矩'];
+    // 顯示用：換成各陣營的用詞，並把常用詞、「數字＋單位」黏住，換行時不會拆成兩半
+    const GLUE_WORDS = /因果債|轉生點數|成功率|已讀不回|新興宗教|新宗教|社畜|邪教|教派|教團|神力|魔力|信仰|混沌|動盪|回合|供品|成就|考績|天賦|技能|禁忌/g;
+    function glue(v) { return Array.from(v).join('\u2060'); }
+    function showWords(v) {
+      if (!/[\u4e00-\u9fff]/.test(v)) return v;
+      const J = '\u2060';
+      v = state && state.camp === 'GOD' ? v.split('邪教').join('新興宗教') : v.split('神力').join('魔力');
+      return v.replace(/(神力|魔力|信仰|混沌|因果債|動盪|滿|第) (?=[+\-±]?\d)/g, '$1\u00a0')
+        .replace(/(\d) ?(?=(?:個|回合|次|天|點|級|筆|種)(?!\u2060))/g, function (m, d) { return d + (m.length > 1 ? '\u00a0' : J); })
+        .replace(GLUE_WORDS, function (x) { return x.split('').join(J); });
+    }
     function cw() { return (typeof state !== 'undefined' && state && state.camp === 'GOD') ? '新宗教' : '邪教'; }
     const TAG_ICON = { '慈悲': '🕊️', '暴力': '👊', '賄賂': '💰', '欺騙': '🎭', '奉獻': '🙏', '放任': '🛌', '煽動': '📣', '規矩': '📏' };
     // 平衡參數：gain＝主目標收益倍率；opp＝反向數值增幅倍率；regen＝每回合回神力；decay＝主目標每回合自然流失；hiDecay＝主目標到門檻後多掉的點數；godCool＝神界混沌每回合回落；demonGain＝魔界主目標收益再乘的倍率
@@ -610,7 +624,7 @@
         if (!r || !r.text || peekRun()) return false;
         state.camp = r.camp === 'DEMON' ? 'DEMON' : 'GOD'; state.over = true;
         $('end-icon').innerText = r.icon; $('end-title').innerText = r.title; $('end-text').innerText = r.text;
-        $('modal-intro').style.display = 'none'; $('modal-gameover').style.display = 'flex';
+        $('modal-intro').style.display = 'none'; $('modal-gameover').style.display = 'flex'; $('end-text').scrollTop = 0; endFade();
         return true;
       } catch (e) { return false; }
     }
@@ -726,10 +740,12 @@
       $('sheet-title').innerText = title; $('sheet-text').textContent = text;
       $('modal-sheet').style.display = 'flex'; $('sheet-text').scrollTop = 0; sheetFade();
     }
-    function sheetFade() {
-      const e = $('sheet-text'), up = e.scrollTop > 2, dn = e.scrollTop + e.clientHeight < e.scrollHeight - 2;
+    function sheetFade() { edgeFade($('sheet-text'), $('sheet-hint')); }
+    function endFade() { edgeFade($('end-text'), $('end-hint')); }
+    function edgeFade(e, hint) {
+      const up = e.scrollTop > 2, dn = e.scrollTop + e.clientHeight < e.scrollHeight - 2;
       e.style.webkitMaskImage = e.style.maskImage = 'linear-gradient(to bottom, ' + (up ? 'transparent, #000 36px' : '#000') + ', ' + (dn ? '#000 calc(100% - 36px), transparent' : '#000') + ')';
-      $('sheet-hint').style.visibility = dn ? 'visible' : 'hidden';
+      hint.style.visibility = dn ? 'visible' : 'hidden';
     }
     function closeSheet() { $('modal-sheet').style.display = 'none'; }
     function uiConfirm(msg, onYes) { openDialog(msg, onYes); }
@@ -7839,7 +7855,7 @@
       const v = CULT_RIOTS[k];
       return fillItems(tkn('' + c.name + '集會所', state.camp === 'DEMON' ? '教內的黑袍執事' : '教內長老', v.p.replace('{c}', c.name),
         '放任會失控，鎮壓會寒了人心。', [
-          ch('規矩', '頒布教規整頓', '動盪降到 15，失手降到 40（回合末照常 +' + cultGrow(c.lv) + '）', 10, 8, 4, false, v.r[0]),
+          ch('規矩', '頒布教規整頓', '動盪降到 15，失手降到 40（回合末照常 +' + cultGrowOn(c, curEvent()) + '）', 10, 8, 4, false, v.r[0]),
           ch('暴力', '強制解散教團', '邪教消失', 8, 6, 10, false, v.r[1]),
           ch('放任', '默許擴張', '邪教 Lv+1，動盪降到 50', 3, -2, 8, false, v.r[2])]));
     }
@@ -8008,6 +8024,17 @@
     }
     function cultsFullFor(name) { return state.cults.length >= 4 && !state.cults.some(function (c) { return c.name === name; }); }
     function removeCult(c) { state.cults = state.cults.filter(x => x !== c); }
+    // 教派消失一定留紀錄：結果卡、提示列、每日考績、經營面板、結算都從這裡寫
+    function killCult(c, why) {
+      removeCult(c);
+      (state.cultGone = state.cultGone || []).push({ n: c.name, lv: c.lv, d: dayNo(), t: turnInDay(), why: why });
+      toast('💥 ' + c.name + '消失：' + why);
+      return '\n💥 ' + cw() + '消失：' + c.name + 'Lv' + c.lv + '，' + why;
+    }
+    function goneText(x) { return x.n + 'Lv' + x.lv + '（第 ' + x.d + ' 天第 ' + x.t + ' 回合，' + x.why + '）'; }
+    // 遇到「教派動盪 ×2」的日子，實際增量要乘上去；各處標示都用這裡
+    function cultGrowOn(c, ev) { return cultGrow(c.lv) * (ev && ev.cultMult ? 2 : 1); }
+    function growTag(ev) { return ev && ev.cultMult ? '（' + ev.name + ' ×2）' : ''; }
     function moodOf(tag) {
       return { '慈悲': 'grateful', '規矩': 'grateful', '奉獻': 'cultist', '賄賂': 'cultist', '煽動': 'cultist', '放任': 'vengeful', '暴力': 'vengeful', '欺騙': 'vengeful' }[tag] || 'vengeful';
     }
@@ -8321,7 +8348,7 @@
       state.over = false;
       if (!isReroll) state.rerolled = !!(state.bootRerolled && state.bootRerolled[camp]);
       state.turn = 0; state.ticketNo = 0; state.prefetch = null; state.lastCultTurn = null; state.lastCultTxt = null;
-      state.inventory = []; state.cults = []; state.cultSeq = 0; state.cultAcc = 0; state.oppAcc = 0; state.amulets = [];
+      state.inventory = []; state.cults = []; state.cultGone = []; state.cultSeq = 0; state.cultAcc = 0; state.oppAcc = 0; state.amulets = [];
       state.karma = []; state.karmaDebt = 0; state.karmaSeq = 0; state.returns = [];
       state.boons = []; state.strikes = 0; state.grades = []; state.review = null; state.currentTicket = null;
       state.lastChange = ''; state.led = null;
@@ -8589,7 +8616,7 @@
     function gainLine(c, e) {
       const p = [], full = state.inventory.length >= invCap(), no = c.newCult && cultsFullFor(c.newCult);
       if (c.gainItem) p.push('<span style="color:#34d399;">🎁' + esc(c.gainItem) + '（' + giftShort(c.gainItem) + '）' + (full ? '<span style="color:#fca5a5;">（背包已滿，拿不到）</span>' : '') + '</span>');
-      if (c.newCult) p.push('<span style="color:#e879f9;">📢' + (no ? cw() + '已滿 4 個，不會成立' : (state.cults.some(function (x) { return x.name === c.newCult; }) ? '擴張' : '創立') + cw() + esc(c.newCult)) + '</span>');
+      if (c.newCult) p.push('<span style="display:inline-block; color:#e879f9;">📢' + (no ? cw() + '已滿 4 個，' + esc(c.newCult) + '不會成立' : (state.cults.some(function (x) { return x.name === c.newCult; }) ? '擴張' : '創立') + cw() + esc(c.newCult)) + '</span>');
       return p.length ? '<div style="font-size:12px; line-height:1.5;">' + Math.round(e.p * 100) + '% 得 ' + p.join('　') + '</div>' : '';
     }
 
@@ -8670,12 +8697,13 @@
 
       html += '<div style="font-size:10px; color:#71717a; margin:4px 0 0 0;">— 其他手段（寫「不耗回合」的可先做再選）—</div>';
       const lim = LIMITS[state.camp], rc = hasBoon('master') ? 6 : 10, ra = hasBoon('master') ? 16 : 12;
-      html += '<button type="button" onclick="window.restoreOrder()" style="width:100%; text-align:left; padding:10px 12px; border-radius:14px; border:1px dashed #0369a1; background:rgba(12,74,110,0.25); cursor:pointer; color:#bae6fd;">' +
-        '<div style="font-weight:900; font-size:12px;">' + (state.camp === 'GOD' ? '🧹 平息混沌（混沌 -' + ra + '）' : '🎭 收斂鋒芒（信仰 -' + ra + '）') + '</div>' +
-        '<div style="font-size:10px; color:#7dd3fc;">耗 ' + rc + ' 神力（不耗回合）。只降' + lim.name + '，不降' + cw() + '動盪</div></button>';
-      html += '<button type="button" onclick="window.ignoreTicket()" style="width:100%; text-align:left; padding:10px 12px; border-radius:14px; border:1px dashed #52525b; background:rgba(24,24,27,0.9); cursor:pointer; color:#d4d4d8;">' +
-        '<div style="font-weight:900; font-size:12px;">📵 已讀不回（耗 1 回合）</div>' +
-        '<div style="font-size:10px; color:#a1a1aa;">不耗神力</div></button>';
+      const ab = 'flex:1 1 0; min-width:0; text-align:left; padding:8px 10px; border-radius:14px; cursor:pointer; ';
+      html += '<div id="other-row" style="display:flex; gap:6px;"><button type="button" onclick="window.restoreOrder()" style="' + ab + 'border:1px dashed #0369a1; background:rgba(12,74,110,0.25); color:#bae6fd;">' +
+        '<div style="font-weight:900; font-size:12px;">' + (state.camp === 'GOD' ? '🧹 平息混沌 -' + ra : '🎭 收斂鋒芒，信仰 -' + ra) + '</div>' +
+        '<div style="font-size:10px; line-height:1.4; color:#7dd3fc;">耗 ' + rc + ' 神力（不耗回合）<br>不降' + cw() + '動盪</div></button>' +
+        '<button type="button" onclick="window.ignoreTicket()" style="' + ab + 'border:1px dashed #52525b; background:rgba(24,24,27,0.9); color:#d4d4d8;">' +
+        '<div style="font-weight:900; font-size:12px;">📵 已讀不回</div>' +
+        '<div style="font-size:10px; line-height:1.4; color:#a1a1aa;">耗 1 回合，不耗神力' + (ticket.kind === 'cult' ? '<br><span style="color:#fca5a5;">這個' + cw() + '會崩解消失</span>' : '') + '</div></button></div>';
       if (state.inventory.length >= invCap()) html += '<div style="padding:10px 12px; border-radius:14px; border:1px dashed #b45309; font-size:12px; color:#fcd34d;">🎒 背包滿了，點一個丟掉騰出空位（不耗回合）' +
         '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' + state.inventory.map(function (it, i) { return '<button type="button" onclick="window.discardItem(' + i + ')" style="padding:8px 10px; font-size:12px; font-weight:bold; border-radius:10px; border:1px solid #52525b; background:#27272a; color:#e4e4e7; cursor:pointer;">🗑️ ' + (it.rotten ? '☠️' : '') + esc(it.name) + (it.rotten ? '（已變質）' : '') + '</button>'; }).join('') + '</div></div>';
       const giftSeen = {};
@@ -8776,13 +8804,13 @@
         else if (fx === 'embrace' && failed) { c.unrest = Math.max(50, c.unrest); extra += '（失手了，' + c.name + '沒能擴張，動盪 ' + c.unrest + '）'; }
         else if (fx === 'embrace') { c.lv = Math.min(3, c.lv + 1); c.unrest = 50; extra += '（' + c.name + '擴張到 Lv' + c.lv + '，動盪 50）'; }
         else if (fx === 'dissolve' && failed) { c.unrest = Math.max(0, c.unrest - 10); extra += '（失手了，' + c.name + '沒被解散，動盪降到 ' + c.unrest + '）'; }
-        else if (fx === 'dissolve') { removeCult(c); extra += '（' + c.name + '被解散了）'; }
+        else if (fx === 'dissolve') extra += killCult(c, '暴動時被你解散');
         else {
-          removeCult(c);
+          const gone = killCult(c, '暴動時沒處理，自行崩解');
           if (state.camp === 'DEMON') { state.stats.chaos = clamp(state.stats.chaos - 8, 0, 100); }
           else state.stats[LIMITS[state.camp].stat] = clamp(state.stats[LIMITS[state.camp].stat] + 8, 0, 100);
           karmaUp(6);
-          extra += '（' + c.name + '自行崩解，餘波讓' + (state.camp === 'DEMON' ? '混沌 -8' : LIMITS[state.camp].name + ' +8') + '、因果債上升）';
+          extra += gone + '（餘波讓' + (state.camp === 'DEMON' ? '混沌 -8' : LIMITS[state.camp].name + ' +8') + '、因果債上升）';
         }
       }
       return extra;
@@ -8800,13 +8828,17 @@
       if (e.karma) s += '，但會加因果債';
       return s;
     }
-    function selectChoice(idx) {
+    function selectChoice(idx, sure) {
       if (state.busy || state.over || !state.currentTicket) return;
       const t = state.currentTicket;
       const choice = t.choices[idx];
       if (!choice) return;
       const e = effChoice(choice, t);
       if (e.mana > state.stats.mana) { uiAlert('神力不足！'); return; }
+      if (choice.newCult && cultsFullFor(choice.newCult) && !sure) {
+        openDialog('📢 ' + cw() + '已滿 4 個\n\n這個選項不會創立' + choice.newCult + '，其他效果照常。現有的 4 個都會留著：\n' + state.cults.map(function (c) { return '・' + cultStat(c); }).join('\n') + '\n\n想換成新的，先按「先不選」，到主畫面的「' + cw() + '」解散一個（不耗回合），再回來選。', function () { selectChoice(idx, true); }, '照樣選', '先不選');
+        return;
+      }
 
       beginTurn('「' + inq(choice.title) + '」');
       let bonusTxt = '';
@@ -8927,9 +8959,10 @@
       evaluateEnding();
     }
 
-    function ignoreTicket() {
+    function ignoreTicket(sure) {
       if (state.busy || state.over || !state.currentTicket) return;
       const t = state.currentTicket;
+      if (t.kind === 'cult' && t.cult && sure !== true) { uiConfirm('📢 ' + t.cult.name + '正在暴動。\n\n已讀不回會讓它自行崩解、永久消失，確定嗎？', function () { ignoreTicket(true); }); return; }
       beginTurn('已讀不回');
       runAct('已讀不回');
       state.stats.faith = clamp(state.stats.faith - 8, 0, 100);
@@ -8972,7 +9005,7 @@
       const t = state.currentTicket, info = offeringInfo(item.name);
       const sName = String(t.sender).replace(/（.*?）/g, '').trim();
       const fx = giftFxEff(info, item.rotten), gk = giftKarma(item.rotten);
-      uiConfirm('把「' + item.name + (item.rotten ? '（已變質）' : '') + '」賜給 ' + sName + '？（會用掉 1 回合）\n即時：' + giftFxText(info, item.rotten) +
+      uiConfirm((t.kind === 'cult' && t.cult ? '⚠️ ' + t.cult.name + '正在暴動，賜供品不會平息它，這個' + cw() + '會自行崩解消失。\n\n' : '') + '把「' + item.name + (item.rotten ? '（已變質）' : '') + '」賜給 ' + sName + '？（會用掉 1 回合）\n即時：' + giftFxText(info, item.rotten) +
         (item.rotten ? '\n☠ 變質供品：' + (state.camp === 'DEMON' ? '混沌比較少、信仰比較多' : '信仰比較少、混沌比較多') + '，因果債也比較重。' : '') + '\n因果債 +' + gk + (t.kind === 'cast' ? '。對方會記得這份供品，故事會往下一幕走。' : '，之後會留下「' + info.label + '」後遺症，過幾回合爆發成後果工單，處理後對方還可能回來找你。'), function () {
       if (state.busy || state.over || state.inventory[idx] !== item) return;
       const prompt = '你是《神魔社畜模擬器》主機。繁體中文輸出。\n' +
@@ -9183,7 +9216,7 @@
           let inc = 0;
           state.cults.forEach(function (c) {
             inc += cultIncome(c);
-            c.unrest = Math.min(100, c.unrest + cultGrow(c.lv) * (ev.cultMult ? 2 : 1));
+            c.unrest = Math.min(100, c.unrest + cultGrowOn(c, ev));
           });
           state.cultAcc += inc;
           const whole = Math.floor(state.cultAcc);
@@ -9195,7 +9228,7 @@
           const ok = LIMITS[state.camp].stat;
           if (!(TL().freezeUntil >= state.turn)) state.stats[ok] = clamp(state.stats[ok] + ow, 0, 100);
         });
-        state.cults.forEach(function (c, i) { lines.push('教派動盪：' + c.name + 'Lv' + c.lv + ' ' + u0[i] + '→' + c.unrest + '（' + sgn(c.unrest - u0[i]) + '）'); });
+        state.cults.forEach(function (c, i) { lines.push('教派動盪：' + c.name + 'Lv' + c.lv + ' ' + u0[i] + '→' + c.unrest + '（' + sgn(c.unrest - u0[i]) + (ev.cultMult ? '，' + ev.name + ' ×2' : '') + '）'); });
       }
       if (ev.oppTick && !(ev.oppTick > 0 && TL().freezeUntil >= state.turn)) {
         step('事件影響', function () {
@@ -9297,7 +9330,8 @@
         '【' + winName() + '】' + w + '　考績線 ' + q + '　（差 ' + sgn(w - q) + '）<br>' +
         '下班時：⚡神力 ' + b0.mana + '　🔥信仰 ' + b0.faith + '　⚖️混沌 ' + b0.chaos + '　⛓️因果債 ' + b0.karma + '<br>' +
         '<span style="color:' + col + ';">' + reward + '</span>' + (diffText(b0) ? '<br>領獎後：⚡神力 ' + state.stats.mana + '　⛓️因果債 ' + state.karmaDebt : '') +
-        state.cults.map(function (c) { return '<br>📢 ' + esc(cultStat(c)); }).join('') +
+        state.cults.map(function (c) { return '<br>📢 ' + esc(cultDayStat(c)); }).join('') +
+        (state.cultGone || []).filter(function (x) { return x.d === d; }).map(function (x) { return '<br><span style="color:#fca5a5;">💥 今天消失：' + esc(goneText(x)) + '</span>'; }).join('') +
         (state.cults.some(c => c.unrest >= 70) ? '<br><span style="color:#f87171;">⚠️ 有邪教動盪偏高，快暴動了！</span>' : '') +
         '</div>' +
         '<div style="font-size:12px; line-height:1.6; background:rgba(120,53,15,0.25); border:1px solid rgba(245,158,11,0.4); border-radius:12px; padding:10px; margin-bottom:8px;">' +
@@ -9367,7 +9401,7 @@
         html += '<div style="background:rgba(0,0,0,0.5); border:1px solid ' + (c.unrest >= 70 ? '#ef4444' : '#3f3f46') + '; border-radius:12px; padding:10px; margin-bottom:8px;">' +
           '<div style="font-weight:900; font-size:13px; color:#e9d5ff;">' + esc(c.name) + '　Lv' + c.lv + '</div>' +
           '<div style="font-size:11px; color:#a1a1aa; margin:2px 0 4px;">每回合累積 ' + winName() + ' +' + cultIncome(c).toFixed(2) + '（邪教會順帶推高反向數值）</div>' +
-          '<div style="font-size:11px; color:' + (c.unrest >= 70 ? '#f87171' : '#a1a1aa') + ';">動盪 ' + c.unrest + '/100' + '　每回合 +' + cultGrow(c.lv) * ((curEvent() || {}).cultMult ? 2 : 1) + (c.unrest >= 70 ? '　快暴動了！' : '') + '</div>' +
+          '<div style="font-size:11px; color:' + (c.unrest >= 70 ? '#f87171' : '#a1a1aa') + ';">動盪 ' + c.unrest + '/100' + '　每回合 +' + cultGrowOn(c, curEvent()) + growTag(curEvent()) + (c.unrest >= 70 ? '　快暴動了！' : '') + '</div>' +
           (c.from ? '<div style="font-size:11px; color:#a1a1aa;">來由：' + esc(c.from) + '</div>' : '') +
           '<div style="height:6px; background:#27272a; border-radius:4px; margin:3px 0 8px; overflow:hidden;"><div style="height:100%; width:' + c.unrest + '%; background:' + (c.unrest >= 70 ? '#ef4444' : '#a855f7') + ';"></div></div>' +
           (cultMsg && cultMsg.id === c.id ? '<div style="font-size:12px; font-weight:bold; color:#6ee7b7; margin-bottom:8px;">' + esc(cultMsg.t) + '</div>' : '') +
@@ -9377,6 +9411,7 @@
           '<button type="button" onclick="window.cultDissolve(' + c.id + ')" style="flex:1; padding:8px 4px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #991b1b; background:rgba(127,29,29,0.4); color:#fecaca; cursor:pointer;">🗑️解散<br><span style="font-weight:normal; font-size:10px;">不賺也不暴動<br>免費</span></button>' +
           '</div></div>';
       });
+      if ((state.cultGone || []).length) html += '<div style="font-size:11px; color:#a1a1aa; line-height:1.6; padding:4px;">💥 已消失：<br>' + state.cultGone.map(function (x) { return '・' + esc(goneText(x)); }).join('<br>') + '</div>';
       $('cults-body').innerHTML = html;
     }
     function findCult(id) { return state.cults.find(c => c.id === id); }
@@ -9404,7 +9439,7 @@
     function cultDissolve(id) {
       const c = findCult(id); if (!c || state.busy) return;
       uiConfirm('確定解散' + c.name + '嗎？收入會消失，但不再有暴動風險。', function () {
-        removeCult(c);
+        killCult(c, '你親手解散');
         updateHeaderUI(); renderCults(); updateMarquee();
       });
     }
@@ -9487,8 +9522,8 @@
       $('modal-gameover').style.display = 'flex';
       $('end-icon').innerText = icon;
       $('end-title').innerText = title;
-      $('end-text').innerText = desc + '\n\n📊 撐過 ' + Math.min(TOTAL_TURNS, state.turn + (state.turnBefore ? 1 : 0)) + ' 回合・A 級考績 ' + aCount + ' 次\n\n' + recapText() + '\n\n🔁 本局獲得轉生點數 +' + (m.points - pts0) + '\n（' + ['結局 +' + (END_POINTS[endId] || 0), '撐過 ' + Math.floor(state.turn / TURNS_PER_DAY) + ' 天 +' + Math.floor(state.turn / TURNS_PER_DAY) * 2].concat(aCount ? ['A 級考績 +' + aCount * 2] : [], gotA.length ? ['成就 +' + gotA.reduce(function (s, a) { return s + a.pts; }, 0)] : []).join('、') + '）\n累計：原有 ' + pts0 + ' → 現在 ' + m.points + (gotA.length ? '\n\n🏅 新成就：' + gotA.map(function (a) { return a.icon + a.name + '（+' + a.pts + '點）'; }).join('、') : '');
-      saveEnd();
+      $('end-text').innerText = desc + '\n\n📊 撐過 ' + Math.min(TOTAL_TURNS, state.turn + (state.turnBefore ? 1 : 0)) + ' 回合・A 級考績 ' + aCount + ' 次\n\n🔁 本局獲得轉生點數 +' + (m.points - pts0) + '\n（' + ['結局 +' + (END_POINTS[endId] || 0), '撐過 ' + Math.floor(state.turn / TURNS_PER_DAY) + ' 天 +' + Math.floor(state.turn / TURNS_PER_DAY) * 2].concat(aCount ? ['A 級考績 +' + aCount * 2] : [], gotA.length ? ['成就 +' + gotA.reduce(function (s, a) { return s + a.pts; }, 0)] : []).join('、') + '）\n累計：原有 ' + pts0 + ' → 現在 ' + m.points + (gotA.length ? '\n🏅 新成就：' + gotA.map(function (a) { return a.icon + '\u2060' + glue(a.name + '（+' + a.pts + '點）'); }).join('、') : '') + '\n\n' + recapText();
+      saveEnd(); $('end-text').scrollTop = 0; endFade();
     }
 
     // ===== 真相檔案室：真相碎片、常客檔案、轉部門紀錄（跨局累積，讀 meta）=====
@@ -9632,7 +9667,12 @@
     // 不選選項的行動（已讀不回、賜供品、自訂神蹟）也算進「最常用手段」
     const ACT_ICON = { '已讀不回': '📵', '賜供品': '🎁', '自訂神蹟': '💬', '自訂魔蹟': '💬' };
     function runAct(name) { const r = RUN(); r.tags[name] = (r.tags[name] || 0) + 1; }
-    function cultStat(c) { return c.name + 'Lv' + c.lv + ' 動盪 ' + c.unrest + '（每回合+' + cultGrow(c.lv) + '）'; }
+    function cultStat(c, ev) { ev = ev || curEvent(); return c.name + 'Lv' + c.lv + ' 動盪 ' + c.unrest + '，每回合 +' + cultGrowOn(c, ev) + growTag(ev); }
+    // 每日考績時今天和明天的增量可能不同，兩個都寫
+    function cultDayStat(c) {
+      const a = cultGrowOn(c, evJustDone()), b = cultGrowOn(c, curEvent());
+      return a === b ? cultStat(c) : c.name + 'Lv' + c.lv + ' 動盪 ' + c.unrest + '，今天每回合 +' + a + growTag(evJustDone()) + '，明天起每回合 +' + b + growTag(curEvent());
+    }
     function recapText() {
       const r = RUN(), L = [];
       const tags = Object.keys(r.tags).sort(function (a, b) { return r.tags[b] - r.tags[a]; });
@@ -9644,8 +9684,9 @@
       const wr = r.worst;
       if (wr && wr.failed) L.push('🎲 最可惜的失手：「' + inq(wr.title) + '」沒完全成功，' + winName() + '只有 ' + sgn(wr.win) + (wr.plan > wr.win ? '（成功的話是 ' + sgn(wr.plan) + '）' : ''));
       else if (wr && wr !== r.best && r.best && wr.win < r.best.win) L.push('🥀 收穫最少的決策：「' + inq(wr.title) + '」（' + winName() + ' ' + sgn(wr.win) + '）');
-      L.push('⚔️ 死對頭出手 ' + r.rivals + ' 次　🎯 技能 ' + r.skills + ' 次・天賦 ' + (r.tals || 0) + ' 次　📢 最多同時 ' + r.maxCults + ' 個教派');
-      L.push(state.cults.length ? '📢 卸任時的' + cw() + '：\n' + state.cults.map(function (c) { return '・' + cultStat(c); }).join('\n') : '📢 卸任時沒有' + cw());
+      L.push('⚔️ 死對頭出手 ' + r.rivals + ' 次　🎯 技能 ' + r.skills + ' 次・天賦 ' + (r.tals || 0) + ' 次\n📢 最多同時 ' + r.maxCults + ' 個教派');
+      L.push(state.cults.length ? '📢 卸任時的' + cw() + '：\n' + state.cults.map(function (c) { return '・' + cultStat(c, evJustDone() || {}); }).join('\n') : '📢 卸任時沒有' + cw());
+      if ((state.cultGone || []).length) L.push('💥 任內消失的' + cw() + '：\n' + state.cultGone.map(function (x) { return '・' + goneText(x); }).join('\n'));
       try { const sr = storyRecap(); if (sr) L.push(sr); } catch (e) { }
       return L.join('\n');
     }
@@ -11287,7 +11328,7 @@
     function storyRecap() {
       if (!state.cast) return '';
       const L = [];
-      L.push('👥 班底：' + state.cast.map(function (m) { const n = npcOf(m.id); return n.name + (m.n === 0 ? '（沒見到面）' : m.fate > 0 ? '（受過你幫助）' : m.fate < 0 ? '（被你利用過）' : m.gift ? '（收過你的供品）' : m.ign ? '（被你已讀不回過）' : '（點頭之交）'); }).join('、'));
+      L.push('👥 班底：' + state.cast.map(function (m) { const n = npcOf(m.id); return glue(n.name) + (m.n === 0 ? '（沒見到面）' : m.fate > 0 ? '（受過你幫助）' : m.fate < 0 ? '（被你利用過）' : m.gift ? '（收過你的供品）' : m.ign ? '（被你已讀不回過）' : '（點頭之交）'); }).join('、'));
       state.cast.forEach(function (m) { try { const t = storyEnding(m); if (t) L.push('📖 ' + npcOf(m.id).name + '：' + t); } catch (e) { } });
       try { L.push('📜 真相碎片 ' + Object.keys(loadMeta().frags || {}).length + '/24　本局真相：' + TRUTHS[state.truth || 0].name); } catch (e) { }
       return L.join('\n');
@@ -11383,7 +11424,7 @@
       const info = document.createElement('div'); info.id = 'home-info'; info.className = 'no-scrollbar';
       info.style.cssText = 'display:none; flex:1 1 0; min-height:0; overflow-y:auto; margin-bottom:8px; padding:8px 10px; box-sizing:border-box; border:1px solid #27272a; border-radius:10px; background:rgba(0,0,0,0.35); color:#d4d4d8; font-size:12px; line-height:1.7;';
       home.insertBefore(info, lr.nextSibling);
-      window.addEventListener('resize', function () { layoutHome(); fitTicket(); });
+      window.addEventListener('resize', function () { layoutHome(); fitTicket(); endFade(); });
       $('screen-game').parentNode.appendChild(tk);
       $('screen-game').parentNode.appendChild($('detail-panel')); // 移出標題列，才能蓋住整個畫面
       tpUpdate();
@@ -11404,12 +11445,15 @@
       const notes = document.querySelectorAll('#choices-container .c-note'); notes.forEach(function (x) { x.style.display = 'block'; });
       const cs = document.querySelectorAll('#choices-container button[onclick*=selectChoice]'); if (!cs.length) { tpEdges(); return; }
       // 選項下方留一條給「往下滑」提示
-      const over = function () { return cs[cs.length - 1].getBoundingClientRect().bottom + box.scrollTop + 28 - box.getBoundingClientRect().bottom; };
+      let last = $('other-row') || cs[cs.length - 1];
+      const over = function () { return last.getBoundingClientRect().bottom + box.scrollTop + 28 - box.getBoundingClientRect().bottom; };
       if (over() > 0) {
         const LH = 26, pad = 10, full = pr.offsetHeight; let hid = false;
         more.innerText = '▼ 展開全文'; more.style.display = 'block';
         const cut = function (min) { pr.style.maxHeight = ''; const n = Math.max(min, Math.floor((pr.offsetHeight - Math.max(0, over()) - pad) / LH)); if (n * LH + pad < full - 8) pr.style.maxHeight = n * LH + pad + 'px'; };
         cut(5);
+        // 連「已讀不回」那列都放得下最好；放不下就只顧三個選項
+        if (over() > 0) { last = cs[cs.length - 1]; cut(5); }
         if (over() > 0) { notes.forEach(function (x) { x.style.display = 'none'; }); cut(5); }
         if (over() > 0) { side.forEach(function (x) { x.style.display = 'none'; }); hid = side.length > 0; cut(3); }
         if (!pr.style.maxHeight && !hid) more.style.display = 'none';
@@ -11447,7 +11491,7 @@
       cv.style.display = h > 0 ? 'flex' : 'none'; cv.style.height = Math.ceil(h) + 'px';
       if (h > 0) {
         const left = U.filter(function (u) { return u.t >= next.t && /selectChoice/.test(u.e.getAttribute('onclick') || ''); }).length;
-        cv.innerText = h < 18 ? '' : '▼ 往下滑：' + (next.e.id === 'ticket-prayer' ? '故事與選項' : left ? '還有 ' + left + ' 個選項' : '其他手段');
+        cv.innerText = h < 18 ? '' : '▼ 往下滑：' + (next.e.id === 'ticket-prayer' ? '故事與選項' : left ? '還有 ' + left + ' 個選項' : next.e.id === 'other-row' ? '已讀不回等其他手段' : '更多手段');
       }
     }
     function tpNext() { const box = $('tp-body'); box.scrollTo({ top: box.scrollTop + box.clientHeight * 0.6, behavior: 'smooth' }); }
@@ -11494,15 +11538,15 @@
         const notes = L.filter(function (x) { return x.indexOf('▸') === 0; });
         L = L.filter(function (x) { return x.trim() && x.indexOf('💡') !== 0 && (x.indexOf('▸') !== 0 || x === notes[notes.length - 1]); });
         // 空間不夠時，重點（剛做的操作、各教派動盪、總變動）排前面
-        const key = L.filter(function (x) { return /^(▸|・教派動盪|📌)/.test(x); }), at = L.findIndex(function (x) { return x.indexOf('📊') === 0; });
+        const key = L.filter(function (x) { return /^(▸|💥|・教派動盪|📌)/.test(x); }), at = L.findIndex(function (x) { return x.indexOf('📊') === 0; });
         if (at >= 0) { L = L.filter(function (x) { return key.indexOf(x) < 0; }); L.splice.apply(L, [at + 1, 0].concat(key)); }
       }
       box.style.fontSize = z + 'px'; box.style.lineHeight = LH + 'px';
       $('last-result-more').style.display = level ? 'block' : 'none';
-      let k = L.findIndex(function (x) { return /^(🎲|📊|⏱|📌|▸)/.test(x); }); if (k < 1) k = L.length;
+      let k = L.findIndex(function (x) { return /^(💥|🎲|📊|⏱|📌|▸)/.test(x); }); if (k < 1) k = L.length;
       view.innerHTML = '<div></div><div></div>';
       const a = view.children[0], b = view.children[1];
-      a.textContent = L.slice(0, k).join('\n'); b.textContent = L.slice(k).join('\n');
+      a.textContent = showWords(L.slice(0, k).join('\n')); b.textContent = showWords(L.slice(k).join('\n'));
       const over = function () { return box.scrollHeight - box.clientHeight; };
       if (level > 2) [[a, 2], [b, 1]].forEach(function (p) {
         if (over() <= 0) return;
@@ -11520,7 +11564,7 @@
         const res = $('last-result-box').style.display !== 'none', info = $('home-info'), lr = res ? $('last-result-box') : $('home-tip');
         if (!info || !state.stats || lr.style.display === 'none') { if (info) info.style.display = 'none'; return; }
         if (!$('view-home').offsetHeight) return;
-        info.innerHTML = '<div style="font-weight:900; color:#7dd3fc;">📌 接下來要注意</div>' + homeInfoLines().map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('');
+        info.innerHTML = '<div style="font-weight:900; color:#7dd3fc;">📌 接下來要注意</div>' + homeInfoLines().map(function (x) { return '<div>' + esc(showWords(x)) + '</div>'; }).join('');
         const draw = function (z) {
           if (res) return drawResult(0, z);
           lr.style.fontSize = z + 'px'; lr.style.lineHeight = z > 13 ? 1.8 : z > 12 ? 1.65 : 1.5;
@@ -12608,7 +12652,7 @@
     window.buyShop = buyShop;
     window.askSkill = askSkill; window.backHome = backHome; window.discardItem = discardItem;
     window.skillInfo = skillInfo;
-    window.tpMore = tpMore; window.closeSheet = closeSheet; window.sheetFade = sheetFade; window.resultMore = resultMore; window.tpNext = tpNext;
+    window.tpMore = tpMore; window.closeSheet = closeSheet; window.sheetFade = sheetFade; window.endFade = endFade; window.resultMore = resultMore; window.tpNext = tpNext;
     window.toggleDetail = toggleDetail; window.closeDetail = closeDetail;
     window.hideTut = hideTut;
     window.showBoon = showBoon;
@@ -12624,12 +12668,12 @@
       function fix(root) {
         try {
           if (!state) return;
-          const from = state.camp === 'GOD' ? '邪教' : '神力', to = state.camp === 'GOD' ? '新興宗教' : '魔力';
           const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
           let n; const list = [];
-          while ((n = w.nextNode())) if (n.nodeValue.indexOf(from) !== -1 && !(n.parentElement && n.parentElement.closest('[data-raw], script, style'))) list.push(n);
-          list.forEach(function (t) { const o = t.nodeValue; t.nodeValue = o.split(from).join(to); done.push([t, o, t.nodeValue]); });
+          while ((n = w.nextNode())) { const v = showWords(n.nodeValue); if (v !== n.nodeValue && !(n.parentElement && n.parentElement.closest('[data-raw], script, style, #last-result-text'))) list.push([n, v]); }
+          list.forEach(function (x) { const t = x[0], o = t.nodeValue; t.nodeValue = x[1]; done.push([t, o, x[1]]); });
           if (done.length > 400) { const keep = done.filter(function (x) { return x[0].isConnected; }); done.length = 0; Array.prototype.push.apply(done, keep); }
+          if (list.length) { fitTicket(); endFade(); }
         } catch (e) { }
       }
       window.termRestore = function () { done.forEach(function (x) { if (x[0].nodeValue === x[2]) x[0].nodeValue = x[1]; }); done.length = 0; };
