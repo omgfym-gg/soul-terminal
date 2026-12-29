@@ -98,6 +98,7 @@
       </div>
 
       <div style="display:flex; flex-direction:column; gap:12px;">
+        <button id="btn-last-end" type="button" onclick="window.restoreEnd()" style="display:none; width:100%; border-radius:16px; padding:10px; border:1px solid rgba(245,158,11,0.5); background:rgba(120,53,15,0.25); color:#fcd34d; font-size:13px; font-weight:900; cursor:pointer;">📋 看上一局的結算</button>
         <button id="btn-continue" type="button" onclick="window.continueRun()" style="display:none; width:100%; border-radius:16px; padding:14px; border:2px solid rgba(52,211,153,0.6); background:linear-gradient(to bottom right, rgba(6,78,59,0.6), #18181b); color:#6ee7b7; font-size:15px; font-weight:900; cursor:pointer; text-align:center;"></button>
         <button type="button" onclick="window.triggerStart('GOD')" style="border-radius:16px; padding:16px; text-align:left; border:2px solid rgba(245,158,11,0.4); background:linear-gradient(to bottom right, rgba(69,26,3,0.6), #18181b); cursor:pointer; color:#fff;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -326,7 +327,8 @@
         <div style="font-size:12px; color:#d4d4d8; line-height:1.6; background:rgba(0,0,0,0.5); padding:12px; border-radius:12px; border:1px solid #27272a;">
           <p style="margin:0 0 8px 0;">📅 <b style="color:#fcd34d;">任期</b>：7 回合 = 1 天，7 天 = 49 回合。選擇、已讀不回、賜供品、自訂神蹟各用 1 回合；平息混沌（魔界叫收斂鋒芒）、換神力、邪教管理不耗回合。</p>
           <p style="margin:0 0 8px 0;">📋 <b style="color:#7dd3fc;">每日考績</b>：每天結束對照「考績線」評 A/B/C/D（A、B 有獎勵），連兩次 D 被開除。考績後三選一永久增益，並預告明天的世界事件。</p>
-          <p style="margin:0 0 8px 0;">🏁 <b style="color:#fcd34d;">勝負</b>：主目標（神界信仰／魔界混沌）到 100 提前勝利；任期屆滿 ≥ 70 優良、40~69 平庸、&lt;40 資遣。主目標每回合會自然流失（輕鬆 0／標準 1／困難 3 點，可在開局身分畫面選難度），到 60、75、85 以上會再多掉 1、2、4 點。</p>
+          <p style="margin:0 0 8px 0;">🏁 <b style="color:#fcd34d;">勝負</b>：主目標（神界信仰／魔界混沌）到 100 提前勝利；任期屆滿 ≥ 70 優良、40~69 平庸、&lt;40 資遣。</p>
+          <p style="margin:0 0 8px 0;">📉 <b style="color:#fdba74;">自動衰減</b>：<span id="rule-decay"></span></p>
           <p style="margin:0 0 8px 0;">⚡ <b style="color:#38bdf8;">神力</b>：每個選項至少耗 3，每回合自然回 5。沒神力可按「🔥換神力」<span id="rule-burn"></span>。</p>
           <p style="margin:0 0 8px 0;">👻 <b style="color:#a78bfa;">你是看不見的存在</b>：你以意念降臨在凡人身邊，他們看不見你，只隱約感覺得到。選項裡的「託夢」「暗示」「低語」，就是你傳達意念的方式。</p>
           <p style="margin:0 0 8px 0;">🏷️ <b style="color:#34d399;">手段</b>：擅長手段神力 -2、收益 ×1.3；禁忌手段神力 +5、因果債 +10。按鈕上顯示的神力已含加成。</p>
@@ -349,7 +351,7 @@
         <div style="flex:0 0 auto; font-size:30px; line-height:1.2; margin-bottom:4px;" id="end-icon">🏆</div>
         <div style="flex:0 0 auto; font-size:16px; font-weight:900; color:#fcd34d; margin-bottom:8px;" id="end-title">結算報告</div>
         <div style="flex:0 1 auto; min-height:0; display:flex; flex-direction:column; background:rgba(0,0,0,0.6); padding:10px 12px 4px; border-radius:12px; border:1px solid #27272a; margin:0 0 10px 0;">
-          <blockquote class="no-scrollbar" onscroll="window.endFade()" style="flex:0 1 auto; min-height:0; overflow-y:auto; margin:0; font-size:12px; color:#d4d4d8; line-height:1.5; font-style:italic;" id="end-text">評語載入中...</blockquote>
+          <blockquote class="no-scrollbar" onscroll="window.endFade()" style="flex:0 1 auto; min-height:0; overflow-y:auto; margin:0; font-size:12px; color:#d4d4d8; line-height:18px; font-style:italic;" id="end-text">評語載入中...</blockquote>
           <div id="end-hint" style="flex:0 0 auto; font-size:11px; line-height:18px; color:#7dd3fc;">▼ 往下滑看更多</div>
         </div>
         <button type="button" onclick="window.playAgain()" style="flex:0 0 auto; width:100%; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">🔥 再開一局虐待自己（同陣營）</button>
@@ -371,7 +373,7 @@
     <div id="modal-sheet" onclick="if (event.target === this) window.closeSheet()" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.85); z-index:60; align-items:center; justify-content:center; padding:16px;">
       <div style="background:#18181b; width:100%; max-height:92%; border-radius:20px; padding:16px; border:1px solid #52525b; box-sizing:border-box; display:flex; flex-direction:column;">
         <div id="sheet-title" style="flex:0 0 auto; font-size:14px; font-weight:900; color:#fcd34d; margin-bottom:8px;"></div>
-        <div id="sheet-text" class="no-scrollbar sheet-text" onscroll="window.sheetFade()" style="flex:0 1 auto; min-height:0; overflow-y:auto; font-size:15px; line-height:1.7; color:#e4e4e7; white-space:pre-line;"></div>
+        <div id="sheet-text" class="no-scrollbar sheet-text" onscroll="window.sheetFade()" style="flex:0 1 auto; min-height:0; overflow-y:auto; font-size:15px; line-height:26px; color:#e4e4e7; white-space:pre-line;"></div>
         <div id="sheet-hint" style="flex:0 0 auto; text-align:center; font-size:11px; color:#7dd3fc; padding:4px 0;">▼ 往下滑看更多</div>
         <button type="button" onclick="window.closeSheet()" style="flex:0 0 auto; width:100%; padding:11px; border-radius:12px; background:#f59e0b; color:#000; font-weight:900; font-size:14px; border:none; cursor:pointer;">關閉</button>
       </div>
@@ -477,15 +479,31 @@
     // 手段標籤：每個選項都有一種「手段」，身分會讓某些手段更便宜、某些成為禁忌
     const TAGS = ['慈悲', '暴力', '賄賂', '欺騙', '奉獻', '放任', '煽動', '規矩'];
     // 顯示用：換成各陣營的用詞，並把常用詞、「數字＋單位」黏住，換行時不會拆成兩半
-    const GLUE_WORDS = /因果債|轉生點數|成功率|已讀不回|新興宗教|新宗教|社畜|邪教|教派|教團|神力|魔力|信仰|混沌|動盪|回合|供品|成就|考績|天賦|技能|禁忌/g;
+    const GLUE_WORDS = /因果債|轉生點數|成功率|新興宗教|新宗教|社畜|邪教|教派|教團|神力|魔力|信仰|混沌|動盪|回合|供品|成就|考績|天賦|技能|禁忌/g;
     function glue(v) { return Array.from(v).join('\u2060'); }
-    function showWords(v) {
+    function showWords(v, plain) {
       if (!/[\u4e00-\u9fff]/.test(v)) return v;
       const J = '\u2060';
       v = state && state.camp === 'GOD' ? v.split('邪教').join('新興宗教') : v.split('神力').join('魔力');
+      if (plain) return v; // 單行按鈕只換用詞
       return v.replace(/(神力|魔力|信仰|混沌|因果債|動盪|滿|第) (?=[+\-±]?\d)/g, '$1\u00a0')
         .replace(/(\d) ?(?=(?:個|回合|次|天|點|級|筆|種)(?!\u2060))/g, function (m, d) { return d + (m.length > 1 ? '\u00a0' : J); })
-        .replace(GLUE_WORDS, function (x) { return x.split('').join(J); });
+        .replace(GLUE_WORDS, function (x) { return x.split('').join(J); })
+        .split('\n').map(tailGlue).join('\n');
+    }
+    // 把每一段最後 4 個字（連同標點、數字）黏在一起，換行時最後一行至少有 4 個字，不會只剩「你。」
+    function tailGlue(line) {
+      const J = '\u2060', a = Array.from(line);
+      if (a.length < 8) return line;
+      let i = a.length - 1, n = 0;
+      while (i > 0 && n < 4) {
+        const c = a[i];
+        if (/[\u4e00-\u9fff\w]/.test(c)) n++;
+        else if (!/[\u2060\u00a0 +\-±%×→.,:/()…—・「」『』【】（）：，。！？、；／～｜]/.test(c)) break;
+        i--;
+      }
+      const tail = a.slice(i + 1).filter(function (c) { return c !== J; });
+      return tail.length < 2 ? line : a.slice(0, i + 1).join('') + tail.map(function (c) { return c === ' ' ? '\u00a0' : c; }).join(J);
     }
     function cw() { return (typeof state !== 'undefined' && state && state.camp === 'GOD') ? '新宗教' : '邪教'; }
     const TAG_ICON = { '慈悲': '🕊️', '暴力': '👊', '賄賂': '💰', '欺騙': '🎭', '奉獻': '🙏', '放任': '🛌', '煽動': '📣', '規矩': '📏' };
@@ -602,7 +620,7 @@
     // ===== 本局存檔（繼續上一局）：每回合結算後存一次，結局時清掉 =====
     const SAVE_KEY = 'soul_terminal_save', SAVE_VER = 1;
     // 這些欄位不存：預取的工單、當下工單、開場預載、暫態旗標
-    const SAVE_SKIP = ['savedTicket', 'sceneQIds', 'prefetch', 'currentTicket', 'busy', 'boot', 'bootRole', 'bootPending', 'bootTicket', 'bootRerolled', 'apiKey', '_talDay', 'alchSelection', 'turnBefore', 'tpOpen', 'sceneQ'];
+    const SAVE_SKIP = ['savedTicket', 'sceneQIds', 'bagBefore', 'bagWhy', 'prefetch', 'currentTicket', 'busy', 'boot', 'bootRole', 'bootPending', 'bootTicket', 'bootRerolled', 'apiKey', '_talDay', 'alchSelection', 'turnBefore', 'tpOpen', 'sceneQ'];
     function saveRun(tk) {
       try {
         if (!state || state.over || !state.role || !state.role.name) return;
@@ -618,13 +636,16 @@
     // 結算頁：重新整理後原樣顯示，直到按「再開一局」或「回首頁」。只存文字，不會再入帳
     const END_KEY = 'soul_terminal_end';
     function saveEnd() { try { localStorage.setItem(END_KEY, JSON.stringify({ camp: state.camp, icon: $('end-icon').textContent, title: $('end-title').textContent, text: $('end-text').innerText })); } catch (e) { } }
+    // 重新整理時留在結算頁；重新打開遊戲則直接進首頁，結算改由首頁的按鈕看
+    function isReload() { try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) { return true; } }
+    function refreshEndBtn() { const b = $('btn-last-end'); if (!b) return; let has = false; try { has = !!localStorage.getItem(END_KEY) && !peekRun(); } catch (e) { } b.style.display = has ? 'block' : 'none'; }
     function restoreEnd() {
       try {
         const r = JSON.parse(localStorage.getItem(END_KEY) || 'null');
         if (!r || !r.text || peekRun()) return false;
         state.camp = r.camp === 'DEMON' ? 'DEMON' : 'GOD'; state.over = true;
         $('end-icon').innerText = r.icon; $('end-title').innerText = r.title; $('end-text').innerText = r.text;
-        $('modal-intro').style.display = 'none'; $('modal-gameover').style.display = 'flex'; $('end-text').scrollTop = 0; endFade();
+        $('modal-intro').style.display = 'none'; $('modal-gameover').style.display = 'flex'; $('end-text').scrollTop = 0; endFit();
         return true;
       } catch (e) { return false; }
     }
@@ -693,6 +714,7 @@
     // 不重新載入網頁，直接把這一局清乾淨、回到開局畫面
     function goHome() {
       try { localStorage.removeItem(END_KEY); } catch (e) { }
+      refreshEndBtn();
       const cv = state.contentVersion;
       try { window.termRestore(); } catch (e) { }
       try { if (window._tpDone) tpClose(); } catch (e) { }
@@ -737,16 +759,25 @@
     function uiAlert(msg) { openDialog(msg, null); }
     // 看全文用的面板：標題和關閉鈕固定，只有文字捲動，上下邊緣淡出
     function openSheet(title, text) {
-      $('sheet-title').innerText = title; $('sheet-text').textContent = text;
-      $('modal-sheet').style.display = 'flex'; $('sheet-text').scrollTop = 0; sheetFade();
+      $('sheet-title').innerText = title; $('sheet-text').textContent = showWords(text);
+      $('modal-sheet').style.display = 'flex'; $('sheet-text').scrollTop = 0; lineFit($('sheet-text'), $('sheet-hint'));
     }
-    function sheetFade() { edgeFade($('sheet-text'), $('sheet-hint')); }
-    function endFade() { edgeFade($('end-text'), $('end-hint')); }
-    function edgeFade(e, hint) {
-      const up = e.scrollTop > 2, dn = e.scrollTop + e.clientHeight < e.scrollHeight - 2;
-      e.style.webkitMaskImage = e.style.maskImage = 'linear-gradient(to bottom, ' + (up ? 'transparent, #000 36px' : '#000') + ', ' + (dn ? '#000 calc(100% - 36px), transparent' : '#000') + ')';
-      hint.style.visibility = dn ? 'visible' : 'hidden';
+    function sheetFade() { lineEdge($('sheet-text'), $('sheet-hint')); }
+    function endFade() { lineEdge($('end-text'), $('end-hint')); }
+    // 高度取整數行、捲動停下時對齊行首，上下都不會出現半行字；還有內容就顯示提示
+    function lineFit(e, hint) {
+      e.style.maxHeight = '';
+      const LH = parseFloat(getComputedStyle(e).lineHeight), H = e.clientHeight;
+      if (H && e.scrollHeight > H + 1) e.style.maxHeight = Math.floor(H / LH) * LH + 'px';
+      lineEdge(e, hint);
     }
+    let lineTimer = 0;
+    function lineEdge(e, hint) {
+      hint.style.visibility = e.scrollTop + e.clientHeight < e.scrollHeight - 2 ? 'visible' : 'hidden';
+      clearTimeout(lineTimer);
+      lineTimer = setTimeout(function () { const LH = parseFloat(getComputedStyle(e).lineHeight), y = Math.round(e.scrollTop / LH) * LH; if (Math.abs(y - e.scrollTop) > 1) e.scrollTop = y; }, 160);
+    }
+    function endFit() { lineFit($('end-text'), $('end-hint')); }
     function closeSheet() { $('modal-sheet').style.display = 'none'; }
     function uiConfirm(msg, onYes) { openDialog(msg, onYes); }
     function dialogOk() {
@@ -8001,6 +8032,13 @@
       const items = CAMP_ITEMS[state.camp] || CAMP_ITEMS.GOD;
       return items[Math.floor(Math.random() * items.length)];
     }
+    function itemNames(L) { return L.map(function (i) { return i.name + (i.rotten ? '（已變質）' : ''); }).join('、'); }
+    // 這回合背包少了什麼、多了什麼、為什麼，寫成一行
+    function bagText() {
+      const a = state.bagBefore || [], b = state.inventory, out = a.filter(function (i) { return b.indexOf(i) < 0; }), got = b.filter(function (i) { return a.indexOf(i) < 0; });
+      if (!out.length && !got.length) return '';
+      return '🎒 背包 ' + a.length + '→' + b.length + '：' + (out.length ? '用掉 ' + itemNames(out) + (state.bagWhy ? '（' + state.bagWhy + '）' : '') : '') + (out.length && got.length ? '；' : '') + (got.length ? '得到 ' + itemNames(got) : '');
+    }
     function addItem(name, desc) {
       if (state.inventory.length >= invCap()) return false;
       state.inventory.push({ name: name, desc: desc || '', age: 0, rotten: false });
@@ -8255,6 +8293,7 @@
         '<div style="font-size:13px; color:#d4d4d8; line-height:1.7;">' + (by.length ? by.map(function (x) { return '・' + esc(x.l) + (x.n > 1 ? ' ×' + x.n : '') + '：' + sgn(x.k); }).join('<br>') : '今天沒有增減。') + '</div>';
     }
     function beginTurn(label) {
+      state.bagBefore = state.inventory.slice(); state.bagWhy = '';
       state.turnBefore = snap(); state.turnLabel = label; state.turnExtra = ''; state.rivalNote = null;
     }
 
@@ -8318,10 +8357,22 @@
 
     // ===== 難度：輕鬆／標準／困難（只影響每回合流失、回神力與收益倍率）=====
     const DIFFS = {
-      easy: { label: '輕鬆', desc: '信仰（混沌）60 以下不會掉、神力每回合回 6、收益略高', d: { decay: -1, regen: 1, gain: 0.05 } },
-      normal: { label: '標準', desc: '每回合掉 1、神力回 5', d: { decay: 0, regen: 0, gain: 0 } },
-      hard: { label: '困難', desc: '每回合掉 3、神力回 5（需要邪教與法寶配合）', d: { decay: 2, regen: 0, gain: 0 } }
+      easy: { label: '輕鬆', d: { decay: -1, regen: 1, gain: 0.05 } },
+      normal: { label: '標準', d: { decay: 0, regen: 0, gain: 0 } },
+      hard: { label: '困難', d: { decay: 2, regen: 0, gain: 0 } }
     };
+    // 主目標每回合自動衰減：基礎值依難度，60／75／85 起「高處不勝寒」再加重
+    function decayText(k) {
+      const base = BAL_BASE.decay + DIFFS[k].d.decay, f = function (n) { return n ? '-' + n : '不掉'; };
+      return ['平時 ' + f(base)].concat(BAL.hiDecay.map(function (h) { return h[0] + ' 起 ' + f(base + h[1]); })).join('　');
+    }
+    function oppDecayText() {
+      return state.camp === 'GOD' ? '混沌高於 ' + BAL.god.chaos + ' 時每回合 -' + BAL.godCool : '信仰高於 ' + BAL.demon.faith + ' 時每回合 -1，' + BAL.demon.faith + ' 以下不掉';
+    }
+    function diffDesc(k) {
+      const o = DIFFS[k].d, g = Math.round((BAL_BASE.gain + o.gain) / BAL_BASE.gain * 100);
+      return '📉 <b>' + winName() + '每回合自動衰減</b><br>' + decayText(k) + '<br>（' + BAL.hiDecay[0][0] + ' 起越高掉越多，叫「高處不勝寒」）<br>⚡ 神力每回合回 ' + (BAL_BASE.regen + o.regen) + (g !== 100 ? '，' + winName() + '收益約多 ' + (g - 100) + '%' : '') + '<br>↩️ ' + oppDecayText() + '（各難度相同）' + (k === 'hard' ? '<br>⚠️ 建議搭配邪教與法寶' : '');
+    }
     function curDiff() { try { const k = loadMeta().diff; return DIFFS[k] ? k : 'normal'; } catch (e) { return 'normal'; } }
     function applyDiff() { const o = DIFFS[curDiff()].d; BAL.decay = BAL_BASE.decay + o.decay; BAL.regen = BAL_BASE.regen + o.regen; BAL.gain = BAL_BASE.gain + o.gain; }
     function diffHTML() {
@@ -8330,7 +8381,7 @@
         Object.keys(DIFFS).map(function (k) {
           const on = k === cur;
           return '<button type="button" onclick="window.setDiff(\'' + k + '\')" style="flex:1; padding:8px 4px; border-radius:8px; font-size:14px; font-weight:900; cursor:pointer; border:1.5px solid ' + (on ? '#f59e0b' : '#52525b') + '; background:' + (on ? 'rgba(245,158,11,0.25)' : 'transparent') + '; color:' + (on ? '#fde68a' : '#a1a1aa') + ';">' + DIFFS[k].label + '</button>';
-        }).join('') + '</div><div style="font-size:12px; color:#a1a1aa; margin-top:6px; line-height:1.5;">' + DIFFS[cur].desc + '</div></div>';
+        }).join('') + '</div><div style="font-size:12px; color:#a1a1aa; margin-top:6px; line-height:1.6;">' + diffDesc(cur) + '</div></div>';
     }
     function setDiff(k) {
       if (!DIFFS[k]) return;
@@ -8564,6 +8615,7 @@
       }
       invBar.innerHTML = html;
 
+      $('rule-decay').innerHTML = winName() + '每回合會自己掉，' + BAL.hiDecay[0][0] + ' 起「高處不勝寒」掉得更多。難度在開局身分畫面選。<br>' + Object.keys(DIFFS).map(function (k) { return '・' + DIFFS[k].label + (k === curDiff() ? '（目前）' : '') + '｜' + decayText(k); }).join('<br>') + '<br>・' + oppDecayText() + '（各難度相同）';
       $('rule-burn').innerText = '：燒 10 ' + winName() + '，換 ' + (hasBoon('recycle') ? 20 : 15) + ' 神力' + burnSrc();
       $('burn-btn').title = '燃燒 10 ' + winName() + ' 換 ' + (hasBoon('recycle') ? 20 : 15) + (state.camp === 'DEMON' ? ' 魔力' : ' 神力');
       const hot = state.cults.some(c => c.unrest >= 70);
@@ -8695,15 +8747,15 @@
           '</button>';
       });
 
-      html += '<div style="font-size:10px; color:#71717a; margin:4px 0 0 0;">— 其他手段（寫「不耗回合」的可先做再選）—</div>';
       const lim = LIMITS[state.camp], rc = hasBoon('master') ? 6 : 10, ra = hasBoon('master') ? 16 : 12;
-      const ab = 'flex:1 1 0; min-width:0; text-align:left; padding:8px 10px; border-radius:14px; cursor:pointer; ';
-      html += '<div id="other-row" style="display:flex; gap:6px;"><button type="button" onclick="window.restoreOrder()" style="' + ab + 'border:1px dashed #0369a1; background:rgba(12,74,110,0.25); color:#bae6fd;">' +
-        '<div style="font-weight:900; font-size:12px;">' + (state.camp === 'GOD' ? '🧹 平息混沌 -' + ra : '🎭 收斂鋒芒，信仰 -' + ra) + '</div>' +
-        '<div style="font-size:10px; line-height:1.4; color:#7dd3fc;">耗 ' + rc + ' 神力（不耗回合）<br>不降' + cw() + '動盪</div></button>' +
-        '<button type="button" onclick="window.ignoreTicket()" style="' + ab + 'border:1px dashed #52525b; background:rgba(24,24,27,0.9); color:#d4d4d8;">' +
-        '<div style="font-weight:900; font-size:12px;">📵 已讀不回</div>' +
-        '<div style="font-size:10px; line-height:1.4; color:#a1a1aa;">耗 1 回合，不耗神力' + (ticket.kind === 'cult' ? '<br><span style="color:#fca5a5;">這個' + cw() + '會崩解消失</span>' : '') + '</div></button></div>';
+      const ab = 'flex:1 1 0; min-width:0; text-align:center; padding:6px 4px; border-radius:10px; cursor:pointer; ';
+      $('tp-bar').innerHTML = '<button type="button" onclick="window.restoreOrder()" style="' + ab + 'border:1px dashed #0369a1; background:rgba(12,74,110,0.35); color:#bae6fd;">' +
+        '<div style="font-weight:900; font-size:12px; line-height:1.35;">' + (state.camp === 'GOD' ? '🧹 平息混沌 -' + ra : '🎭 收斂信仰 -' + ra) + '</div>' +
+        '<div style="font-size:10px; line-height:1.35; color:#7dd3fc;">耗 ' + rc + ' 神力，不耗回合</div></button>' +
+        '<button type="button" onclick="window.ignoreTicket()" style="' + ab + 'border:1px dashed #71717a; background:rgba(39,39,42,0.9); color:#e4e4e7;">' +
+        '<div style="font-weight:900; font-size:12px; line-height:1.35;">📵 已讀不回</div>' +
+        '<div style="font-size:10px; line-height:1.35; color:' + (ticket.kind === 'cult' ? '#fca5a5;">耗 1 回合，' + cw() + '會消失' : '#a1a1aa;">耗 1 回合，不耗神力') + '</div></button>';
+      if (state.inventory.length) html += '<div style="font-size:10px; color:#71717a; margin:4px 0 0 0;">— 賜供品（每次耗 1 回合）—</div>';
       if (state.inventory.length >= invCap()) html += '<div style="padding:10px 12px; border-radius:14px; border:1px dashed #b45309; font-size:12px; color:#fcd34d;">🎒 背包滿了，點一個丟掉騰出空位（不耗回合）' +
         '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' + state.inventory.map(function (it, i) { return '<button type="button" onclick="window.discardItem(' + i + ')" style="padding:8px 10px; font-size:12px; font-weight:bold; border-radius:10px; border:1px solid #52525b; background:#27272a; color:#e4e4e7; cursor:pointer;">🗑️ ' + (it.rotten ? '☠️' : '') + esc(it.name) + (it.rotten ? '（已變質）' : '') + '</button>'; }).join('') + '</div></div>';
       const giftSeen = {};
@@ -8713,7 +8765,7 @@
         giftSeen[gk] = 1;
         const cnt = state.inventory.filter(function (x) { return x.name === it.name && !!x.rotten === !!it.rotten; }).length;
         html += '<button type="button" onclick="window.giftOffering(' + i + ')" style="width:100%; text-align:left; padding:10px 12px; border-radius:14px; border:1px solid ' + (it.rotten ? '#7f1d1d' : '#065f46') + '; background:rgba(6,40,30,0.5); cursor:pointer; color:#fff;">' +
-          '<div style="font-weight:900; font-size:12px;">🎁 賜「' + (it.rotten ? '☠️' : '') + esc(it.name) + '」' + (it.rotten ? '<span style="color:#fca5a5;">（已變質）</span>' : '') + (cnt > 1 ? '×' + cnt + '（一次賜 1 個）' : '') + '給 ' + esc(ticket.sender) + '（耗 1 回合）</div>' +
+          '<div style="font-weight:900; font-size:12px;">🎁 賜「' + (it.rotten ? '☠️' : '') + esc(it.name) + '」' + (it.rotten ? '<span style="color:#fca5a5;">（已變質）</span>' : '') + (cnt > 1 ? '×' + cnt + '（一次賜 1 個）' : '') + '給 ' + esc(ticket.sender) + '</div>' +
           '<div style="font-size:10px; color:#a7f3d0;">不耗神力　' + esc(giftFxText(offeringInfo(it.name), it.rotten)) + '</div></button>';
       });
       $('choices-container').innerHTML = tutHTML() + html;
@@ -9023,7 +9075,7 @@
         beginTurn('賜「' + item.name + '」給凡人');
         runAct('賜供品');
         state.turnExtra = '🎁 -' + item.name;
-        state.inventory.splice(idx, 1);
+        state.inventory.splice(idx, 1); state.bagWhy = '賜給' + sName;
         state.stats.faith = clamp(state.stats.faith + fx.faith, 0, 100);
         state.stats.chaos = clamp(state.stats.chaos + fx.chaos, 0, 100);
         state.karmaDebt = clamp(state.karmaDebt + gk, 0, 100);
@@ -9238,7 +9290,7 @@
       }
       state.inventory.forEach(function (it) {
         it.age = (it.age || 0) + 1;
-        if (it.age >= rotLimit()) it.rotten = true;
+        if (it.age >= rotLimit() && !it.rotten) { it.rotten = true; lines.push('供品變質：' + it.name + '（放了 ' + it.age + ' 回合）'); }
       });
       const pending = state.karma.filter(k => !k.shown).length;
       if (pending) step('未處理的因果利息（' + pending + ' 筆）', function () { state.karmaDebt = clamp(state.karmaDebt + karmaScale(pending * 2), 0, 100); });
@@ -9250,6 +9302,7 @@
       if (evaluateEnding()) return;
       if (TL().freeAct > 0) {
         // 免費行動：這次不消耗回合，也不做回合結算，直接換下一張工單
+        if (bagText()) appendResult([bagText()]);
         TL().freeAct--;
         state.stats.mana = clamp(state.stats.mana + BAL.regen, 0, 100);
         ledMark('免費行動', '選擇');
@@ -9282,6 +9335,7 @@
       if (tt.msgs.length) { state.turnExtra = (state.turnExtra ? state.turnExtra + ' ' : '') + tt.msgs.join(' '); appendResult(tt.msgs); }
       // 最後總結：本回合（行動＋結算）總共變多少、現在各項是多少
       try {
+        if (bagText()) appendResult([bagText()]);
         appendResult(['📌 本回合總共變動：' + ledTurnText() + '\n' + nowLine()]);
       } catch (e) { }
       ledNewTurn();
@@ -9523,7 +9577,7 @@
       $('end-icon').innerText = icon;
       $('end-title').innerText = title;
       $('end-text').innerText = desc + '\n\n📊 撐過 ' + Math.min(TOTAL_TURNS, state.turn + (state.turnBefore ? 1 : 0)) + ' 回合・A 級考績 ' + aCount + ' 次\n\n🔁 本局獲得轉生點數 +' + (m.points - pts0) + '\n（' + ['結局 +' + (END_POINTS[endId] || 0), '撐過 ' + Math.floor(state.turn / TURNS_PER_DAY) + ' 天 +' + Math.floor(state.turn / TURNS_PER_DAY) * 2].concat(aCount ? ['A 級考績 +' + aCount * 2] : [], gotA.length ? ['成就 +' + gotA.reduce(function (s, a) { return s + a.pts; }, 0)] : []).join('、') + '）\n累計：原有 ' + pts0 + ' → 現在 ' + m.points + (gotA.length ? '\n🏅 新成就：' + gotA.map(function (a) { return a.icon + '\u2060' + glue(a.name + '（+' + a.pts + '點）'); }).join('、') : '') + '\n\n' + recapText();
-      saveEnd(); $('end-text').scrollTop = 0; endFade();
+      saveEnd(); $('end-text').scrollTop = 0; endFit();
     }
 
     // ===== 真相檔案室：真相碎片、常客檔案、轉部門紀錄（跨局累積，讀 meta）=====
@@ -11416,7 +11470,8 @@
       body.addEventListener('scroll', tpScroll, { passive: true });
       body.addEventListener('touchstart', function () { touching = true; snapFrom = body.scrollTop; }, { passive: true });
       ['touchend', 'touchcancel'].forEach(function (n) { body.addEventListener(n, function () { touching = false; tpScroll(); }, { passive: true }); });
-      bar.appendChild(stat); tk.appendChild(bar); tk.appendChild(body); tk.appendChild(cv); body.appendChild(ex); body.appendChild(card); body.appendChild(wrap);
+      bar.appendChild(stat); tk.appendChild(bar); tk.appendChild(body); tk.appendChild(cv);
+      const acts = document.createElement('div'); acts.id = 'tp-bar'; acts.style.cssText = 'flex:0 0 auto; display:flex; gap:6px; padding:5px 12px; background:#09090b; border-top:1px solid #27272a;'; tk.appendChild(acts); body.appendChild(ex); body.appendChild(card); body.appendChild(wrap);
       card.style.marginBottom = '6px';
       main.insertBefore(home, main.firstChild); home.insertBefore(lr, home.firstChild); lr.style.marginBottom = '8px'; lr.style.flex = '0 1 auto'; lr.style.minHeight = '0'; lr.style.overflow = 'hidden';
       const tip = document.createElement('div'); tip.id = 'home-tip'; tip.style.cssText = 'flex:0 1 auto; min-height:0; overflow-y:auto; margin-bottom:8px; padding:12px; border:1px solid #f59e0b; border-radius:12px; background:rgba(120,53,15,0.25); color:#fde68a; font-size:14px; line-height:1.7; white-space:pre-line;';
@@ -11424,7 +11479,7 @@
       const info = document.createElement('div'); info.id = 'home-info'; info.className = 'no-scrollbar';
       info.style.cssText = 'display:none; flex:1 1 0; min-height:0; overflow-y:auto; margin-bottom:8px; padding:8px 10px; box-sizing:border-box; border:1px solid #27272a; border-radius:10px; background:rgba(0,0,0,0.35); color:#d4d4d8; font-size:12px; line-height:1.7;';
       home.insertBefore(info, lr.nextSibling);
-      window.addEventListener('resize', function () { layoutHome(); fitTicket(); endFade(); });
+      window.addEventListener('resize', function () { layoutHome(); fitTicket(); endFit(); });
       $('screen-game').parentNode.appendChild(tk);
       $('screen-game').parentNode.appendChild($('detail-panel')); // 移出標題列，才能蓋住整個畫面
       tpUpdate();
@@ -11445,19 +11500,17 @@
       const notes = document.querySelectorAll('#choices-container .c-note'); notes.forEach(function (x) { x.style.display = 'block'; });
       const cs = document.querySelectorAll('#choices-container button[onclick*=selectChoice]'); if (!cs.length) { tpEdges(); return; }
       // 選項下方留一條給「往下滑」提示
-      let last = $('other-row') || cs[cs.length - 1];
+      const last = cs[cs.length - 1];
       const over = function () { return last.getBoundingClientRect().bottom + box.scrollTop + 28 - box.getBoundingClientRect().bottom; };
       if (over() > 0) {
         const LH = 26, pad = 10, full = pr.offsetHeight; let hid = false;
         more.innerText = '▼ 展開全文'; more.style.display = 'block';
         const cut = function (min) { pr.style.maxHeight = ''; const n = Math.max(min, Math.floor((pr.offsetHeight - Math.max(0, over()) - pad) / LH)); if (n * LH + pad < full - 8) pr.style.maxHeight = n * LH + pad + 'px'; };
         cut(5);
-        // 連「已讀不回」那列都放得下最好；放不下就只顧三個選項
-        if (over() > 0) { last = cs[cs.length - 1]; cut(5); }
         if (over() > 0) { notes.forEach(function (x) { x.style.display = 'none'; }); cut(5); }
-        if (over() > 0) { side.forEach(function (x) { x.style.display = 'none'; }); hid = side.length > 0; cut(3); }
+        if (over() > 0) { side.forEach(function (x) { x.style.display = 'none'; }); hid = side.length > 0; cut(3); if (over() > 26) cut(2); }
         if (!pr.style.maxHeight && !hid) more.style.display = 'none';
-        else more.innerText = '▼ 展開全文' + (hid ? '、觀察與警告' : '');
+        else more.innerText = showWords('▼ 展開全文' + (hid ? '、觀察與警告' : ''));
       }
       tpEdges();
     }
@@ -11488,10 +11541,10 @@
       let h = 0, next = i >= 0 ? U[i] : U.find(function (u) { return u.t >= vb - 1; });
       if (next && i >= 0 && next.b - next.t < H * 0.6) h = vb - next.t + 2;
       else if (next && i < 0) { const pv = U.filter(function (u) { return u.b <= vb + 1; }).pop(); h = Math.max(0, vb - pv.b - 3); }
-      cv.style.display = h > 0 ? 'flex' : 'none'; cv.style.height = Math.ceil(h) + 'px';
+      cv.style.display = h > 0 ? 'flex' : 'none'; cv.style.height = Math.ceil(h) + 'px'; cv.style.bottom = $('tp-bar').offsetHeight + 'px';
       if (h > 0) {
         const left = U.filter(function (u) { return u.t >= next.t && /selectChoice/.test(u.e.getAttribute('onclick') || ''); }).length;
-        cv.innerText = h < 18 ? '' : '▼ 往下滑：' + (next.e.id === 'ticket-prayer' ? '故事與選項' : left ? '還有 ' + left + ' 個選項' : next.e.id === 'other-row' ? '已讀不回等其他手段' : '更多手段');
+        cv.innerText = h < 18 ? '' : showWords('▼ 往下滑：' + (next.e.id === 'ticket-prayer' ? '故事與選項' : left ? '還有 ' + left + ' 個選項' : state.inventory.length ? '賜供品、自訂' + (state.camp === 'GOD' ? '神蹟' : '魔蹟') : '自訂' + (state.camp === 'GOD' ? '神蹟' : '魔蹟')));
       }
     }
     function tpNext() { const box = $('tp-body'); box.scrollTo({ top: box.scrollTop + box.clientHeight * 0.6, behavior: 'smooth' }); }
@@ -11538,7 +11591,7 @@
         const notes = L.filter(function (x) { return x.indexOf('▸') === 0; });
         L = L.filter(function (x) { return x.trim() && x.indexOf('💡') !== 0 && (x.indexOf('▸') !== 0 || x === notes[notes.length - 1]); });
         // 空間不夠時，重點（剛做的操作、各教派動盪、總變動）排前面
-        const key = L.filter(function (x) { return /^(▸|💥|・教派動盪|📌)/.test(x); }), at = L.findIndex(function (x) { return x.indexOf('📊') === 0; });
+        const key = L.filter(function (x) { return /^(▸|💥|🎒|・教派動盪|📌)/.test(x); }), at = L.findIndex(function (x) { return x.indexOf('📊') === 0; });
         if (at >= 0) { L = L.filter(function (x) { return key.indexOf(x) < 0; }); L.splice.apply(L, [at + 1, 0].concat(key)); }
       }
       box.style.fontSize = z + 'px'; box.style.lineHeight = LH + 'px';
@@ -11587,6 +11640,7 @@
     function homeInfoLines() {
       const L = [], w = winStat(), q = quotaFor(dayNo()), left = TURNS_PER_DAY - (state.turn % TURNS_PER_DAY), ev = curEvent();
       L.push('📋 今天剩 ' + left + ' 回合，' + (w >= q ? winName() + '已過考績線 ' + q + '，領先 ' + (w - q) : winName() + '離考績線 ' + q + ' 還差 ' + (q - w)));
+      const hx = hiDecayExtra(w); if (hx) L.push('🏔️ 高處不勝寒：' + winName() + ' ' + w + '，每回合自動 -' + (BAL.decay + hx) + '（基礎 ' + BAL.decay + '，加重 ' + hx + '）');
       if (ev) L.push(ev.icon + ' ' + ev.name + '：' + ev.desc);
       const c = state.cults.slice().sort(function (a, b) { return b.unrest - a.unrest; })[0];
       if (c) L.push('📢 ' + c.name + '動盪 ' + c.unrest + '/100' + (c.unrest >= 60 ? '，該安撫了' : ''));
@@ -12031,17 +12085,17 @@
         if (hot.length) { hot.forEach(function (c) { c.unrest = Math.max(0, c.unrest - fx.calm); }); add('邪教動盪 -' + fx.calm); }
       }
       if (fx.eatInv && (state.inventory.length || (state.overflow || []).length)) {
-        const n = state.inventory.length + (state.overflow || []).length; state.inventory = []; state.overflow = [];
-        if (fx.eatInv === 'win') { const b = state.stats[wk]; state.stats[wk] = clamp(b + n * 2, 0, 100); add('吞掉 ' + n + ' 個供品，' + nm.win + ' +' + (state.stats[wk] - b)); }
-        else { const b = state.stats.mana; state.stats.mana = clamp(b + n * 8, 0, 100); add('吞掉 ' + n + ' 個供品，⚡神力 +' + (state.stats.mana - b)); }
+        const n = state.inventory.length + (state.overflow || []).length, nl = [itemNames(state.inventory)].concat(state.overflow || []).filter(Boolean).join('、'); state.inventory = []; state.overflow = []; state.bagWhy = t && t.n ? '天賦「' + t.n + '」吞掉' : '技能吞掉';
+        if (fx.eatInv === 'win') { const b = state.stats[wk]; state.stats[wk] = clamp(b + n * 2, 0, 100); add('吞掉 ' + n + ' 個供品（' + nl + '），' + nm.win + ' +' + (state.stats[wk] - b)); }
+        else { const b = state.stats.mana; state.stats.mana = clamp(b + n * 8, 0, 100); add('吞掉 ' + n + ' 個供品（' + nl + '），⚡神力 +' + (state.stats.mana - b)); }
       }
       if (fx.burnItems) {
         const pool = state.inventory.filter(function (i) { return fx.all || !i.rotten; });
         if (pool.length) {
           const gain = Math.min(fx.burnItems, pool.length * 10), b = state.stats.mana;
           state.inventory = state.inventory.filter(function (i) { return pool.indexOf(i) === -1; });
-          state.stats.mana = clamp(b + gain, 0, 100);
-          add('燃燒 ' + pool.length + ' 個供品，⚡神力 +' + (state.stats.mana - b));
+          state.stats.mana = clamp(b + gain, 0, 100); state.bagWhy = t && t.n ? '天賦「' + t.n + '」燒掉' : '技能燒掉';
+          add('燃燒 ' + pool.length + ' 個供品（' + itemNames(pool) + '），⚡神力 +' + (state.stats.mana - b));
         }
       }
       if (fx.transmute) {
@@ -12535,7 +12589,7 @@
     if (firstVisit) $('modal-intro').style.display = 'flex';
     renderMeta();
     refreshContinueBtn();
-    restoreEnd();
+    refreshEndBtn(); if (isReload()) restoreEnd();
 
     // ===== 開場動畫：心電圖歸零 → 打字機旁白；同時在背景向 AI 預載身分與第一張工單 =====
     let openingDone = false;
@@ -12652,7 +12706,7 @@
     window.buyShop = buyShop;
     window.askSkill = askSkill; window.backHome = backHome; window.discardItem = discardItem;
     window.skillInfo = skillInfo;
-    window.tpMore = tpMore; window.closeSheet = closeSheet; window.sheetFade = sheetFade; window.endFade = endFade; window.resultMore = resultMore; window.tpNext = tpNext;
+    window.tpMore = tpMore; window.closeSheet = closeSheet; window.sheetFade = sheetFade; window.restoreEnd = restoreEnd; window.endFade = endFade; window.resultMore = resultMore; window.tpNext = tpNext;
     window.toggleDetail = toggleDetail; window.closeDetail = closeDetail;
     window.hideTut = hideTut;
     window.showBoon = showBoon;
@@ -12670,10 +12724,10 @@
           if (!state) return;
           const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
           let n; const list = [];
-          while ((n = w.nextNode())) { const v = showWords(n.nodeValue); if (v !== n.nodeValue && !(n.parentElement && n.parentElement.closest('[data-raw], script, style, #last-result-text'))) list.push([n, v]); }
+          while ((n = w.nextNode())) { const pe = n.parentElement; if (!pe || !n.nodeValue.trim() || pe.closest('script, style, #last-result-text')) continue; const btn = pe.tagName === 'BUTTON' && n.nodeValue.trim().length <= 14, v = pe.closest('[data-raw]') ? (btn ? n.nodeValue : n.nodeValue.split('\n').map(tailGlue).join('\n')) : showWords(n.nodeValue, btn); if (v !== n.nodeValue) list.push([n, v]); }
           list.forEach(function (x) { const t = x[0], o = t.nodeValue; t.nodeValue = x[1]; done.push([t, o, x[1]]); });
           if (done.length > 400) { const keep = done.filter(function (x) { return x[0].isConnected; }); done.length = 0; Array.prototype.push.apply(done, keep); }
-          if (list.length) { fitTicket(); endFade(); }
+          if (list.length) { fitTicket(); endFit(); }
         } catch (e) { }
       }
       window.termRestore = function () { done.forEach(function (x) { if (x[0].nodeValue === x[2]) x[0].nodeValue = x[1]; }); done.length = 0; };
