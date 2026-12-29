@@ -370,6 +370,14 @@
       </div>
     </div>
 
+    <div id="modal-gift" onclick="if (event.target === this) window.closeGifts()" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.85); z-index:60; align-items:flex-end; justify-content:center; padding:16px;">
+      <div style="background:#18181b; width:100%; max-height:92%; overflow-y:auto; border-radius:20px; padding:16px; border:1px solid #059669; box-sizing:border-box;">
+        <div style="font-size:14px; font-weight:900; color:#6ee7b7; margin-bottom:10px;">🎁 要賜哪一個供品？（耗 1 回合）</div>
+        <div id="gift-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <button type="button" onclick="window.closeGifts()" style="width:100%; margin-top:12px; padding:11px; border-radius:12px; background:#27272a; color:#e4e4e7; font-weight:900; font-size:14px; border:1px solid #52525b; cursor:pointer;">取消</button>
+      </div>
+    </div>
+
     <div id="modal-sheet" onclick="if (event.target === this) window.closeSheet()" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.85); z-index:60; align-items:center; justify-content:center; padding:16px;">
       <div style="background:#18181b; width:100%; max-height:92%; border-radius:20px; padding:16px; border:1px solid #52525b; box-sizing:border-box; display:flex; flex-direction:column;">
         <div id="sheet-title" style="flex:0 0 auto; font-size:14px; font-weight:900; color:#fcd34d; margin-bottom:8px;"></div>
@@ -639,10 +647,10 @@
     // 重新整理時留在結算頁；重新打開遊戲則直接進首頁，結算改由首頁的按鈕看
     function isReload() { try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) { return true; } }
     function refreshEndBtn() { const b = $('btn-last-end'); if (!b) return; let has = false; try { has = !!localStorage.getItem(END_KEY) && !peekRun(); } catch (e) { } b.style.display = has ? 'block' : 'none'; }
-    function restoreEnd() {
+    function restoreEnd(auto) {
       try {
         const r = JSON.parse(localStorage.getItem(END_KEY) || 'null');
-        if (!r || !r.text || peekRun()) return false;
+        if (!r || !r.text || peekRun() || (auto === true && r.left)) return false;
         state.camp = r.camp === 'DEMON' ? 'DEMON' : 'GOD'; state.over = true;
         $('end-icon').innerText = r.icon; $('end-title').innerText = r.title; $('end-text').innerText = r.text;
         $('modal-intro').style.display = 'none'; $('modal-gameover').style.display = 'flex'; $('end-text').scrollTop = 0; endFit();
@@ -713,14 +721,15 @@
     }
     // 不重新載入網頁，直接把這一局清乾淨、回到開局畫面
     function goHome() {
-      try { localStorage.removeItem(END_KEY); } catch (e) { }
+      // 結算留著給首頁按鈕看，只記下「已離開結算頁」，重新整理才不會又跳回去
+      try { const r = JSON.parse(localStorage.getItem(END_KEY) || 'null'); if (r) { r.left = 1; localStorage.setItem(END_KEY, JSON.stringify(r)); } } catch (e) { }
       refreshEndBtn();
       const cv = state.contentVersion;
       try { window.termRestore(); } catch (e) { }
       try { if (window._tpDone) tpClose(); } catch (e) { }
       Object.keys(state).forEach(function (k) { delete state[k]; });
       Object.assign(state, JSON.parse(STATE0)); state.contentVersion = cv;
-      ['modal-sheet', 'modal-gameover', 'modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-meta', 'modal-archive', 'modal-intro', 'modal-chapter', 'modal-story', 'modal-finale', 'rival-alert', 'toast', 'last-result-box', 'detail-panel', 'screen-game'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
+      ['modal-gift', 'modal-sheet', 'modal-gameover', 'modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-meta', 'modal-archive', 'modal-intro', 'modal-chapter', 'modal-story', 'modal-finale', 'rival-alert', 'toast', 'last-result-box', 'detail-panel', 'screen-game'].forEach(function (id) { const el = $(id); if (el) el.style.display = 'none'; });
       $('last-result-text').textContent = ''; setDetail(false);
       $('screen-death').style.display = 'flex'; $('screen-death').scrollTop = 0;
       rollDeathCause(); renderMeta(); refreshContinueBtn();
@@ -8369,9 +8378,10 @@
     function oppDecayText() {
       return state.camp === 'GOD' ? '混沌高於 ' + BAL.god.chaos + ' 時每回合 -' + BAL.godCool : '信仰高於 ' + BAL.demon.faith + ' 時每回合 -1，' + BAL.demon.faith + ' 以下不掉';
     }
+    const DECAY_WHEN = '🕒 每回合先算衰減、再加教派入帳，所以被教派入帳推過門檻的那一回合不掉，下一回合才開始掉';
     function diffDesc(k) {
       const o = DIFFS[k].d, g = Math.round((BAL_BASE.gain + o.gain) / BAL_BASE.gain * 100);
-      return '📉 <b>' + winName() + '每回合自動衰減</b><br>' + decayText(k) + '<br>（' + BAL.hiDecay[0][0] + ' 起越高掉越多，叫「高處不勝寒」）<br>⚡ 神力每回合回 ' + (BAL_BASE.regen + o.regen) + (g !== 100 ? '，' + winName() + '收益約多 ' + (g - 100) + '%' : '') + '<br>↩️ ' + oppDecayText() + '（各難度相同）' + (k === 'hard' ? '<br>⚠️ 建議搭配邪教與法寶' : '');
+      return '📉 <b>' + winName() + '每回合自動衰減</b><br>' + decayText(k) + '<br>（' + BAL.hiDecay[0][0] + ' 起越高掉越多，叫「高處不勝寒」）<br>⚡ 神力每回合回 ' + (BAL_BASE.regen + o.regen) + (g !== 100 ? '，' + winName() + '收益約多 ' + (g - 100) + '%' : '') + '<br>↩️ ' + oppDecayText() + '（各難度相同）<br>' + DECAY_WHEN + (k === 'hard' ? '<br>⚠️ 建議搭配邪教與法寶' : '');
     }
     function curDiff() { try { const k = loadMeta().diff; return DIFFS[k] ? k : 'normal'; } catch (e) { return 'normal'; } }
     function applyDiff() { const o = DIFFS[curDiff()].d; BAL.decay = BAL_BASE.decay + o.decay; BAL.regen = BAL_BASE.regen + o.regen; BAL.gain = BAL_BASE.gain + o.gain; }
@@ -8543,6 +8553,7 @@
       try { applyDiff(); } catch (e) { }
       state.led = ledNew(); // 第一回合的起點要在選擇之前記好
       clearRun();
+      try { localStorage.removeItem(END_KEY); } catch (e) { }
       try { const m = loadMeta(); if (!m.lastCast || Array.isArray(m.lastCast)) m.lastCast = {}; m.lastCast[state.camp] = state.cast.map(function (c) { return c.id; }); saveMeta(m); } catch (e) { }
       const meta = { kind: 'normal' };
       if (state.bootTicket) {
@@ -8615,7 +8626,7 @@
       }
       invBar.innerHTML = html;
 
-      $('rule-decay').innerHTML = winName() + '每回合會自己掉，' + BAL.hiDecay[0][0] + ' 起「高處不勝寒」掉得更多。難度在開局身分畫面選。<br>' + Object.keys(DIFFS).map(function (k) { return '・' + DIFFS[k].label + (k === curDiff() ? '（目前）' : '') + '｜' + decayText(k); }).join('<br>') + '<br>・' + oppDecayText() + '（各難度相同）';
+      $('rule-decay').innerHTML = winName() + '每回合會自己掉，' + BAL.hiDecay[0][0] + ' 起「高處不勝寒」掉得更多。難度在開局身分畫面選。<br>' + Object.keys(DIFFS).map(function (k) { return '・' + DIFFS[k].label + (k === curDiff() ? '（目前）' : '') + '｜' + decayText(k); }).join('<br>') + '<br>・' + oppDecayText() + '（各難度相同）<br>' + DECAY_WHEN;
       $('rule-burn').innerText = '：燒 10 ' + winName() + '，換 ' + (hasBoon('recycle') ? 20 : 15) + ' 神力' + burnSrc();
       $('burn-btn').title = '燃燒 10 ' + winName() + ' 換 ' + (hasBoon('recycle') ? 20 : 15) + (state.camp === 'DEMON' ? ' 魔力' : ' 神力');
       const hot = state.cults.some(c => c.unrest >= 70);
@@ -8751,28 +8762,43 @@
       const ab = 'flex:1 1 0; min-width:0; text-align:center; padding:6px 4px; border-radius:10px; cursor:pointer; ';
       $('tp-bar').innerHTML = '<button type="button" onclick="window.restoreOrder()" style="' + ab + 'border:1px dashed #0369a1; background:rgba(12,74,110,0.35); color:#bae6fd;">' +
         '<div style="font-weight:900; font-size:12px; line-height:1.35;">' + (state.camp === 'GOD' ? '🧹 平息混沌 -' + ra : '🎭 收斂信仰 -' + ra) + '</div>' +
-        '<div style="font-size:10px; line-height:1.35; color:#7dd3fc;">耗 ' + rc + ' 神力，不耗回合</div></button>' +
+        '<div style="font-size:10px; line-height:1.35; color:#7dd3fc;">耗 ' + rc + ' 神力</div></button>' +
         '<button type="button" onclick="window.ignoreTicket()" style="' + ab + 'border:1px dashed #71717a; background:rgba(39,39,42,0.9); color:#e4e4e7;">' +
         '<div style="font-weight:900; font-size:12px; line-height:1.35;">📵 已讀不回</div>' +
-        '<div style="font-size:10px; line-height:1.35; color:' + (ticket.kind === 'cult' ? '#fca5a5;">耗 1 回合，' + cw() + '會消失' : '#a1a1aa;">耗 1 回合，不耗神力') + '</div></button>';
-      if (state.inventory.length) html += '<div style="font-size:10px; color:#71717a; margin:4px 0 0 0;">— 賜供品（每次耗 1 回合）—</div>';
+        '<div style="font-size:10px; line-height:1.35; color:' + (ticket.kind === 'cult' ? '#fca5a5;">耗 1 回合，' + cw() + '會消失' : '#a1a1aa;">耗 1 回合') + '</div></button>' +
+        '<button type="button" onclick="window.openGifts()" style="' + ab + (state.inventory.length ? 'border:1px solid #059669; background:rgba(6,78,59,0.45); color:#a7f3d0;' : 'border:1px dashed #3f3f46; background:transparent; color:#71717a;') + '">' +
+        '<div style="font-weight:900; font-size:12px; line-height:1.35;">🎁 賜供品</div>' +
+        '<div style="font-size:10px; line-height:1.35;">' + (state.inventory.length ? '有 ' + state.inventory.length + ' 個，耗 1 回合' : '背包是空的') + '</div></button>';
       if (state.inventory.length >= invCap()) html += '<div style="padding:10px 12px; border-radius:14px; border:1px dashed #b45309; font-size:12px; color:#fcd34d;">🎒 背包滿了，點一個丟掉騰出空位（不耗回合）' +
         '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' + state.inventory.map(function (it, i) { return '<button type="button" onclick="window.discardItem(' + i + ')" style="padding:8px 10px; font-size:12px; font-weight:bold; border-radius:10px; border:1px solid #52525b; background:#27272a; color:#e4e4e7; cursor:pointer;">🗑️ ' + (it.rotten ? '☠️' : '') + esc(it.name) + (it.rotten ? '（已變質）' : '') + '</button>'; }).join('') + '</div></div>';
+      $('choices-container').innerHTML = tutHTML() + html;
+      updateHeaderUI();
+      if (!keepPrefetch) { $('main-scroll').scrollTop = 0; if ($('tp-body')) { $('tp-body').scrollTop = 0; snapFrom = 0; } prefetchNext(); }
+      fitTicket();
+    }
+
+    // 賜供品：只有一種就直接確認，兩種以上先開清單選
+    function openGifts() {
+      if (state.busy || state.over || !state.currentTicket) return;
+      const ticket = state.currentTicket, inv = state.inventory;
+      if (!inv.length) { uiAlert('🎒 背包是空的，還沒有供品可以賜。\n\n選有 🎁 標示的選項，成功就會拿到供品。'); return; }
+      if (inv.every(function (x) { return x.name === inv[0].name && !!x.rotten === !!inv[0].rotten; })) { giftOffering(0); return; }
+      let html = '';
       const giftSeen = {};
       state.inventory.forEach(function (it, i) {
         const gk = (it.rotten ? '1' : '0') + it.name;
         if (giftSeen[gk]) return;
         giftSeen[gk] = 1;
         const cnt = state.inventory.filter(function (x) { return x.name === it.name && !!x.rotten === !!it.rotten; }).length;
-        html += '<button type="button" onclick="window.giftOffering(' + i + ')" style="width:100%; text-align:left; padding:10px 12px; border-radius:14px; border:1px solid ' + (it.rotten ? '#7f1d1d' : '#065f46') + '; background:rgba(6,40,30,0.5); cursor:pointer; color:#fff;">' +
-          '<div style="font-weight:900; font-size:12px;">🎁 賜「' + (it.rotten ? '☠️' : '') + esc(it.name) + '」' + (it.rotten ? '<span style="color:#fca5a5;">（已變質）</span>' : '') + (cnt > 1 ? '×' + cnt + '（一次賜 1 個）' : '') + '給 ' + esc(ticket.sender) + '</div>' +
-          '<div style="font-size:10px; color:#a7f3d0;">不耗神力　' + esc(giftFxText(offeringInfo(it.name), it.rotten)) + '</div></button>';
+        html += '<button type="button" onclick="window.pickGift(' + i + ')" style="width:100%; text-align:left; padding:10px 12px; border-radius:14px; border:1px solid ' + (it.rotten ? '#7f1d1d' : '#065f46') + '; background:rgba(6,40,30,0.5); cursor:pointer; color:#fff;">' +
+          '<div style="font-weight:900; font-size:14px;">🎁 賜「' + (it.rotten ? '☠️' : '') + esc(it.name) + '」' + (it.rotten ? '<span style="color:#fca5a5;">（已變質）</span>' : '') + (cnt > 1 ? '×' + cnt + '（一次賜 1 個）' : '') + '給 ' + esc(ticket.sender) + '</div>' +
+          '<div style="font-size:12px; line-height:1.5; color:#a7f3d0;">不耗神力　' + esc(giftFxText(offeringInfo(it.name), it.rotten)) + '</div></button>';
       });
-      $('choices-container').innerHTML = tutHTML() + html;
-      updateHeaderUI();
-      if (!keepPrefetch) { $('main-scroll').scrollTop = 0; if ($('tp-body')) { $('tp-body').scrollTop = 0; snapFrom = 0; } prefetchNext(); }
-      fitTicket();
+      $('gift-list').innerHTML = html;
+      $('modal-gift').style.display = 'flex';
     }
+    function closeGifts() { $('modal-gift').style.display = 'none'; }
+    function pickGift(i) { closeGifts(); giftOffering(i); }
 
     function renderBuffBanner() {
       try {
@@ -9559,7 +9585,7 @@
       state.over = true;
       clearRun(); recordCastEnds();
       try { Snd.play(/^(win|excellent)$/.test(endId) ? 'win' : 'lose'); } catch (e) { }
-      ['modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-chapter', 'modal-story'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
+      ['modal-gift', 'modal-sheet', 'modal-alchemy', 'modal-rules', 'modal-identity', 'modal-dialog', 'loading-overlay', 'modal-review', 'modal-cults', 'modal-chapter', 'modal-story'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
       const aCount = state.grades.filter(g => g === 'A').length;
       const pts = (END_POINTS[endId] || 0) + Math.floor(state.turn / TURNS_PER_DAY) * 2 + aCount * 2;
       const m = loadMeta();
@@ -11544,7 +11570,7 @@
       cv.style.display = h > 0 ? 'flex' : 'none'; cv.style.height = Math.ceil(h) + 'px'; cv.style.bottom = $('tp-bar').offsetHeight + 'px';
       if (h > 0) {
         const left = U.filter(function (u) { return u.t >= next.t && /selectChoice/.test(u.e.getAttribute('onclick') || ''); }).length;
-        cv.innerText = h < 18 ? '' : showWords('▼ 往下滑：' + (next.e.id === 'ticket-prayer' ? '故事與選項' : left ? '還有 ' + left + ' 個選項' : state.inventory.length ? '賜供品、自訂' + (state.camp === 'GOD' ? '神蹟' : '魔蹟') : '自訂' + (state.camp === 'GOD' ? '神蹟' : '魔蹟')));
+        cv.innerText = h < 18 ? '' : showWords('▼ 往下滑：' + (next.e.id === 'ticket-prayer' ? '故事與選項' : left ? '還有 ' + left + ' 個選項' : state.inventory.length >= invCap() ? '整理背包、自訂' + (state.camp === 'GOD' ? '神蹟' : '魔蹟') : '自訂' + (state.camp === 'GOD' ? '神蹟' : '魔蹟')));
       }
     }
     function tpNext() { const box = $('tp-body'); box.scrollTo({ top: box.scrollTop + box.clientHeight * 0.6, behavior: 'smooth' }); }
@@ -12589,7 +12615,7 @@
     if (firstVisit) $('modal-intro').style.display = 'flex';
     renderMeta();
     refreshContinueBtn();
-    refreshEndBtn(); if (isReload()) restoreEnd();
+    refreshEndBtn(); if (isReload()) restoreEnd(true);
 
     // ===== 開場動畫：心電圖歸零 → 打字機旁白；同時在背景向 AI 預載身分與第一張工單 =====
     let openingDone = false;
@@ -12706,7 +12732,7 @@
     window.buyShop = buyShop;
     window.askSkill = askSkill; window.backHome = backHome; window.discardItem = discardItem;
     window.skillInfo = skillInfo;
-    window.tpMore = tpMore; window.closeSheet = closeSheet; window.sheetFade = sheetFade; window.restoreEnd = restoreEnd; window.endFade = endFade; window.resultMore = resultMore; window.tpNext = tpNext;
+    window.tpMore = tpMore; window.closeSheet = closeSheet; window.sheetFade = sheetFade; window.restoreEnd = restoreEnd; window.openGifts = openGifts; window.closeGifts = closeGifts; window.pickGift = pickGift; window.endFade = endFade; window.resultMore = resultMore; window.tpNext = tpNext;
     window.toggleDetail = toggleDetail; window.closeDetail = closeDetail;
     window.hideTut = hideTut;
     window.showBoon = showBoon;
