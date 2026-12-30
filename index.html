@@ -487,17 +487,42 @@
     // 手段標籤：每個選項都有一種「手段」，身分會讓某些手段更便宜、某些成為禁忌
     const TAGS = ['慈悲', '暴力', '賄賂', '欺騙', '奉獻', '放任', '煽動', '規矩'];
     // 顯示用：換成各陣營的用詞，並把常用詞、「數字＋單位」黏住，換行時不會拆成兩半
-    const GLUE_WORDS = /因果債|轉生點數|成功率|新興宗教|新宗教|社畜|邪教|教派|教團|神力|魔力|信仰|混沌|動盪|回合|供品|成就|考績|天賦|技能|禁忌/g;
+    const GLUE_WORDS = /因果債|轉生點數|成功率|新興宗教|新宗教|社畜|邪教|教派|教團|神力|魔力|信仰|混沌|動盪|回合|供品|成就|考績|天賦|技能|禁忌|合計|入帳|累積|結算|教授/g;
     function glue(v) { return Array.from(v).join('\u2060'); }
+    // 用瀏覽器內建的斷詞找出 2～4 字的詞，換行時不拆開；不支援的瀏覽器只黏 GLUE_WORDS
+    const wordSeg = (function () { try { return new Intl.Segmenter('zh-Hant', { granularity: 'word' }); } catch (e) { return null; } })();
+    const segMemo = new Map();
+    function glueWords(v) {
+      if (!wordSeg) return v;
+      let r = segMemo.get(v);
+      if (r === undefined) {
+        r = '';
+        // 遊戲用詞先切出來再斷詞，免得「本回合合計」被斷成「合合」
+        v.split(new RegExp('(' + GLUE_WORDS.source + ')')).forEach(function (part, i) {
+          if (i % 2) { r += part; return; }
+          for (const g of wordSeg.segment(part)) r += /^[\u4e00-\u9fff]{2,4}$/.test(g.segment) ? g.segment.split('').join('\u2060') : g.segment;
+        });
+        if (segMemo.size > 3000) segMemo.clear();
+        segMemo.set(v, r);
+      }
+      return r;
+    }
+    // 收尾標點前面、開頭括號後面本來就不會斷行；塞隱形字元反而會讓「）。」中間多出空隙
+    function tidyGlue(v) { return v.replace(/\u2060+(?=[。，、；：！？」』】）…])/g, '').replace(/([「『【（])\u2060+/g, '$1'); }
     function showWords(v, plain) {
       if (!/[\u4e00-\u9fff]/.test(v)) return v;
       const J = '\u2060';
       v = state && state.camp === 'GOD' ? v.split('邪教').join('新興宗教') : v.split('神力').join('魔力');
       if (plain) return v; // 單行按鈕只換用詞
-      return v.replace(/(神力|魔力|信仰|混沌|因果債|動盪|滿|第) (?=[+\-±]?\d)/g, '$1\u00a0')
+      // 先拿掉舊的隱形字元再重算，同一段文字處理幾次結果都一樣
+      return tidyGlue(glueWords(v.split(J).join('')).replace(/(神力|魔力|信仰|混沌|因果債|動盪|滿|第) (?=[+\-±]?\d)/g, '$1\u00a0')
         .replace(/(\d) ?(?=(?:個|回合|次|天|點|級|筆|種)(?!\u2060))/g, function (m, d) { return d + (m.length > 1 ? '\u00a0' : J); })
         .replace(GLUE_WORDS, function (x) { return x.split('').join(J); })
-        .split('\n').map(tailGlue).join('\n');
+        .split('\n').map(tailGlue).join('\n'));
+    }
+    // 玩法介紹這類同時講兩界的文字：不換用詞，只處理換行
+    function rawWords(v) {
+      return tidyGlue(glueWords(v.split('\u2060').join('')).replace(GLUE_WORDS, glue).split('\n').map(tailGlue).join('\n'));
     }
     // 把每一段最後 4 個字（連同標點、數字）黏在一起，換行時最後一行至少有 4 個字，不會只剩「你。」
     function tailGlue(line) {
@@ -645,7 +670,15 @@
     const END_KEY = 'soul_terminal_end';
     function saveEnd() { try { localStorage.setItem(END_KEY, JSON.stringify({ camp: state.camp, icon: $('end-icon').textContent, title: $('end-title').textContent, text: $('end-text').innerText })); } catch (e) { } }
     // 重新整理時留在結算頁；重新打開遊戲則直接進首頁，結算改由首頁的按鈕看
-    function isReload() { try { return performance.getEntriesByType('navigation')[0].type === 'reload'; } catch (e) { return true; } }
+    // 有些手機把整個關掉再開也回報成「重新整理」，所以再看離開頁面多久：15 秒內回來才算
+    const LEAVE_KEY = 'soul_terminal_leave';
+    window.addEventListener('pagehide', function () { try { localStorage.setItem(LEAVE_KEY, String(Date.now())); } catch (e) { } });
+    function isReload() {
+      try {
+        const d = Date.now() - Number(localStorage.getItem(LEAVE_KEY) || 0);
+        return performance.getEntriesByType('navigation')[0].type === 'reload' && d >= 0 && d < 15000;
+      } catch (e) { return false; }
+    }
     function refreshEndBtn() { const b = $('btn-last-end'); if (!b) return; let has = false; try { has = !!localStorage.getItem(END_KEY) && !peekRun(); } catch (e) { } b.style.display = has ? 'block' : 'none'; }
     function restoreEnd(auto) {
       try {
@@ -8378,10 +8411,12 @@
     function oppDecayText() {
       return state.camp === 'GOD' ? '混沌高於 ' + BAL.god.chaos + ' 時每回合 -' + BAL.godCool : '信仰高於 ' + BAL.demon.faith + ' 時每回合 -1，' + BAL.demon.faith + ' 以下不掉';
     }
-    const DECAY_WHEN = '🕒 每回合先算衰減、再加教派入帳，所以被教派入帳推過門檻的那一回合不掉，下一回合才開始掉';
+    function decayWhen() {
+      return '🕒 ' + winName() + '：每回合先算衰減、再加教派入帳，所以被教派入帳推過門檻的那一回合不掉，下一回合才開始掉' + (state.camp === 'GOD' ? '' : '<br>🕒 信仰：不管怎麼推過 ' + BAL.demon.faith + '，當回合都不掉，下一回合才開始掉');
+    }
     function diffDesc(k) {
       const o = DIFFS[k].d, g = Math.round((BAL_BASE.gain + o.gain) / BAL_BASE.gain * 100);
-      return '📉 <b>' + winName() + '每回合自動衰減</b><br>' + decayText(k) + '<br>（' + BAL.hiDecay[0][0] + ' 起越高掉越多，叫「高處不勝寒」）<br>⚡ 神力每回合回 ' + (BAL_BASE.regen + o.regen) + (g !== 100 ? '，' + winName() + '收益約多 ' + (g - 100) + '%' : '') + '<br>↩️ ' + oppDecayText() + '（各難度相同）<br>' + DECAY_WHEN + (k === 'hard' ? '<br>⚠️ 建議搭配邪教與法寶' : '');
+      return '📉 <b>' + winName() + '每回合自動衰減</b><br>' + decayText(k) + '<br>（' + BAL.hiDecay[0][0] + ' 起越高掉越多，叫「高處不勝寒」）<br>⚡ 神力每回合回 ' + (BAL_BASE.regen + o.regen) + (g !== 100 ? '，' + winName() + '收益約多 ' + (g - 100) + '%' : '') + '<br>↩️ ' + oppDecayText() + '（各難度相同）<br>' + decayWhen() + (k === 'hard' ? '<br>⚠️ 建議搭配邪教與法寶' : '');
     }
     function curDiff() { try { const k = loadMeta().diff; return DIFFS[k] ? k : 'normal'; } catch (e) { return 'normal'; } }
     function applyDiff() { const o = DIFFS[curDiff()].d; BAL.decay = BAL_BASE.decay + o.decay; BAL.regen = BAL_BASE.regen + o.regen; BAL.gain = BAL_BASE.gain + o.gain; }
@@ -8552,6 +8587,7 @@
     function startWorkNow() {
       try { applyDiff(); } catch (e) { }
       state.led = ledNew(); // 第一回合的起點要在選擇之前記好
+      state.faithStart = state.stats.faith;
       clearRun();
       try { localStorage.removeItem(END_KEY); } catch (e) { }
       try { const m = loadMeta(); if (!m.lastCast || Array.isArray(m.lastCast)) m.lastCast = {}; m.lastCast[state.camp] = state.cast.map(function (c) { return c.id; }); saveMeta(m); } catch (e) { }
@@ -8626,7 +8662,7 @@
       }
       invBar.innerHTML = html;
 
-      $('rule-decay').innerHTML = winName() + '每回合會自己掉，' + BAL.hiDecay[0][0] + ' 起「高處不勝寒」掉得更多。難度在開局身分畫面選。<br>' + Object.keys(DIFFS).map(function (k) { return '・' + DIFFS[k].label + (k === curDiff() ? '（目前）' : '') + '｜' + decayText(k); }).join('<br>') + '<br>・' + oppDecayText() + '（各難度相同）<br>' + DECAY_WHEN;
+      $('rule-decay').innerHTML = winName() + '每回合會自己掉，' + BAL.hiDecay[0][0] + ' 起「高處不勝寒」掉得更多。難度在開局身分畫面選。<br>' + Object.keys(DIFFS).map(function (k) { return '・' + DIFFS[k].label + (k === curDiff() ? '（目前）' : '') + '｜' + decayText(k); }).join('<br>') + '<br>・' + oppDecayText() + '（各難度相同）<br>' + decayWhen();
       $('rule-burn').innerText = '：燒 10 ' + winName() + '，換 ' + (hasBoon('recycle') ? 20 : 15) + ' 神力' + burnSrc();
       $('burn-btn').title = '燃燒 10 ' + winName() + ' 換 ' + (hasBoon('recycle') ? 20 : 15) + (state.camp === 'DEMON' ? ' 魔力' : ' 神力');
       const hot = state.cults.some(c => c.unrest >= 70);
@@ -9286,7 +9322,8 @@
       // 神界：混沌（反向數值）高於開局值時每回合回落，跟魔界信仰回落對稱
       if (state.camp === 'GOD' && BAL.godCool && state.stats.chaos > BAL.god.chaos) step('人間的混亂慢慢平息（高於 ' + BAL.god.chaos + ' 時每回合回落）', function () { state.stats.chaos = clamp(state.stats.chaos - BAL.godCool, BAL.god.chaos, 100); });
       // 魔界：信仰（反向數值）高於開局值時每回合回落 1，避免一路被招安
-      if (state.camp === 'DEMON' && state.stats.faith > BAL.demon.faith) step('人間對你的信仰慢慢淡掉（高於 ' + BAL.demon.faith + ' 時每回合回落）', function () { state.stats.faith = clamp(state.stats.faith - 1, 0, 100); });
+      // 這回合才被推過門檻（不管是選項、供品還是教派）就先不扣，下一回合才開始
+      if (state.camp === 'DEMON' && state.stats.faith > BAL.demon.faith && !(state.faithStart <= BAL.demon.faith)) step('人間對你的信仰慢慢淡掉（高於 ' + BAL.demon.faith + ' 時每回合回落）', function () { state.stats.faith = clamp(state.stats.faith - 1, 0, 100); });
       // 邪教：收入加進主目標，同時帶來反向數值與動盪
       if (state.cults.length) {
         const u0 = state.cults.map(function (c) { return c.unrest; });
@@ -9357,6 +9394,7 @@
       state._talDay = Math.min(TOTAL_DAYS, Math.floor((state.turn - 1) / TURNS_PER_DAY) + 1);
       const tt = fireTalents('turn', {});
       state._talDay = 0;
+      state.faithStart = state.stats.faith; // 下一回合開始時的信仰，給魔界信仰回落判斷
       if ((state.overflow || []).length) { tt.msgs.push('溢出的「' + state.overflow.join('」「') + '」散逸在空氣中……'); state.overflow = []; }
       if (tt.msgs.length) { state.turnExtra = (state.turnExtra ? state.turnExtra + ' ' : '') + tt.msgs.join(' '); appendResult(tt.msgs); }
       // 最後總結：本回合（行動＋結算）總共變多少、現在各項是多少
@@ -11506,6 +11544,8 @@
       info.style.cssText = 'display:none; flex:1 1 0; min-height:0; overflow-y:auto; margin-bottom:8px; padding:8px 10px; box-sizing:border-box; border:1px solid #27272a; border-radius:10px; background:rgba(0,0,0,0.35); color:#d4d4d8; font-size:12px; line-height:1.7;';
       home.insertBefore(info, lr.nextSibling);
       window.addEventListener('resize', function () { layoutHome(); fitTicket(); endFit(); });
+      // 底部固定列或內文區高度一變，就重算「往下滑」提示的位置，免得被蓋掉一半
+      try { const ro = new ResizeObserver(function () { tpEdges(); }); ro.observe(body); ro.observe(acts); } catch (e) { }
       $('screen-game').parentNode.appendChild(tk);
       $('screen-game').parentNode.appendChild($('detail-panel')); // 移出標題列，才能蓋住整個畫面
       tpUpdate();
@@ -12750,7 +12790,7 @@
           if (!state) return;
           const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
           let n; const list = [];
-          while ((n = w.nextNode())) { const pe = n.parentElement; if (!pe || !n.nodeValue.trim() || pe.closest('script, style, #last-result-text')) continue; const btn = pe.tagName === 'BUTTON' && n.nodeValue.trim().length <= 14, v = pe.closest('[data-raw]') ? (btn ? n.nodeValue : n.nodeValue.split('\n').map(tailGlue).join('\n')) : showWords(n.nodeValue, btn); if (v !== n.nodeValue) list.push([n, v]); }
+          while ((n = w.nextNode())) { const pe = n.parentElement; if (!pe || !n.nodeValue.trim() || pe.closest('script, style, #last-result-text')) continue; const btn = pe.tagName === 'BUTTON' && n.nodeValue.trim().length <= 14, v = pe.closest('[data-raw]') ? (btn ? n.nodeValue : rawWords(n.nodeValue)) : showWords(n.nodeValue, btn); if (v !== n.nodeValue) list.push([n, v]); }
           list.forEach(function (x) { const t = x[0], o = t.nodeValue; t.nodeValue = x[1]; done.push([t, o, x[1]]); });
           if (done.length > 400) { const keep = done.filter(function (x) { return x[0].isConnected; }); done.length = 0; Array.prototype.push.apply(done, keep); }
           if (list.length) { fitTicket(); endFit(); }
