@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>神魔社畜模擬器：靈魂結算終端</title>
+  <title>神魔社畜模擬器</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%90%B0%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
@@ -81,13 +81,13 @@
       <div style="position:absolute; bottom:18px; font-size:11px; color:#52525b;">點一下跳過</div>
     </div>
 
-    <!-- 1. 開局畫面：靈魂結算終端機 -->
+    <!-- 1. 開局畫面 -->
     <div id="screen-death" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px; height:100%; padding:20px; background:#000; text-align:center; z-index:20; overflow-y:auto; box-sizing:border-box;" class="no-scrollbar">
       <div>
         <div style="display:inline-block; padding:4px 12px; border-radius:9999px; background:#450a0a; color:#f87171; font-size:12px; font-weight:bold; border:1px solid #991b1b; margin-bottom:8px;">
           SYSTEM WARNING : LIFE_ZERO
         </div>
-        <h1 style="font-size:24px; font-weight:900; color:#fff; margin:0 0 8px 0;">【 靈魂結算終端 】</h1><div style="font-size:10px; color:#67e8f9; margin:-4px 0 8px;">劇情版 v2・長篇班底＋終端日誌</div>
+        <h1 style="font-size:24px; font-weight:900; color:#fff; margin:0 0 8px 0;">【 神魔社畜模擬器 】</h1><div style="font-size:10px; color:#67e8f9; margin:-4px 0 8px;">劇情版 v2・長篇班底＋終端日誌</div>
 
         <div id="world-lore-intro" style="font-size:12px; color:#a1a1aa; line-height:1.5; background:#18181b; padding:14px; border-radius:12px; border:1px solid #27272a; text-align:left; font-family:monospace; margin-bottom:12px;">
           <p style="margin:0 0 6px 0;">> 偵測到生命體徵歸零。</p>
@@ -354,6 +354,7 @@
           <blockquote class="no-scrollbar" onscroll="window.endFade()" style="flex:0 1 auto; min-height:0; overflow-y:auto; margin:0; font-size:12px; color:#d4d4d8; line-height:18px; font-style:italic;" id="end-text">評語載入中...</blockquote>
           <div id="end-hint" style="flex:0 0 auto; font-size:11px; line-height:18px; color:#7dd3fc;">▼ 往下滑看更多</div>
         </div>
+        <div id="end-next" style="flex:0 0 auto; font-size:13px; line-height:20px; font-weight:700; color:#7dd3fc; margin-bottom:10px;">🔁 想看下一世？請搜尋《轉生終端》</div>
         <button type="button" onclick="window.playAgain()" style="flex:0 0 auto; width:100%; padding:12px; border-radius:16px; background:#f59e0b; color:#000; font-weight:900; font-size:13px; border:none; cursor:pointer;">🔥 再開一局虐待自己（同陣營）</button>
         <button type="button" onclick="window.goHome()" style="flex:0 0 auto; width:100%; margin-top:8px; padding:12px; border-radius:16px; background:#27272a; color:#e4e4e7; font-weight:900; font-size:13px; border:1px solid #52525b; cursor:pointer;">🏠 回首頁</button>
       </div>
@@ -467,7 +468,7 @@
     <!-- 載入遮罩 -->
     <div id="loading-overlay" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.85); z-index:50; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
       <div style="width:40px; height:40px; border:4px solid #fbbf24; border-top-color:transparent; border-radius:9999px; animation:spin 1s linear infinite; margin-bottom:12px;"></div>
-      <div style="font-size:14px; font-weight:bold; color:#fcd34d;" id="loading-text">正在同步靈魂結算終端...</div>
+      <div style="font-size:14px; font-weight:bold; color:#fcd34d;" id="loading-text">正在同步終端...</div>
       <div style="font-size:11px; color:#a1a1aa; margin-top:4px;" id="loading-sub">量子香火糾纏運算中，請稍候...</div>
     </div>
 
@@ -487,7 +488,7 @@
     // 手段標籤：每個選項都有一種「手段」，身分會讓某些手段更便宜、某些成為禁忌
     const TAGS = ['慈悲', '暴力', '賄賂', '欺騙', '奉獻', '放任', '煽動', '規矩'];
     // 顯示用：換成各陣營的用詞，並把常用詞、「數字＋單位」黏住，換行時不會拆成兩半
-    const GLUE_WORDS = /因果債|轉生點數|成功率|新興宗教|新宗教|社畜|邪教|教派|教團|神力|魔力|信仰|混沌|動盪|回合|供品|成就|考績|天賦|技能|禁忌|合計|入帳|累積|結算|教授/g;
+    const GLUE_WORDS = /轉生終端|因果債|轉生點數|成功率|新興宗教|新宗教|社畜|邪教|教派|教團|神力|魔力|信仰|混沌|動盪|回合|供品|成就|考績|天賦|技能|禁忌|合計|入帳|累積|結算|教授/g;
     function glue(v) { return Array.from(v).join('\u2060'); }
     // 用瀏覽器內建的斷詞找出 2～4 字的詞，換行時不拆開；不支援的瀏覽器只黏 GLUE_WORDS
     const wordSeg = (function () { try { return new Intl.Segmenter('zh-Hant', { granularity: 'word' }); } catch (e) { return null; } })();
