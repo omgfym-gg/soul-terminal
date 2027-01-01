@@ -1,4 +1,4 @@
-// 回歸測試：最後一回合（第 49 回合）與跨日考績
+// 回歸測試：最後一回合（第 49 回合）、跨日考績、暴動工單的結算摘要
 // 執行：node tests/last-turn.js（需要 playwright；可用 CHROME 指定瀏覽器路徑）
 const { chromium } = require('playwright');
 const path = require('path');
@@ -39,6 +39,21 @@ const plain = s => s.replace(/\u2060/g, '').replace(/\u00a0/g, ' ');
     ok(camp + ' 結果標題', plain(r.head), '🎬 【第 7 天・第 7 回合的結果】');
     ok(camp + ' 面板', plain(r.day), '📅 第 7 天・第 7/7 回合（總 49/49）');
     ok(camp + ' 焦點在最終結算上', r.focus, 'modal-finale');
+    for (const pre of ['', 'calm', 'calm+order', 'burn+calm']) for (const i of [0, 1, 2]) {
+      const x = await p.evaluate(async ([camp, pre, i]) => {
+        clearRun(); goHome(); triggerStart(camp); startWork(); await new Promise(r => setTimeout(r, 300)); storyClose();
+        state.events = state.events.map(() => null); state.turn = 16; Object.assign(state.stats, { mana: 60, faith: 55, chaos: 50 });
+        state.cults = []; const c = addCult('【測試教】'); c.unrest = 100; ledNewTurn(); TL().noHook = true;
+        tpOpen(); renderTicket(normalizeTicket(makeCultTicket(c), { kind: 'cult', cult: c }));
+        if (/burn/.test(pre)) burnFaith(); if (/calm/.test(pre)) cultCalm(c.id); if (/order/.test(pre)) restoreOrder();
+        const t = state.currentTicket, n = netPreview(t.choices[i], t, effChoice(t.choices[i], t));
+        const R = Math.random; let f = true; Math.random = () => f ? (f = false, 0) : R(); selectChoice(i, true); Math.random = R;
+        const line = document.getElementById('last-result-text').textContent.split('\n').find(y => y.indexOf('📌') === 0);
+        const g = k => { const m = line.match(new RegExp(k + ' ([+-]\\d+)')); return m ? Number(m[1]) : 0; };
+        return [[g('[神魔]力'), g('信仰'), g('混沌'), g('因果債')].join(), [n.mana, n.faith, n.chaos, n.karma].join()];
+      }, [camp, pre, i]);
+      ok(camp + ' 暴動結算摘要＝預估（' + (pre || '直接處理') + '，選項 ' + (i + 1) + '）', x[0], x[1]);
+    }
     await p.close();
   }
   await b.close();

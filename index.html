@@ -8172,7 +8172,7 @@
       }
       return out;
     }
-    function etaText(k) { if (k === 0) return '正在暴動，就是手上這張工單'; if (k == null) return '任期內不會暴動'; const n = state.turn + k; return (k === 1 ? '下一張工單就暴動' : '再 ' + k + ' 回合暴動') + '（第 ' + (Math.floor(n / TURNS_PER_DAY) + 1) + ' 天第 ' + (n % TURNS_PER_DAY + 1) + ' 回合）'; }
+    function etaText(k) { if (k === 0) return '暴動已觸發，就是手上這張工單，安撫不會取消'; if (k == null) return '任期內不會暴動'; const n = state.turn + k; return (k === 1 ? '下一張工單就暴動' : '再 ' + k + ' 回合暴動') + '（第 ' + (Math.floor(n / TURNS_PER_DAY) + 1) + ' 天第 ' + (n % TURNS_PER_DAY + 1) + ' 回合）'; }
     // 依動盪高到低排；最先暴動的那個另外標出來
     function cultRank() {
       const eta = riotEta(), L = state.cults.slice().sort(function (a, b) { return b.unrest - a.unrest; });
@@ -8384,30 +8384,33 @@
       if (d.karma) L.day.push({ l: label, k: d.karma });
       L.last = n;
     }
-    function ledNewTurn() { const L = led(); L.base = L.last = snap(); L.turn = []; }
+    function ledNewTurn() { const L = led(); L.base = L.last = snap(); L.turn = []; L.cut = 0; L.at = null; }
     function ledNewDay() { const L = led(); L.day = []; L.dayBase = state.karmaDebt; }
     // 回合總計；除了選擇和結算還有別的來源時，逐項列出，讓總計對得起來
+    // 從按下選項開始算，跟選項上的「預估淨變動」同一個起點；之前按的安撫、換神力等另列一行
     function ledTurnText() {
-      const L = led(), gs = [], zero = { mana: 0, faith: 0, chaos: 0, karma: 0 };
-      L.turn.forEach(function (x) {
-        let g = gs.find(function (y) { return y.g === x.g; });
-        if (!g) { g = { g: x.g, d: Object.assign({}, zero) }; gs.push(g); }
-        Object.keys(zero).forEach(function (k) { g.d[k] += x.d[k]; });
-      });
+      const L = led(), zero = { mana: 0, faith: 0, chaos: 0, karma: 0 }, cut = Math.min(L.cut || 0, L.turn.length);
+      const group = function (rows) {
+        const gs = [];
+        rows.forEach(function (x) {
+          let g = gs.find(function (y) { return y.g === x.g; });
+          if (!g) { g = { g: x.g, d: Object.assign({}, zero) }; gs.push(g); }
+          Object.keys(zero).forEach(function (k) { g.d[k] += x.d[k]; });
+        });
+        return gs;
+      };
       // 有加有減剛好打平的項目也寫出來（±0），免得看起來像漏算
-      const now = snap();
-      let s = [['mana', '⚡神力'], ['faith', '🔥信仰'], ['chaos', '⚖️混沌'], ['karma', '⛓️因果債']].map(function (k) {
-        const d = now[k[0]] - L.base[k[0]];
-        return d ? k[1] + ' ' + sgn(d) : L.turn.some(function (x) { return x.d[k[0]]; }) ? k[1] + ' ±0' : '';
-      }).filter(Boolean).join('　') || '沒有變動';
-      const row = function (g) { const t = diffText(zero, g.d); return t ? '\n　・' + g.g + '：' + t : ''; }, hand = function (g) { return /^(換神力|平息混沌|收斂鋒芒|教派經營|服用丹藥|技能「)/.test(g.g); };
-      const H = gs.filter(hand), A = gs.filter(function (g) { return !hand(g); });
-      if (H.length) {
-        // 玩家自己按的操作分開算，才不會被當成這張工單的結果
-        const sum = function (L) { const d = Object.assign({}, zero); L.forEach(function (g) { Object.keys(zero).forEach(function (k) { d[k] += g.d[k]; }); }); return diffText(zero, d) || '沒有變動'; };
-        return s + '（含你手動操作的部分）\n🎫 這張工單和回合結算：' + sum(A) + (A.length > 1 ? A.map(row).join('') : '') + '\n🖐️ 你手動操作：' + sum(H) + H.map(row).join('');
-      }
-      if (gs.some(function (g) { return g.g !== '選擇' && g.g !== '回合結算'; })) s += gs.map(row).join('');
+      const total = function (rows, d) {
+        return [['mana', '⚡神力'], ['faith', '🔥信仰'], ['chaos', '⚖️混沌'], ['karma', '⛓️因果債']].map(function (k) {
+          return d[k[0]] ? k[1] + ' ' + sgn(d[k[0]]) : rows.some(function (x) { return x.d[k[0]]; }) ? k[1] + ' ±0' : '';
+        }).filter(Boolean).join('　') || '沒有變動';
+      };
+      const minus = function (a, b) { const d = {}; Object.keys(zero).forEach(function (k) { d[k] = a[k] - b[k]; }); return d; };
+      const list = function (gs) { return gs.map(function (g) { const t = diffText(zero, g.d); return t ? '\n　・' + g.g + '：' + t : ''; }).join(''); };
+      const pre = L.turn.slice(0, cut), act = L.turn.slice(cut), A = group(act), at = (cut && L.at) || L.base;
+      let s = (pre.length ? '📌 這張工單總共變動（含回合結算）：' : '📌 本回合總共變動：') + total(act, minus(snap(), at));
+      if (A.some(function (g) { return g.g !== '選擇' && g.g !== '回合結算'; })) s += list(A);
+      if (pre.length) { const B = group(pre); s += '\n🖐️ 選擇之前另外變動：' + total(pre, minus(at, L.base)) + (B.length === 1 ? '（' + B[0].g + '）' : list(B)); }
       return s;
     }
     // 夜間日誌：今天的因果債從哪裡來
@@ -8420,6 +8423,7 @@
     }
     function beginTurn(label) {
       state.bagBefore = state.inventory.slice(); state.bagWhy = '';
+      const L = led(); L.cut = L.turn.length; L.at = snap();
       state.turnBefore = snap(); state.turnLabel = label; state.turnExtra = ''; state.rivalNote = null;
       state.resAt = { d: dayNo(), t: turnInDay() }; // 結果標題固定讀送出工單當下的天數與回合
     }
@@ -8886,12 +8890,13 @@
         '<div style="font-size:10px; line-height:1.35; color:#7dd3fc;">耗 ' + rc + ' 神力</div></button>' +
         '<button type="button" onclick="window.ignoreTicket()" style="' + ab + 'border:1px dashed #71717a; background:rgba(39,39,42,0.9); color:#e4e4e7;">' +
         '<div style="font-weight:900; font-size:12px; line-height:1.35;">📵 已讀不回</div>' +
-        '<div style="font-size:10px; line-height:1.35; color:' + (ticket.kind === 'cult' ? '#fca5a5;">' + cw() + '會消失，⛓️+' + (karmaScale(5) + karmaScale(6)) : '#a1a1aa;">耗 1 回合，⛓️+' + karmaScale(5)) + '</div></button>' +
+        '<div style="font-size:10px; line-height:1.35; color:' + (ticket.kind === 'cult' ? '#fca5a5;">教派消失 ⛓️+' + (karmaScale(5) + karmaScale(6)) : '#a1a1aa;">耗 1 回合，⛓️+' + karmaScale(5)) + '</div></button>' +
         '<button type="button" onclick="window.openGifts()" style="' + ab + (state.inventory.length ? 'border:1px solid #059669; background:rgba(6,78,59,0.45); color:#a7f3d0;' : 'border:1px dashed #3f3f46; background:transparent; color:#71717a;') + '">' +
         '<div style="font-weight:900; font-size:12px; line-height:1.35;">🎁 賜供品</div>' +
         '<div style="font-size:10px; line-height:1.35;">' + (state.inventory.length ? '有 ' + state.inventory.length + ' 個，耗 1 回合' : '背包是空的') + '</div></button>';
       if (state.inventory.length >= invCap()) html += '<div style="padding:10px 12px; border-radius:14px; border:1px dashed #b45309; font-size:12px; color:#fcd34d;">🎒 背包滿了，點一個丟掉騰出空位（不耗回合）' +
         '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">' + state.inventory.map(function (it, i) { return '<button type="button" onclick="window.discardItem(' + i + ')" style="padding:8px 10px; font-size:12px; font-weight:bold; border-radius:10px; border:1px solid #52525b; background:#27272a; color:#e4e4e7; cursor:pointer;">🗑️ ' + (it.rotten ? '☠️' : '') + esc(it.name) + (it.rotten ? '（已變質）' : '') + '</button>'; }).join('') + '</div></div>';
+      if (ticket.kind === 'cult' && ticket.cult) html = '<div style="font-size:12px; line-height:1.5; padding:5px 10px; border:1px solid #ef4444; border-radius:10px; background:rgba(127,29,29,0.25); color:#fecaca;">⚠️ 安撫不會取消已觸發的暴動，這張工單還是要處理。</div>' + html;
       $('choices-container').innerHTML = tutHTML() + html;
       updateHeaderUI();
       if (!keepPrefetch) { $('main-scroll').scrollTop = 0; if ($('tp-body')) { $('tp-body').scrollTop = 0; snapFrom = 0; } prefetchNext(); }
@@ -9486,7 +9491,7 @@
       // 最後總結：本回合（行動＋結算）總共變多少、現在各項是多少
       try {
         if (bagText()) appendResult([bagText()]);
-        appendResult(['📌 本回合總共變動：' + ledTurnText() + '\n' + nowLine()]);
+        appendResult([ledTurnText() + '\n' + nowLine()]);
       } catch (e) { }
       ledNewTurn();
       if (state.turnBefore) {
@@ -9516,7 +9521,7 @@
       });
       const inApp = top && top.parentNode === app;
       all.forEach(function (e) {
-        const off = !!top && e !== top && !(inApp && (e === app || e.id === 'snd-btn' || e.id === 'toast'));
+        const off = !top ? !!state.tpOpen && e.id === 'screen-game' : e !== top && !(inApp && (e === app || e.id === 'snd-btn' || e.id === 'toast'));
         if (e.inert !== off) e.inert = off;
       });
       if (app.inert !== (!!top && !inApp)) app.inert = !!top && !inApp;
@@ -9526,7 +9531,18 @@
       if (top) {
         top.setAttribute('role', 'dialog'); top.setAttribute('aria-modal', 'true');
         if (!top.contains(document.activeElement)) { top.tabIndex = -1; top.style.outline = 'none'; top.focus({ preventScroll: true }); }
-      } else if (modalBack && modalBack !== document.body && modalBack.isConnected && modalBack.offsetParent) { modalBack.focus({ preventScroll: true }); modalBack = null; }
+      } else {
+        const bk = modalBack; modalBack = null;
+        if (bk && bk !== document.body && bk.isConnected && bk.offsetParent && !bk.closest('[inert]')) bk.focus({ preventScroll: true });
+        else focusMain();
+      }
+    }
+    // 原本的按鈕已經不在時，焦點放回目前畫面的起點，不要掉到整頁最上面
+    function focusMain() {
+      if (modalTop || $('screen-game').style.display === 'none') return;
+      const e = state.tpOpen ? $('view-ticket') : $('tp-open'); if (!e) return;
+      if (state.tpOpen) { e.tabIndex = -1; e.style.outline = 'none'; }
+      e.focus({ preventScroll: true });
     }
     function watchModals() {
       const ob = new MutationObserver(syncInert), seen = function (e) { if (e.nodeType === 1 && MODAL_ID.test(e.id || '') && !e._ob) { e._ob = 1; ob.observe(e, { attributes: true, attributeFilter: ['style'] }); } };
@@ -9671,7 +9687,8 @@
       const u0 = c.unrest, m0 = state.stats.mana;
       state.stats.mana -= 5; c.unrest = Math.max(0, c.unrest - 35);
       ledMark('教派經營');
-      cultMsg = { id: c.id, t: '✅ 安撫完成：動盪 ' + u0 + ' → ' + c.unrest + '，神力 ' + m0 + ' → ' + state.stats.mana };
+      const nt = state.currentTicket, on = nt && nt.kind === 'cult' && nt.cult && nt.cult.id === c.id;
+      cultMsg = { id: c.id, t: '✅ 安撫完成：動盪 ' + u0 + ' → ' + c.unrest + '，神力 ' + m0 + ' → ' + state.stats.mana + (on ? '（這次暴動還是要處理）' : '') };
       if (state.tpOpen && state.currentTicket) { renderTicket(state.currentTicket, true); toast(cultMsg.t); }
       updateHeaderUI(); renderCults();
     }
@@ -11778,11 +11795,13 @@
       if (!state || state.over) return;
       tpInit();
       $('view-ticket').style.display = 'flex'; $('tp-body').scrollTop = 0; state.tpOpen = true; snapFrom = 0; touching = false; updateMarquee(); $('view-ticket').style.bottom = $('game-footer').offsetHeight + 'px'; tpMove(true); tpStat(); placeToast(); fitTicket();
+      syncInert(); focusMain();
     }
     function tpClose() {
       tpInit();
       $('view-ticket').style.display = 'none'; $('main-scroll').scrollTop = 0; state.tpOpen = false; updateMarquee(); tpMove(false); tpUpdate(); placeToast(); layoutHome();
       const lb = $('last-result-box'); if (lb && lb.style.display !== 'none') { lb.style.animation = 'none'; void lb.offsetWidth; lb.style.animation = 'rivalPulse 1.2s ease-in-out 2'; lb.style.border = '1px solid #fbbf24'; }
+      syncInert(); focusMain();
     }
     // 結果卡不捲動：放得下就全放，放不下就依序省略來源明細、空行與教學，再收短故事，完整內容用「看完整結果」開
     function resultMore() { openSheet($('last-result-head').innerText, $('last-result-text').textContent); }
@@ -11794,12 +11813,12 @@
         const notes = L.filter(function (x) { return x.indexOf('▸') === 0; });
         L = L.filter(function (x) { return x.trim() && x.indexOf('💡') !== 0 && (x.indexOf('▸') !== 0 || x === notes[notes.length - 1]); });
         // 空間不夠時，重點（剛做的操作、各教派動盪、總變動）排前面
-        const key = L.filter(function (x) { return /^(▸|💥|🎒|・教派動盪|📌)/.test(x); }), at = L.findIndex(function (x) { return x.indexOf('📊') === 0; });
+        const key = L.filter(function (x) { return /^(▸|💥|🎒|・教派動盪|📌|🖐️)/.test(x); }), at = L.findIndex(function (x) { return x.indexOf('📊') === 0; });
         if (at >= 0) { L = L.filter(function (x) { return key.indexOf(x) < 0; }); L.splice.apply(L, [at + 1, 0].concat(key)); }
       }
       box.style.fontSize = z + 'px'; box.style.lineHeight = LH + 'px';
       $('last-result-more').style.display = level ? 'block' : 'none';
-      let k = L.findIndex(function (x) { return /^(💥|🎲|📊|⏱|📌|▸)/.test(x); }); if (k < 1) k = L.length;
+      let k = L.findIndex(function (x) { return /^(💥|🎲|📊|⏱|📌|🖐️|▸)/.test(x); }); if (k < 1) k = L.length;
       view.innerHTML = '<div></div><div></div>';
       const a = view.children[0], b = view.children[1];
       a.textContent = showWords(L.slice(0, k).join('\n')); b.textContent = showWords(L.slice(k).join('\n'));
