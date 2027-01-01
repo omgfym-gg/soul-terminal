@@ -834,6 +834,7 @@
     // 提示借用最下方的目標列，高度跟它一樣，不蓋角色名、數值、結果卡和選項
     function placeToast() { const el = $('toast'), f = $('game-footer'); if (el && f) el.style.minHeight = f.offsetHeight + 'px'; }
     function toast(msg) {
+      if (DRY) return;
       const el = $('toast');
       el.innerText = String(msg).split('\n')[0];
       el.style.display = '-webkit-box';
@@ -8009,8 +8010,7 @@
     }
     function wo(w, o) { const nm = campNames(); return nm.win + ' ' + sgn(w) + '、' + nm.opp + ' ' + sgn(o); }
     // 選之前就先列出這個選項會觸發哪些天賦、發動後的數值變成多少（跟 applyTFx 同一套算法）
-    // net：把必定發動的天賦加總進去，給淨變動預估用
-    function pickPreview(c, t, e, net) {
+    function pickPreview(c, t, e) {
       const nm = campNames(), out = [], ok = LIMITS[state.camp].stat, fl = ok === 'faith' ? 22 : 0;
       const room = Math.max(0, state.stats[ok] - fl);
       const calc = function (tl, e) {
@@ -8025,7 +8025,6 @@
         if (fx.opp) { const x = fx.opp < 0 ? -Math.min(room, -fx.opp) : fx.opp; if (x) { o += x; p.push(nm.opp + ' ' + sgn(x)); } }
         if (fx.steal) { const x = Math.min(room, fx.steal); if (x) { o -= x; w += x; p.push('偷' + nm.opp + ' ' + x + ' 轉' + nm.win); } }
         const ch = w !== e.win || o !== e.opp;
-        if (net && net.e === e && procRate(tl) >= 1) { net.win += w - e.win; net.opp += o - e.opp; net.karma += k - e.karma + (fx.karma || 0); net.mana += fx.mana || 0; }
         if (fx.karma) p.push('因果債 ' + sgn(fx.karma));
         if (fx.mana) p.push('神力 ' + sgn(fx.mana));
         if (fx.item) p.push('供品 +' + fx.item);
@@ -8041,35 +8040,48 @@
       });
       return out;
     }
-    // 成功時整個回合下來的淨變動：選項本身＋回合結算，用真正的結算函式試算一遍再還原
-    function netPreview(c, t, e) {
-      const add = { e: e, win: 0, opp: 0, karma: 0, mana: 0 }; pickPreview(c, t, e, add);
-      const keep = {}, b = snap(), cp = function (L) { return L.map(function (x) { return Object.assign({}, x); }); };
-      ['stats', 'karmaDebt', 'cults', 'cultAcc', 'oppAcc', 'inventory', 'led', 'passiveLines', 'turn', 'karma'].forEach(function (k) { keep[k] = state[k]; });
+    // 成功時整個回合下來的淨變動：照 selectChoice 成功時的同一套流程試跑一遍（含必定發動的天賦），再整個還原
+    // 試跑時 DRY 收下沒有把握的天賦（發動率不到 100%），另外列給玩家看
+    let DRY = null;
+    function netPreview(c, t, e0) {
+      const S = state, top = Object.assign({}, S), objs = [];
+      ['cults', 'inventory', 'karma', 'returns'].forEach(function (k) { (S[k] || []).forEach(function (o) { objs.push([o, Object.assign({}, o)]); }); });
+      if (t.cult && objs.every(function (x) { return x[0] !== t.cult; })) objs.push([t.cult, Object.assign({}, t.cult)]);
+      const b = snap(), e = Object.assign({}, e0);
+      DRY = [];
       try {
-        const wk = winKey(), ok = LIMITS[state.camp].stat;
-        state.stats = Object.assign({}, keep.stats); state.cults = cp(keep.cults); state.inventory = cp(keep.inventory); state.led = ledNew();
-        state.stats.mana = clamp(state.stats.mana - e.mana + add.mana, 0, 100);
-        state.stats[wk] = clamp(state.stats[wk] + e.win + add.win, 0, 100);
-        state.stats[ok] = clamp(state.stats[ok] + e.opp + add.opp, 0, 100);
-        state.karmaDebt = clamp(state.karmaDebt + e.karma + add.karma - (t.kind === 'karma' ? 8 : 0), 0, 100);
-        if (t.kind === 'karma') state.karma = keep.karma.filter(function (k) { return k !== t.karma; });
-        if (c.newCult) { const x = state.cults.find(function (y) { return y.name === c.newCult; }); if (x) x.lv = Math.min(3, x.lv + 1); else if (state.cults.length < 4) state.cults.push({ id: -1, name: c.newCult, lv: 1, unrest: 0 }); }
-        if (t.kind === 'cult' && t.cult) {
-          const fx = cultFxOf(c.tag);
-          if (fx === 'dissolve') state.cults = state.cults.filter(function (x) { return x.id !== t.cult.id; });
-          else if (fx === 'embrace') state.cults.forEach(function (x) { if (x.id === t.cult.id) x.lv = Math.min(3, x.lv + 1); });
+        S.stats = Object.assign({}, S.stats);
+        ['cults', 'inventory', 'karma', 'returns', 'cultGone', 'overflow', 'amulets'].forEach(function (k) { S[k] = (S[k] || []).slice(); });
+        S.tal = JSON.parse(JSON.stringify(TL())); S.run = JSON.parse(JSON.stringify(RUN())); S.led = ledNew();
+        consumeBuffs();
+        if (c.gainItem && !addItem(c.gainItem, t.offeringDesc)) S.overflow.push(c.gainItem);
+        fireTalents('pick', { t: t, tag: c.tag, choice: c, e: e });
+        DRY = [];
+        S.stats.mana = clamp(S.stats.mana - e.mana, 0, 100);
+        S.stats.faith = clamp(S.stats.faith + e.faith, 0, 100);
+        S.stats.chaos = clamp(S.stats.chaos + e.chaos, 0, 100);
+        S.karmaDebt = clamp(S.karmaDebt + (e.karma || 0), 0, 100);
+        if (c.newCult) addCult(c.newCult);
+        resolveKind(t, c.tag, false);
+        if (TL().freeAct > 0) S.stats.mana = clamp(S.stats.mana + BAL.regen, 0, 100);
+        else {
+          S.turn++; applyTurnPassive();
+          S._talDay = Math.min(TOTAL_DAYS, Math.floor((S.turn - 1) / TURNS_PER_DAY) + 1);
+          fireTalents('turn', {});
         }
-        if (TL().freeAct > 0) state.stats.mana = clamp(state.stats.mana + BAL.regen, 0, 100);
-        else { state.turn++; applyTurnPassive(); }
         const a = snap();
-        return { mana: a.mana - b.mana, faith: a.faith - b.faith, chaos: a.chaos - b.chaos, karma: a.karma - b.karma };
-      } finally { Object.keys(keep).forEach(function (k) { state[k] = keep[k]; }); }
+        return { mana: a.mana - b.mana, faith: a.faith - b.faith, chaos: a.chaos - b.chaos, karma: a.karma - b.karma, maybe: DRY };
+      } finally {
+        DRY = null;
+        objs.forEach(function (x) { Object.keys(x[0]).forEach(function (k) { if (!(k in x[1])) delete x[0][k]; }); Object.assign(x[0], x[1]); });
+        Object.keys(S).forEach(function (k) { if (!(k in top)) delete S[k]; }); Object.assign(S, top);
+      }
     }
     function netLine(c, t, e) {
       let n; try { n = netPreview(c, t, e); } catch (x) { return ''; }
       const G = state.camp === 'GOD';
-      return '<div class="c-net" style="font-size:12px; line-height:1.5; color:#e4e4e7;">📊 成功時預估淨變動：⚡' + sgn(n.mana) + ' ' + (G ? '🔥' + sgn(n.faith) + ' ⚖️' + sgn(n.chaos) : '⚖️' + sgn(n.chaos) + ' 🔥' + sgn(n.faith)) + (n.karma ? ' ⛓️' + sgn(n.karma) : '') + '</div>';
+      return '<div class="c-net" style="font-size:12px; line-height:1.5; color:#e4e4e7;">📊 成功時預估淨變動：⚡' + sgn(n.mana) + ' ' + (G ? '🔥' + sgn(n.faith) + ' ⚖️' + sgn(n.chaos) : '⚖️' + sgn(n.chaos) + ' 🔥' + sgn(n.faith)) + (n.karma ? ' ⛓️' + sgn(n.karma) : '') +
+        n.maybe.map(function (x) { return '<br><span style="color:#a7f3d0;">　另有 ' + Math.round(x.p * 100) + '% 機會：' + esc(x.t) + '</span>'; }).join('') + '</div>';
     }
     function giftMult() { const ev = curEvent() || {}; return 1 + (hasBoon('blessed') ? 0.5 : 0) + (ev.giftMult || 0); }
     function giftFxEff(info, rotten) {
@@ -8160,7 +8172,7 @@
       }
       return out;
     }
-    function etaText(k) { return k === 0 ? '正在暴動，就是手上這張工單' : k == null ? '任期內不會暴動' : '約 ' + k + ' 回合後暴動'; }
+    function etaText(k) { if (k === 0) return '正在暴動，就是手上這張工單'; if (k == null) return '任期內不會暴動'; const n = state.turn + k; return (k === 1 ? '下一張工單就暴動' : '再 ' + k + ' 回合暴動') + '（第 ' + (Math.floor(n / TURNS_PER_DAY) + 1) + ' 天第 ' + (n % TURNS_PER_DAY + 1) + ' 回合）'; }
     // 依動盪高到低排；最先暴動的那個另外標出來
     function cultRank() {
       const eta = riotEta(), L = state.cults.slice().sort(function (a, b) { return b.unrest - a.unrest; });
@@ -8388,7 +8400,14 @@
         const d = now[k[0]] - L.base[k[0]];
         return d ? k[1] + ' ' + sgn(d) : L.turn.some(function (x) { return x.d[k[0]]; }) ? k[1] + ' ±0' : '';
       }).filter(Boolean).join('　') || '沒有變動';
-      if (gs.some(function (g) { return g.g !== '選擇' && g.g !== '回合結算'; })) s += gs.map(function (g) { const t = diffText(zero, g.d); return t ? '\n　・' + g.g + '：' + t : ''; }).join('');
+      const row = function (g) { const t = diffText(zero, g.d); return t ? '\n　・' + g.g + '：' + t : ''; }, hand = function (g) { return /^(換神力|平息混沌|收斂鋒芒|教派經營|服用丹藥|技能「)/.test(g.g); };
+      const H = gs.filter(hand), A = gs.filter(function (g) { return !hand(g); });
+      if (H.length) {
+        // 玩家自己按的操作分開算，才不會被當成這張工單的結果
+        const sum = function (L) { const d = Object.assign({}, zero); L.forEach(function (g) { Object.keys(zero).forEach(function (k) { d[k] += g.d[k]; }); }); return diffText(zero, d) || '沒有變動'; };
+        return s + '（含你手動操作的部分）\n🎫 這張工單和回合結算：' + sum(A) + (A.length > 1 ? A.map(row).join('') : '') + '\n🖐️ 你手動操作：' + sum(H) + H.map(row).join('');
+      }
+      if (gs.some(function (g) { return g.g !== '選擇' && g.g !== '回合結算'; })) s += gs.map(row).join('');
       return s;
     }
     // 夜間日誌：今天的因果債從哪裡來
@@ -8867,7 +8886,7 @@
         '<div style="font-size:10px; line-height:1.35; color:#7dd3fc;">耗 ' + rc + ' 神力</div></button>' +
         '<button type="button" onclick="window.ignoreTicket()" style="' + ab + 'border:1px dashed #71717a; background:rgba(39,39,42,0.9); color:#e4e4e7;">' +
         '<div style="font-weight:900; font-size:12px; line-height:1.35;">📵 已讀不回</div>' +
-        '<div style="font-size:10px; line-height:1.35; color:' + (ticket.kind === 'cult' ? '#fca5a5;">耗 1 回合，' + cw() + '會消失' : '#a1a1aa;">耗 1 回合') + '</div></button>' +
+        '<div style="font-size:10px; line-height:1.35; color:' + (ticket.kind === 'cult' ? '#fca5a5;">' + cw() + '會消失，⛓️+' + (karmaScale(5) + karmaScale(6)) : '#a1a1aa;">耗 1 回合，⛓️+' + karmaScale(5)) + '</div></button>' +
         '<button type="button" onclick="window.openGifts()" style="' + ab + (state.inventory.length ? 'border:1px solid #059669; background:rgba(6,78,59,0.45); color:#a7f3d0;' : 'border:1px dashed #3f3f46; background:transparent; color:#71717a;') + '">' +
         '<div style="font-weight:900; font-size:12px; line-height:1.35;">🎁 賜供品</div>' +
         '<div style="font-size:10px; line-height:1.35;">' + (state.inventory.length ? '有 ' + state.inventory.length + ' 個，耗 1 回合' : '背包是空的') + '</div></button>';
@@ -9254,7 +9273,7 @@
       const isGod = state.camp === 'GOD', key = isGod ? 'faith' : 'chaos', name = isGod ? '信仰' : '混沌', gain = hasBoon('recycle') ? 20 : 15;
       if (isGod && state.stats.faith - 10 < 20) { uiAlert('信仰太低，再燃燒就會被開除了！'); return; }
       if (!isGod && state.stats.chaos < 10) { uiAlert('混沌不足 10，沒有東西可以燃燒。'); return; }
-      if (state.stats.mana >= 100) { uiAlert('神力已經滿了。'); return; }
+      if (state.stats.mana >= 100) { uiAlert('神力已經滿 100，現在燃燒只會白白扣' + name + '，所以先擋下來了。'); return; }
       const before = snap();
       state.stats[key] -= 10;
       state.stats.mana = Math.min(100, state.stats.mana + gain);
@@ -9274,9 +9293,9 @@
       const isGod = state.camp === 'GOD', key = isGod ? 'faith' : 'chaos', name = isGod ? '信仰' : '混沌', gain = hasBoon('recycle') ? 20 : 15;
       if (isGod && state.stats.faith - 10 < 20) { uiAlert('信仰太低，再燃燒就會被開除了！'); return; }
       if (!isGod && state.stats.chaos < 10) { uiAlert('混沌不足 10，沒有東西可以燃燒。'); return; }
-      if (state.stats.mana >= 100) { uiAlert('神力已經滿了。'); return; }
+      if (state.stats.mana >= 100) { uiAlert('神力已經滿 100，現在燃燒只會白白扣' + name + '，所以先擋下來了。'); return; }
       const m0 = state.stats.mana, m1 = Math.min(100, m0 + gain), k0 = state.stats[key];
-      uiConfirm('要燃燒' + name + '來換神力嗎？\n\n' + (isGod ? '🔥 ' : '⚖️ ') + name + ' -10（' + k0 + ' → ' + (k0 - 10) + '）\n⚡ 神力 +' + (m1 - m0) + '（' + m0 + ' → ' + m1 + '）' + burnSrc() + (m1 - m0 < gain ? '（上限 100，會浪費一點）' : '') + '\n\n不消耗回合。', function () { burnFaith(); });
+      uiConfirm('要燃燒' + name + '來換神力嗎？\n\n' + (isGod ? '🔥 ' : '⚖️ ') + name + ' -10（' + k0 + ' → ' + (k0 - 10) + '）\n⚡ 神力 +' + (m1 - m0) + '（' + m0 + ' → ' + m1 + '）' + burnSrc() + (m1 - m0 < gain ? '\n⚠️ 神力上限 100，只拿得到 ' + (m1 - m0) + '，浪費 ' + (gain - m1 + m0) : '') + (m1 + BAL.regen > 100 ? '\n⚠️ 換完神力 ' + m1 + '，這回合如果沒花掉，回合結束的自動回復也會浪費' : '') + '\n\n不消耗回合。', function () { burnFaith(); });
     }
 
     function handleCustomMiracle() {
@@ -9698,8 +9717,9 @@
       const pf = state.prefetch;
       state.prefetch = null;
       if (!pf) { loadNextTicketSlow(context, null); return; }
-      // 預取期間邪教剛好暴動：改走慢速路徑，讓暴動工單優先
-      if (pf.meta.kind === 'normal' && state.cults.some(c => c.unrest >= 100 && !c.pending)) { loadNextTicketSlow(context, null); return; }
+      // 預先排好之後，教派可能剛好滿 100（要先來），也可能已被安撫或解散（不該再來），這時重新排
+      const riot = state.rivalTurns.indexOf(state.turn + 1) === -1 && state.cults.some(c => c.unrest >= 100 && !c.pending) && (state.lastCultTurn == null || state.turn - state.lastCultTurn >= 3);
+      if (pf.meta.kind === 'cult' ? pf.meta.cult.unrest < 100 || state.cults.indexOf(pf.meta.cult) < 0 : riot) { loadNextTicketSlow(context, null); return; }
       if (pf.pool) { renderTicket(normalizeTicket(offlineTicketFor(pf.meta), pf.meta)); return; }
       state.busy = true;
       const ov = $('loading-overlay');
@@ -12308,6 +12328,7 @@
         if (t.hook !== hook || t.mod) return;
         if (out.replaceWith) return;
         if (!condOK(t.c, x) || !limOK(t)) return;
+        if (DRY && procRate(t) < 1) { DRY.push({ p: procRate(t), t: '「' + t.n + '」' + fxText(scaleFx(t.fx, x)) }); return; }
         if (t.p != null && Math.random() > t.p) return;
         if (t.tier && Math.random() > BAL.tal.proc) return;   // 天賦發動率（平衡用，可由 content.json 的 config.talentProc 調整）
         const r = applyTFx(t.fx, x, t);
